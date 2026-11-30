@@ -138,6 +138,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo SheetViewsCombine = Add("Sheet Views Combine", "1.0.0", "V001", "Revit26_Plugin_Revised.SheetViewsCombine.V001");
         public static readonly ToolInfo WetAreaWaterproofing = Add("Wet Area Waterproofing", "1.2.5", "V001", "Revit26_Plugin_Revised.WetAreaWaterproofing.V001");
         public static readonly ToolInfo WetAreaWaterproofingV002 = Add("Wet Area Waterproofing", "2.2.0", "V002", "Revit26_Plugin_Revised.WetAreaWaterproofing.V002");
+        public static readonly ToolInfo WetAreaWaterproofingV003 = Add("Wet Area Waterproofing", "3.0.0", "V003", "Revit26_Plugin_Revised.WetAreaWaterproofing.V003");
         public static readonly ToolInfo RoofEdgeAroundSections = Add("Roof Edge Around Sections", "7.3.0", "V007", "Revit26_Plugin_Revised.RoofEdgeAroundSections.V007");
         public static readonly ToolInfo RoofEdgeElementSections = Add("Roof Edge Element Sections", "4.2.0", "V004", "Revit26_Plugin_Revised.RoofEdgeElementSections.V004");
         public static readonly ToolInfo RoofNameBuilder = Add("Roof Name Builder", "2.2.0", "V002", "Revit26_Plugin_Revised.RoofNameBuilder.V002");
@@ -149,7 +150,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo RoofSlopeBuilderV002 = Add("Roof Slope Builder", "2.0.0", "V002", "Revit26_Plugin_Revised.RoofSlopeBuilder.V002");
         public static readonly ToolInfo VoidOpenings = Add("Void Openings", "0.4.0", "V001", "Revit26_Plugin_Revised.VoidOpenings.V001");
         public static readonly ToolInfo BaseLevelToParameter = Add("Base Level to Parameter", "1.4.1", "V001", "Revit26_Plugin_Revised.BaseLevelToParameter.V001");
-        public static readonly ToolInfo BaseAndNearestLevel = Add("Base and Nearest Level", "1.1.0", "V001", "Revit26_Plugin_Revised.BaseAndNearestLevel.V001");
+        public static readonly ToolInfo BaseAndNearestLevel = Add("Base and Nearest Level", "1.1.1", "V001", "Revit26_Plugin_Revised.BaseAndNearestLevel.V001");
         public static readonly ToolInfo MergeRoofs = Add("Merge Roofs", "1.1.0", "V001", "Revit26_Plugin_Revised.MergeRoofs.V001");
         public static readonly ToolInfo SplitRoof = Add("Split Roof", "1.0.0", "V001", "Revit26_Plugin_Revised.SplitRoof.V001");
         public static readonly ToolInfo LinkVersionChecker = Add("Link Version Checker", "3.0.1", "V003", "Revit26_Plugin_Revised.LinkVersionChecker_V003");
