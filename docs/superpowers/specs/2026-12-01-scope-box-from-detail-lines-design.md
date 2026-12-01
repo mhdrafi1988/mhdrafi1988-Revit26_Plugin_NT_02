@@ -30,6 +30,11 @@ Checked against `Autodesk.Revit.SDK 2026.0.0.9999` (`ref/net8.0/RevitAPI.xml`, `
 model**, moved and rotated onto the line. Its width and height are the template's. The tool's job is
 to place, orient, name and report fit — not to size.
 
+What the user gets is a **real scope box**, not a stand-in: it appears in Properties with a Name, can
+be assigned to views (`VIEWER_VOLUME_OF_INTEREST_CROP`) and to grids and levels
+(`DATUM_VOLUME_OF_INTEREST`), and Plan From Scope Box collects it like any hand-drawn box. Only its
+X/Y size is inherited rather than chosen.
+
 ## Goals
 
 - Pick detail line(s) in a plan view; get a scope box per line, centred on the line, its long axis
@@ -149,9 +154,11 @@ View model named `ViewModel_ScopeBoxFromDetailLines` per the naming convention (
    "1.0.0", "V001", "Revit26_Plugin_Revised.ScopeBoxFromDetailLines.V001")`.
 2. `Menu/00_Push_Button_Menu_items/Ribbon/SheetToolsRibbon.cs` — `PushButtonData`
    `"Btn_ScopeBoxFromDetailLines_V001"`, label "Scope Box From Lines", tooltip
-   `ToolCatalog.ScopeBoxFromDetailLines.Tip(...)`. **Owner decision needed**: the Sheet Create panel
-   already holds five visible items and already has its one slide-out (Rearrange, Arrange Views), so
-   the button is either a sixth visible item or goes into that existing slide-out. No new slide-out.
+   `ToolCatalog.ScopeBoxFromDetailLines.Tip(...)`. **Decided (owner, 2026-12-01)**: the button goes
+   **into the Sheet Create panel's existing slide-out**, as a third item in the second list passed to
+   `RibbonLayoutHelper.AddStackedButtonsWithSlideOut` — `{ rearrangePulldownData, viewArrangeV001,
+   scopeBoxFromLinesV001 }`. The five visible items are unchanged, and no new slide-out is added
+   (the panel's one slide-out already exists). Three slide-out items make one stacked column.
 3. `Resources/Icons/SheetTools/ScopeBoxFromDetailLines_16.png` + `_32.png`, embedded as resources.
 4. `Claude/Revit26_Plugin_Md Files/Claude/RIBBON_AND_ICONS.md` — layout table.
 5. `README.md` — Ribbon section.
