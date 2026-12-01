@@ -9,6 +9,47 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.2.0] — 2026-12-01
+
+### Added
+- **Scope Box From Detail Lines 1.0.0 (V001)** — a new tool on the **Sheet Create** panel's slide-out
+  (*Scope Box From Lines*), after Rearrange and Arrange Views. Pick the detail line that sets out a plan area and
+  get a scope box on it.
+  - **One line, one box.** The box is centred on the line's midpoint and turned to the line's angle, so a rotated
+    setting-out gives a rotated box. Angles are folded into (−90°, 90°], since a scope box is symmetric.
+  - **A closed loop, one box.** Pick a loop of lines and the box covers the loop, aligned to its longest edge.
+    Loops do not have to be rectangular. Endpoints within the tolerance (5 mm by default) count as joined; a wider
+    gap is reported and the pick falls back to one box per line, never silently bridged.
+  - **Fit, stated per row.** The Revit API cannot create a scope box or set its width and height, so the new box is
+    a **copy of a template scope box already in the model** and carries that box's size. Each row says whether the
+    template covers what you picked — *fits · 1200 / 800 mm spare*, or *short by 300 mm*. A row the template does
+    not cover is blocked until you tick **Place anyway**.
+  - **Names.** A pattern with `{n}`, `{level}` and `{view}`; a name already used gets a `-2`, `-3` suffix, since
+    Revit needs scope box names to be unique.
+  - **Crop mode.** Instead of a box, crop the active view to the picked loop exactly, at any size or shape
+    (`ViewCropRegionShapeManager.SetCropShape`). No scope box, so nothing is shared with other views.
+  - **Nothing happens until Create.** The grid is a plan; the model is untouched while you look at it. Each box is
+    its own transaction inside one transaction group, so a row that fails rolls back alone and the rest still go in.
+  - The new boxes are ordinary scope boxes: they take a name, can be assigned to views and to grids and levels, and
+    **Plan From Scope Box** collects them like any box drawn by hand.
+
+### Changed
+- **Ribbon** — the Sheet Create slide-out now holds three items (Rearrange, Arrange Views, Scope Box From Lines).
+  No new slide-out; the five visible items are unchanged.
+
+### User notes
+- **The tool needs one scope box in the model to copy.** With none, it says so and offers to hand over to Revit's
+  own Scope Box command so you can draw one at the size you want. Keeping a few template boxes at your standard
+  plan sizes is what makes the tool quick.
+- **Box size is never set by the tool** — only its position, rotation and name. If no template covers an area, draw
+  a bigger one once and it is there for every later run.
+- **Pick in a plan view.** Detail lines are view-specific, and only in a plan do their X and Y match the model's, so
+  the tool refuses to pick anywhere else.
+- Straight detail lines only: an arc sets out no single direction, so arcs are listed as skipped.
+- Unverified on a live model: this container has no Revit, so the copy/move/rotate of a scope box is written to the
+  documented API and tested only in the Revit-free Core (55 unit tests). The first run logs whether the scope box
+  "Height" parameter is writable, which decides whether a later version can set the vertical extent too.
+
 ## [8.1.0] — 2026-12-01
 
 ### Added

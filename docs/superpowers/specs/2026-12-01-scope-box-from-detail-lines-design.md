@@ -203,3 +203,40 @@ Each has a fallback if it fails:
   (propose smallest covering; it is the one that never loses setting-out).
 - Whether crop mode works on the active view or on a duplicate (propose active view, with the
   overwrite confirm; a duplicate is one checkbox away if the owner prefers it).
+
+---
+
+## As built (1.0.0, plugin 8.2.0, 2026-12-01)
+
+Built as specified above, with these deviations, each for a reason:
+
+1. **`TemplateScanner` moved to `Infrastructure/Revit/`.** The test project links `Core/**/*.cs` and builds for
+   plain `net8.0` with no Revit reference (the pattern `Tests/MergeRoofs.Tests` set), so Core has to be
+   Revit-free. Everything that touches a `Document` now lives in `Infrastructure/Revit/`: `TemplateScanner`,
+   `CurveCollector` (references → Revit-free segments, arcs reported and dropped), `ScopeBoxPlacer` (the copy,
+   move, rotate and rename) and `ViewCropApplier`.
+2. **No per-tool `SettingsService`.** The shared `SettingsService<T>` already does exactly what the spec
+   described; the tool uses it directly with the folder name `ScopeBoxFromDetailLines`.
+3. **Core grew its own small value types** — `Pt2`, `Units`, `CurveSegment`, `TargetFrame`, `FitResult`,
+   `PlanResult`, `CreationResult` — so no Revit type (`XYZ`, `ElementId`, `Curve`) crosses into Core. Element ids
+   travel as `long`.
+4. **The height probe is in.** `ScopeBoxPlacer` reads `VOLUME_OF_INTEREST_HEIGHT` after each placement and logs
+   whether it is writable, without writing it. That answers verification item 5 from a real model on the first
+   run, instead of leaving it a guess. Nothing else changed about the vertical extent.
+5. **Ribbon**: the button went into the Sheet Create slide-out as decided, third after Rearrange and Arrange Views.
+
+Defaults chosen, from "Left to the builder":
+
+- Loop tolerance **5 mm** (as Merge Roofs uses).
+- Name pattern **`SB-{n}`**, `{n}` padded to 2.
+- Fit recommendation: **smallest covering** template (`TemplateFit.RecommendSmallestCovering`).
+- Crop mode works on the **active view**, after checking `ViewCropRegionShapeManager.CanHaveShape`.
+
+State of the work:
+
+- `dotnet build Revit26_Plugin_Revised.csproj -p:EnableWindowsTargeting=true` — **0 errors**, no new warnings.
+- `dotnet test Tests/ScopeBoxFromDetailLines.Tests` — **55 passed, 0 failed**.
+- Preview published: <https://claude.ai/artifact/XEpiDznvrsDwzGTQboagcU>
+- **Still unverified on a live model**: the six behaviours above. Items 1–3 (copy, move, rotate a scope box) are
+  the go/no-go; each has its fallback written into `ScopeBoxPlacer` (a failure is reported per row and that row's
+  transaction rolls back alone).
