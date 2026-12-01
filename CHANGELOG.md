@@ -31,13 +31,25 @@ Each release lists every tool whose version changed, under the plugin version.
 
 ### Changed
 - **Ribbon:** the **Rearrange** pulldown holds **V031** (first, its icon on the button), V030, V029, V028.
-- **Plugin version** in `Revit26_Plugin_Revised.csproj` is 8.1.0 (it read 7.41.0, below the 8.0.0 release).
 
 *User note:* V031 keeps its settings in `%AppData%\Revit26_Plugin_Revised\SheetAutoRearrange\settings_v031.json`
 (format 3). The first time it opens it copies every option from the `settings.json` that V028–V030 use, so nothing
 has to be set again; V028–V030 keep using `settings.json` and are unchanged. With grouping off and *Best fit*,
 V031 packs like V030, except that views of exactly the same size may swap places, because the order between them
 now follows the sheet's reading order (or yours) instead of Revit's internal order.
+
+## [8.0.1] — 2026-12-01
+
+### Fixed
+- **Base and Nearest Level 1.1.2 (V001)** — the tool no longer fails to open. The Activity Log header
+  applied the `LogHeaderToggle` style (a `ToggleButton` style) to an `Expander`, so loading the window
+  threw `'ToggleButton' TargetType does not match type of element 'Expander'` and the command stopped
+  with the rollback dialog. The log header is now a `ToggleButton` with that style and the log body is
+  shown or hidden by its state, matching every other tool.
+  - *User note:* the Activity Log still opens and closes the same way, remembers its state between runs,
+    and still opens by itself when an error is logged.
+- Plugin `<Version>` in `Revit26_Plugin_Revised.csproj` was still 7.41.0 after the 8.0.0 release; it now
+  matches this changelog.
 
 ## [8.0.0] — 2026-11-28
 
