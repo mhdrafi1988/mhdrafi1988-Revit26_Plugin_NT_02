@@ -61,7 +61,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 | Rafi_Pro_Docs | View Place | Place Sections · Callout To Section · Head Placer · View Tagger |
 | Rafi_Pro_Docs | View Manage | Plan Region Manager |
 | Rafi_Pro_Docs | View Rename | Bubble Renumber *button* · Section Renamer *button* · Auto Renamer *button* |
-| Rafi_Pro_Docs | Sheet Create | Scope Box · Sheet Placer · Section Placer · Sections To Sheet · Combine Sheets ▸ slide-out: Rearrange (V030, V029, V028) · Arrange Views |
+| Rafi_Pro_Docs | Sheet Create | Scope Box · Sheet Placer · Section Placer · Sections To Sheet · Combine Sheets ▸ slide-out: Rearrange (V031, V030, V029, V028) · Arrange Views |
 | Rafi_Pro_Docs | Sheet Edit | Text Replace · Align & Distribute |
 | Rafi_Pro_Docs | Tagging | Tag To Text · Align Spot Elevations · Align to Detail Line · Distribute Spot Elev. · Quick Align split buttons: Vertical · Horizontal (each lists tags, ends, bends) · to Tag (ends, bends, bends horizontal, bends vertical) · Quick Distribute split buttons: Vertical · Horizontal (each lists tags, ends, bends) |
 | Rafi_Pro_Docs | Detail Lines | From Links · Closed Loop · Line Dims · Line Manager · Section Lines |
@@ -163,7 +163,9 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 - **Sheet Auto Rearrange, Sheet View Arrange**: rearrange sheet layouts.
   Sheet Auto Rearrange V029 adds Align & Distribute: views line up on shared row / column lines and spread
   across the usable area. V030 is the same engine in a redesigned window: large live preview, quick layouts
-  and settings in three tabs.
+  and settings in three tabs. V031 adds an Order tab: drag groups and views into order, keep your order or
+  best fit, place each view-type group in a new row, beside the one before, in a side strip or a corner, and
+  save the order as presets.
 - **Sheet Text Replace**: find and replace text notes on a sheet (in the views you tick) or in a single view; started from a view, it asks whether to work on that view alone.
 - **Sheet Views Combine** (Combine Sheets): list the views of two sheets in one grid, grouped by sheet and view type,
   and move the ticked ones onto one sheet (either sheet, another sheet or a new one) with the packing layout.
