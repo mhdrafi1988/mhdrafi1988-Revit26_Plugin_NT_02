@@ -9,6 +9,22 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.0.1] — 2026-12-01
+
+### Changed
+- **Wet Area Waterproofing 3.0.1 (V003)** — on the **Review & run** step, the table's column widths are now fixed
+  and can no longer be changed by dragging a header separator. The widths stay as designed
+  (tick · What · Mapping row · Cuts through · Place as · Points to / makes · What happens), so the step reads the
+  same on every machine and a wide "Cuts through" value no longer leaves the outcome pill half visible.
+  *Points to / makes* still takes the leftover width, but no longer shrinks below 160px; below that the table
+  scrolls sideways instead.
+- Plugin version set to 8.0.1 in `Revit26_Plugin_Revised.csproj`, which had been left at 7.41.0 when 8.0.0 was
+  released.
+
+**User note:** nothing about what the tool creates has changed. The only difference is that the Review & run
+columns are no longer resizable; if you were used to widening a column there, use the row's tooltip instead —
+every trimmed cell still shows its full text on hover.
+
 ## [8.0.0] — 2026-11-28
 
 ### Added

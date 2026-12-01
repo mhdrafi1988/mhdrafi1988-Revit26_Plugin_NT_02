@@ -962,8 +962,10 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                             </DockPanel>
                             <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,6,0,0"
                                        Text="Unticking a roof keeps the room's old roof as it is. Unticking a plan also leaves out that room's sections, since they sit on its plan. An unticked section is not replaced by another one. Your unticks are kept while the window is open."/>
+                            <!-- Review & run: column widths are fixed, so the table always reads the same.
+                                 CanUserResizeColumns="False" keeps a drag on a header separator from changing them. -->
                             <DataGrid ItemsSource="{Binding ReviewView}" Style="{StaticResource StandardDataGrid}" AutoGenerateColumns="False"
-                                      CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" SelectionMode="Extended"
+                                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeColumns="False" HeadersVisibility="Column" SelectionMode="Extended"
                                       VirtualizingPanel.IsVirtualizingWhenGrouping="True">
                                 <DataGrid.GroupStyle>
                                     <GroupStyle>
@@ -987,7 +989,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                     <DataGridTextColumn Header="Mapping row" Binding="{Binding Target}" Width="150" IsReadOnly="True"/>
                                     <DataGridTextColumn Header="Cuts through" Binding="{Binding CutsThrough}" Width="190" IsReadOnly="True"/>
                                     <DataGridTextColumn Header="Place as" Binding="{Binding Mode}" Width="90" IsReadOnly="True"/>
-                                    <DataGridTextColumn Header="Points to / makes" Binding="{Binding PointsTo}" Width="*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Points to / makes" Binding="{Binding PointsTo}" Width="*" MinWidth="160" IsReadOnly="True"/>
                                     <DataGridTemplateColumn Header="What happens" Width="300">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>

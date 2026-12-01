@@ -1,10 +1,12 @@
 <title>Wet Area Waterproofing V003</title>
 <!--
-  Tool: Wet Area Waterproofing — v3.0.0 (build V003), above V002 v2.2.0 in one ribbon pulldown (V001 off the ribbon)
-  Plugin: 8.0.0
-  Mirrors: Menu/Sheet/WetAreaWaterproofing_V003/UI/Views/WetAreaWaterproofingWindow.xaml (step bar, step 3 "Mapping")
+  Tool: Wet Area Waterproofing — v3.0.1 (build V003), above V002 v2.2.0 in one ribbon pulldown (V001 off the ribbon)
+  Plugin: 8.0.1
+  Mirrors: Menu/Sheet/WetAreaWaterproofing_V003/UI/Views/WetAreaWaterproofingWindow.xaml
+             (step bar, step 3 "Mapping", step 4 "Review & run")
            Menu/00_Push_Button_Menu_items/Ribbon/SheetToolsRibbon.cs (BuildWaterproofingPanel)
-  Artifact: https://claude.ai/artifact/RwFVgmW2JSXZLCEcxsNCZs
+  Artifact: https://claude.ai/artifact/5j8i87Zee8rnKmxde4e4Vz
+            (replaces https://claude.ai/artifact/RwFVgmW2JSXZLCEcxsNCZs, which no longer resolves)
 -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -121,12 +123,45 @@ code{font-family:var(--mono);font-size:12.5px}
 .tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .tbl tr:last-child td{border-bottom:0}
 ol.q{margin:0;padding-left:20px;display:grid;gap:4px;max-width:80ch}
+/* step 4 — review & run */
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px 10px 0}
+.sum .card{gap:2px;padding:7px 10px}
+.sum .k{font-size:10.5px;color:var(--winMuted);text-transform:uppercase;letter-spacing:.05em}
+.sum .v{font-weight:600}
+.revbar{display:flex;gap:8px;align-items:center;padding:8px 10px 6px;flex-wrap:wrap}
+.revbar .sp{margin-left:auto}
+.rev{margin:0 10px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--card)}
+.rev table{border-collapse:collapse;width:100%;table-layout:fixed}
+.rev th{background:var(--head);color:var(--white);text-align:left;font-size:11px;font-weight:600;padding:5px 6px;
+  border-right:1px solid var(--headDark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev th:last-child{border-right:0}
+.rev td{padding:4px 6px;border-bottom:1px solid var(--sep);vertical-align:middle;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev tr.grp td{background:var(--hdr);color:var(--head);font-weight:600;font-size:11.5px;white-space:nowrap}
+.rev tr.dim td{color:var(--winFaint)}
+.rev tr:last-child td{border-bottom:0}
+.op{display:inline-block;border-radius:3px;padding:1px 7px;font-size:10.5px;font-weight:600;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.op.n{background:var(--okSoft);color:var(--ok);border:1px solid var(--okBd)}
+.op.r{background:var(--infoSoft);color:var(--info);border:1px solid var(--infoBd)}
+.op.k{background:var(--warnSoft);color:var(--warn);border:1px solid var(--warnBd)}
+.op.s{background:var(--hdr);color:var(--winMuted);border:1px solid var(--input)}
+.log{margin:10px;background:var(--headDark);border-radius:5px;padding:8px 10px;display:grid;gap:5px}
+.log .lh{display:flex;justify-content:space-between;align-items:center;color:var(--onDark);font-weight:600;font-size:11.5px}
+.log .ln{font-family:var(--mono);font-size:11px;color:var(--onDark);display:flex;gap:10px}
+.log .ln b{font-weight:600;width:56px;flex:none}
+.log .t{opacity:.65;width:52px;flex:none}
+.log .w{color:var(--warnBd)}.log .i{color:#7FB2F0}
+.att{display:flex;gap:8px;align-items:center;margin:0 10px 10px;background:var(--warnSoft);border:1px solid var(--warnBd);
+  color:var(--warn);border-radius:4px;padding:5px 8px;font-size:11.5px}
+.wcol{font-variant-numeric:tabular-nums}
 </style>
 
 <div class="wrap">
   <header style="display:grid;gap:6px">
     <h1>Wet Area Waterproofing V003 <span class="new">NEW</span></h1>
-    <p class="note">Version 3.0.0 (plugin 8.0.0). The window now has four steps under a step bar. This page shows step 3, <b>Mapping</b>: you pick which categories to load and from which models, then map category → type → cut → what is placed. Nothing else is read from the model until you press <b>Load types</b>. Sample data: the model, link and type names on this page are invented.</p>
+    <p class="note">Version 3.0.1 (plugin 8.0.1). The window has four steps under a step bar. This page shows step 3, <b>Mapping</b> — pick which categories to load and from which models, then map category → type → cut → what is placed — and step 4, <b>Review &amp; run</b>, whose table columns are fixed in 3.0.1. Sample data: every model, link, type, view and sheet name on this page is invented.</p>
+    <p class="note"><b>Changed in 3.0.1:</b> the Review &amp; run table keeps its designed column widths and can no longer be resized by dragging a header separator. Nothing about what the tool creates has changed.</p>
   </header>
 
   <section style="display:grid;gap:10px">
@@ -141,14 +176,14 @@ ol.q{margin:0;padding-left:20px;display:grid;gap:4px;max-width:80ch}
         <div class="ttl">Waterproofing</div>
       </div>
       <div class="tip"><b>Wet Area Waterproofing V003</b> <span class="new">NEW</span><br>
-        Four steps: Find rooms, Roof, Mapping, Review &amp; run. In Mapping you choose which categories to load (Doors, Walls, Plumbing Fixtures, Pipe Accessories or any other you search for) from the host and the links you tick, then map category → type → where to cut → Section, Callout, Ref. Section or Ref. Callout, and the view it points to. Your choices are remembered.<br><span style="color:var(--muted)">Version 3.0.0</span></div>
+        Four steps: Find rooms, Roof, Mapping, Review &amp; run. In Mapping you choose which categories to load (Doors, Walls, Plumbing Fixtures, Pipe Accessories or any other you search for) from the host and the links you tick, then map category → type → where to cut → Section, Callout, Ref. Section or Ref. Callout, and the view it points to. Your choices are remembered.<br><span style="color:var(--muted)">Version 3.0.1</span></div>
     </div>
     <p class="note">The pulldown lists the highest version first; V003's icon is on the button. V001 is off the ribbon (its code is kept).</p>
   </section>
 
   <div class="scroll">
     <div class="win">
-      <div class="tb"><span>Wet Area Waterproofing <i>v3.0.0</i></span><span>✕</span></div>
+      <div class="tb"><span>Wet Area Waterproofing <i>v3.0.1</i></span><span>✕</span></div>
       <div style="padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)"><b>Wet Area Waterproofing</b> <span class="hint">· Find wet rooms, add a waterproofing roof on each slab, and map categories to the sections, callouts and references on each room's plan</span></div>
       <div class="rail">
         <div class="done"><b>✓</b><span>Find rooms<br><small style="opacity:.75">14 room(s) · 2 model(s) · L01, L02</small></span></div>
@@ -269,6 +304,108 @@ ol.q{margin:0;padding-left:20px;display:grid;gap:4px;max-width:80ch}
   </div>
 
   <section style="display:grid;gap:10px">
+    <h2>Step 4 · Review &amp; run <span class="new">CHANGED</span></h2>
+    <p class="note">The last step before anything is created. Every row is one thing the run will make, replace or
+      leave alone; untick a row to leave it out. <b>In 3.0.1 the table's column widths are fixed</b> — they no longer
+      move when a header separator is dragged, so the step reads the same on every machine.</p>
+  </section>
+
+  <div class="scroll">
+    <div class="win">
+      <div class="tb"><span>Wet Area Waterproofing <i>v3.0.1</i></span><span>✕</span></div>
+      <div style="padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)"><b>Wet Area Waterproofing</b> <span class="hint">· Find wet rooms, add a waterproofing roof on each slab, and map categories to the sections, callouts and references on each room's plan</span></div>
+      <div class="rail">
+        <div class="done"><b>✓</b><span>Find rooms<br><small style="opacity:.75">14 room(s) · 2 model(s) · L01, L02</small></span></div>
+        <div class="done"><b>✓</b><span>Roof<br><small style="opacity:.75">WP Membrane 3mm</small></span></div>
+        <div class="done"><b>✓</b><span>Mapping<br><small style="opacity:.75">6 mapping row(s) on · 4 categories · plans 1:100</small></span></div>
+        <div class="act"><b>4</b><span>Review &amp; run<br><small style="opacity:.75">Check, then create</small></span></div>
+      </div>
+
+      <div class="sum">
+        <div class="card"><span class="k">Roofs</span><span class="v">1 of 1 · 1 replace or update</span></div>
+        <div class="card"><span class="k">Plans</span><span class="v">1 of 1</span></div>
+        <div class="card"><span class="k">Sections</span><span class="v">5 of 5</span></div>
+        <div class="card"><span class="k">Old views kept (you drew in them)</span><span class="v">2</span></div>
+        <div class="card"><span class="k">Skipped or problems</span><span class="v">1</span></div>
+      </div>
+
+      <div class="revbar">
+        <span class="chips2"><span class="chip2 on">All</span><span class="chip2">New</span><span class="chip2">Replaces</span><span class="chip2">Kept</span><span class="chip2">Problems</span></span>
+        <span class="sp"></span>
+        <span class="in" style="width:240px;flex:none"><span class="ph">Search</span></span>
+        <button class="btn">Tick all</button><button class="btn">Untick all</button>
+        <label class="row" style="gap:5px"><span class="cb on"></span>Save Excel report after run</label>
+      </div>
+
+      <!-- Column widths below are the XAML widths: 34 / 70 / 150 / 190 / 90 / * / 300 (px). -->
+      <div class="rev">
+        <table>
+          <colgroup>
+            <col style="width:34px"><col style="width:70px"><col style="width:150px"><col style="width:190px">
+            <col style="width:90px"><col><col style="width:300px">
+          </colgroup>
+          <tr><th></th><th>What</th><th>Mapping row</th><th>Cuts through</th><th>Place as</th><th>Points to / makes</th><th>What happens</th></tr>
+          <tr class="grp"><td colspan="7">L01 · 1201 Master Bath · Tower_A_Interiors.rvt</td></tr>
+          <tr><td><span class="cb on"></span></td><td>Roof</td><td></td><td>No slab</td><td></td>
+              <td>Roof_WP-Membrane-3mm-Screed-50</td><td><span class="op r">Replaces roof from run 20261130-102505</span></td></tr>
+          <tr><td><span class="cb on"></span></td><td>Plan</td><td></td><td></td><td></td>
+              <td>WP - L01 - 1201 Master Bath</td><td><span class="op n">New</span></td></tr>
+          <tr class="dim"><td><span class="cb"></span></td><td>Note</td><td></td><td></td><td></td><td></td>
+              <td><span class="op k">Old view kept: "WP Callout - Door threshold" has 5 item(s) drawn in it</span></td></tr>
+          <tr class="dim"><td><span class="cb"></span></td><td>Note</td><td></td><td></td><td></td><td></td>
+              <td><span class="op k">Old view kept: "WP Callout - Door threshold (2)" has 5 item(s) drawn in it</span></td></tr>
+          <tr><td><span class="cb on"></span></td><td>Section</td><td>Door threshold</td><td>Basic Wall : Tiled 100</td><td>Callout</td>
+              <td>New detail view: WP Callout - Door threshold</td><td><span class="op n">New</span></td></tr>
+          <tr><td><span class="cb on"></span></td><td>Section</td><td>Wall upturn</td><td>Room / wall</td><td>Ref. Section</td>
+              <td>WP-Upturn-01</td><td><span class="op n">New</span></td></tr>
+          <tr><td><span class="cb on"></span></td><td>Section</td><td>Wall corner</td><td>Room / wall</td><td>Ref. Section</td>
+              <td>WP-Corner-Det-2</td><td><span class="op n">New</span></td></tr>
+          <tr><td><span class="cb on"></span></td><td>Section</td><td>WC</td><td>Plumbing_Fixtures_WC : 540x360x410mm</td><td>Ref. Section</td>
+              <td>water closet · WP-101 / Closet</td><td><span class="op n">New</span></td></tr>
+          <tr><td><span class="cb on"></span></td><td>Section</td><td>Shower / bath</td><td>Plumbing_Fixtures_Shower : Metal_Shower_Head</td><td>Ref. Section</td>
+              <td>WP-Shower-01 · WP-101 / Shower</td><td><span class="op n">New</span></td></tr>
+          <tr class="dim"><td><span class="cb"></span></td><td>Note</td><td></td><td></td><td></td><td></td>
+              <td><span class="op s">no floor drain found; section skipped.</span></td></tr>
+        </table>
+      </div>
+      <p class="hint" style="margin:8px 10px">Unticking a roof keeps the room's old roof as it is. Unticking a plan also leaves out that room's sections, since they sit on its plan. An unticked section is not replaced by another one. Your unticks are kept while the window is open.</p>
+
+      <div class="log">
+        <div class="lh"><span>Activity Log</span><span class="row"><button class="btn">Copy All</button><button class="btn">Copy Selected</button></span></div>
+        <div class="ln"><span class="t">14:46:52</span><b class="w">Warning</b><span>3 unplaced room(s) in Host were left out.</span></div>
+        <div class="ln"><span class="t">14:46:52</span><b class="w">Warning</b><span>9 unplaced room(s) in Tower_A_Interiors.rvt were left out.</span></div>
+        <div class="ln"><span class="t">14:46:52</span><b class="i">Info</b><span>Read 14 room(s); 1 match a wet-area keyword.</span></div>
+        <div class="ln"><span class="t">14:47:39</span><b class="i">Info</b><span>Planning the run for 1 room(s). Nothing is created yet.</span></div>
+      </div>
+
+      <p class="hint" style="margin:0 10px 6px">1 shown · 1 ticked · 1 total · 1 filter active</p>
+      <div class="att"><span>⚠</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">1 ticked room(s) need attention: 1201 Master Bath (No slab under the room: level + offset is used · already has a roof (run 20261130-102505); a…</span><button class="btn">Show these rooms</button></div>
+
+      <div class="foot">
+        <span class="hint">7 item(s) ticked · one Undo step</span>
+        <span class="row"><button class="btn">Remove a run…</button><button class="btn">Back</button><button class="btn blue">Create 7 items</button><button class="btn">Close</button></span>
+      </div>
+    </div>
+  </div>
+
+  <section style="display:grid;gap:10px">
+    <h2>Review &amp; run column widths <span class="new">CHANGED</span></h2>
+    <p class="note">These are the widths the step now keeps. They are set in
+      <code>WetAreaWaterproofingWindow.xaml</code> and <code>CanUserResizeColumns="False"</code> holds them there.</p>
+    <div class="tbl"><table>
+      <tr><th>Column</th><th>Width</th><th>Note</th></tr>
+      <tr><td>(tick box)</td><td class="wcol">34 px</td><td>Fixed. Greyed out on a row that cannot be unticked.</td></tr>
+      <tr><td>What</td><td class="wcol">70 px</td><td>Fixed. Roof · Plan · Section · Note.</td></tr>
+      <tr><td>Mapping row</td><td class="wcol">150 px</td><td>Fixed. The step 3 row this came from; empty on a roof, plan or note.</td></tr>
+      <tr><td>Cuts through</td><td class="wcol">190 px</td><td>Fixed. A long "Family : Type" is trimmed with an ellipsis; hover shows it in full.</td></tr>
+      <tr><td>Place as</td><td class="wcol">90 px</td><td>Fixed. Section · Callout · Ref. Section · Ref. Callout.</td></tr>
+      <tr><td>Points to / makes</td><td class="wcol">* (min 160 px)</td><td>Takes whatever width is left over. Below 160 px the table scrolls sideways instead of squeezing it away.</td></tr>
+      <tr><td>What happens</td><td class="wcol">300 px</td><td>Fixed, so the outcome pill is never cut in half. The pill's colour is the outcome: green new, blue replaces, amber kept, grey skipped, red problem.</td></tr>
+    </table></div>
+    <p class="note">Dragging a header separator no longer does anything on this step. Every trimmed cell still shows its full text on hover, and the other steps' tables are unchanged.</p>
+  </section>
+
+  <section style="display:grid;gap:10px">
     <h2>How the category loader works</h2>
     <div class="tbl"><table>
       <tr><th>Part</th><th>Behaviour</th></tr>
@@ -286,7 +423,7 @@ ol.q{margin:0;padding-left:20px;display:grid;gap:4px;max-width:80ch}
       <tr><td>1 · Find rooms</td><td>The room grid as in V002. The rooms that need attention and the boundary repair settings now sit beside it; V002's separate "Check outlines" step is gone.</td></tr>
       <tr><td>2 · Roof</td><td>Unchanged: roof type, workset, offset above slab, Comments.</td></tr>
       <tr><td>3 · Mapping</td><td>New, shown above. Plan, section-view and callout settings moved into its <b>Views</b> card.</td></tr>
-      <tr><td>4 · Review &amp; run</td><td>The Review table (its columns now read <b>Mapping row</b> and <b>Place as</b>). After the run the result and the Excel report card take its place.</td></tr>
+      <tr><td>4 · Review &amp; run</td><td>Shown above. The Review table (its columns now read <b>Mapping row</b> and <b>Place as</b>, and in 3.0.1 keep a fixed width each). After the run the result and the Excel report card take its place.</td></tr>
     </table></div>
     <p class="note">First run: V003 reads V002's settings and turns its section targets into mapping rows. Like V002, the drain row finds drains in Pipe Accessories and Plumbing Fixtures. An element can match several rows, so a "Shower Drain" fixture gets a drain cut and a shower cut; untick one in the Review if you want only one.</p>
   </section>
