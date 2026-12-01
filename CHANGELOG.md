@@ -9,6 +9,18 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.2.1] — 2026-12-01
+
+### Fixed
+- **Roof Detail Line Intersect 14.2.1 (V014)** — running the tool on a roof that already had a slope (for
+  example from Auto Slope or drains), or on a new roof with a Base Offset From Level, no longer stops with
+  *"Slab Shape Edit failed. The Floor or Roof or Toposolid is too thin for its given type."* Every point used
+  to be placed at one shared height: the roof's lowest shape point, or the level elevation when the roof had
+  none. That pulled the roof down at each point, further than its variable layer allows. Each point is now
+  placed on the roof's current top surface at that spot, so adding points no longer changes the roof shape.
+  A point that is not over the roof's top surface is skipped and logged.
+  - *User note:* new points now keep the roof's current height. Set their elevations afterwards (Modify Sub
+    Elements or a slope tool) instead of expecting them at the lowest point.
 ## [8.2.0] — 2026-12-01
 
 ### Changed
