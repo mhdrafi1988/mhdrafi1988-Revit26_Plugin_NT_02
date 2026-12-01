@@ -9,6 +9,19 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.2.0] — 2026-12-01
+
+### Changed
+- **Base and Nearest Level 1.1.3 (V001)** — the Categories grid now opens with **every level-based category
+  the load found ticked**, instead of only Roofs, Floors and Walls. The four parameters and the re-host
+  therefore cover everything that was loaded unless you narrow it yourself.
+  - *User note:* this changes what a first run touches. Writing is still limited to ticked categories and
+    ticked rows, so untick what you do not want before pressing Write Parameters. If you already use the
+    tool, the categories you last had ticked are still remembered and restored — you only see the new
+    default on a machine that has no saved settings for the tool, or after the settings file is cleared.
+  - The "Roofs, Floors, Walls" preset button is unchanged and still ticks exactly those three; the
+    "All level-based" button now matches what the window opens on.
+
 ## [8.1.0] — 2026-12-01
 
 ### Added
