@@ -9,6 +9,19 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.0.1] — 2026-12-01
+
+### Fixed
+- **Base and Nearest Level 1.1.2 (V001)** — the tool no longer fails to open. The Activity Log header
+  applied the `LogHeaderToggle` style (a `ToggleButton` style) to an `Expander`, so loading the window
+  threw `'ToggleButton' TargetType does not match type of element 'Expander'` and the command stopped
+  with the rollback dialog. The log header is now a `ToggleButton` with that style and the log body is
+  shown or hidden by its state, matching every other tool.
+  - *User note:* the Activity Log still opens and closes the same way, remembers its state between runs,
+    and still opens by itself when an error is logged.
+- Plugin `<Version>` in `Revit26_Plugin_Revised.csproj` was still 7.41.0 after the 8.0.0 release; it now
+  matches this changelog.
+
 ## [8.0.0] — 2026-11-28
 
 ### Added

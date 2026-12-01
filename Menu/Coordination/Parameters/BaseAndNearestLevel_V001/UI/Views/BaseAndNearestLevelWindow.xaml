@@ -458,33 +458,34 @@ Preview: Claude/Previews/BaseAndNearestLevel_V001_Window.html
                 <!-- Activity log -->
                 <Border Background="{StaticResource BrushLogBg}" CornerRadius="8" Padding="10,8">
                     <StackPanel>
-                        <Expander IsExpanded="{Binding LogExpanded}" Style="{StaticResource LogHeaderToggle}">
-                            <Expander.Header>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Activity Log" FontWeight="SemiBold" FontSize="11.5"
-                                               Foreground="{StaticResource BrushLogText}"/>
-                                    <TextBlock Text="{Binding LogEntries.Count, StringFormat= · {0} lines}" FontSize="10.5"
-                                               Foreground="{StaticResource BrushLogTextDim}" Margin="6,0,0,0"/>
-                                </StackPanel>
-                            </Expander.Header>
-                            <StackPanel Margin="0,6,0,0">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <Button Content="Copy all" Style="{StaticResource DarkGhostButton}" Margin="0,0,4,0" Command="{Binding CopyAllLogCommand}"/>
-                                    <Button Content="Copy selected" Style="{StaticResource DarkGhostButton}" Margin="0,0,4,0" Command="{Binding CopySelectedLogCommand}"/>
-                                    <Button Content="Clear" Style="{StaticResource DarkGhostButton}" Command="{Binding ClearLogCommand}"/>
-                                </StackPanel>
-                                <ListBox x:Name="LogListBox" ItemsSource="{Binding LogEntries}" MaxHeight="200"
-                                         Background="Transparent" BorderThickness="0" SelectionMode="Extended"
-                                         SelectionChanged="LogListBox_SelectionChanged">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap"
-                                                       Foreground="{Binding Level, Converter={StaticResource LogLevelToColorConverter}}"/>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
+                        <ToggleButton x:Name="LogToggle" IsChecked="{Binding LogExpanded, Mode=TwoWay}"
+                                      Style="{StaticResource LogHeaderToggle}" HorizontalAlignment="Left"
+                                      ToolTip="Show / hide the log">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Activity Log" FontWeight="SemiBold" FontSize="11.5"
+                                           Foreground="{StaticResource BrushLogText}"/>
+                                <TextBlock Text="{Binding LogEntries.Count, StringFormat= · {0} lines}" FontSize="10.5"
+                                           Foreground="{StaticResource BrushLogTextDim}" Margin="6,0,0,0"/>
                             </StackPanel>
-                        </Expander>
+                        </ToggleButton>
+                        <StackPanel Margin="0,6,0,0"
+                                    Visibility="{Binding LogExpanded, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <Button Content="Copy all" Style="{StaticResource DarkGhostButton}" Margin="0,0,4,0" Command="{Binding CopyAllLogCommand}"/>
+                                <Button Content="Copy selected" Style="{StaticResource DarkGhostButton}" Margin="0,0,4,0" Command="{Binding CopySelectedLogCommand}"/>
+                                <Button Content="Clear" Style="{StaticResource DarkGhostButton}" Command="{Binding ClearLogCommand}"/>
+                            </StackPanel>
+                            <ListBox x:Name="LogListBox" ItemsSource="{Binding LogEntries}" MaxHeight="200"
+                                     Background="Transparent" BorderThickness="0" SelectionMode="Extended"
+                                     SelectionChanged="LogListBox_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap"
+                                                   Foreground="{Binding Level, Converter={StaticResource LogLevelToColorConverter}}"/>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>
