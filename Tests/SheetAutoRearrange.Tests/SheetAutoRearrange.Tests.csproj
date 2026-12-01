@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Unit tests for Sheet Auto Rearrange V030's Revit-free code (Align & Distribute layout).
+    Unit tests for Sheet Auto Rearrange V031's Revit-free code (Align & Distribute layout, order layout).
     The tool's files are linked, not copied.
     Run:  dotnet test Tests/SheetAutoRearrange.Tests
   -->
@@ -13,13 +13,15 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <ToolDir>..\..\Menu\Sheet\SheetAutoRearrange_V030\</ToolDir>
+    <ToolDir>..\..\Menu\Sheet\SheetAutoRearrange_V031\</ToolDir>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="$(ToolDir)Core\Services\AlignDistributeLayout.cs" Link="Tool\Services\AlignDistributeLayout.cs" />
     <Compile Include="$(ToolDir)Core\Models\AlignDistributeSettings.cs" Link="Tool\Models\AlignDistributeSettings.cs" />
     <Compile Include="$(ToolDir)Core\Models\RowAndBlockAlignment.cs" Link="Tool\Models\RowAndBlockAlignment.cs" />
+    <Compile Include="$(ToolDir)Core\Services\OrderLayout.cs" Link="Tool\Services\OrderLayout.cs" />
+    <Compile Include="$(ToolDir)Core\Models\OrderModels.cs" Link="Tool\Models\OrderModels.cs" />
   </ItemGroup>
 
   <ItemGroup>

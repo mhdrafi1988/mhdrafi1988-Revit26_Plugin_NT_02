@@ -9,7 +9,7 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
-## [8.1.0] — 2026-12-01
+## [8.2.0] — 2026-12-01
 
 ### Changed
 - **Base and Nearest Level 1.1.3 (V001)** — the Categories grid now opens with **every level-based category
@@ -21,6 +21,35 @@ Each release lists every tool whose version changed, under the plugin version.
     default on a machine that has no saved settings for the tool, or after the settings file is cleared.
   - The "Roofs, Floors, Walls" preset button is unchanged and still ticks exactly those three; the
     "All level-based" button now matches what the window opens on.
+
+## [8.1.0] — 2026-12-01
+
+### Added
+- **Sheet Auto Rearrange 31.0.0 (V031)** — a new version next to V030 with an **Order** tab (Layout · Order ·
+  Spacing · Advanced):
+  - **View order.** *Best fit* packs by size as before; your order now decides between views of the same size.
+    *Keep my order* places the views exactly in your order, left to right, wrapping to the next row (the fill
+    strategy is not used).
+  - **Drag and drop.** Drag a group or a view by its ⠿ handle onto another to move it there, or use ▲ ▼. The
+    first order is the sheet's reading order (top row first, left to right); **Reset to sheet order** returns to it.
+    With grouping on, a view stays in its own view-type group.
+  - **Group by view type** (V030's *Priority groups*, moved here from Advanced) with a **placement rule** per
+    group: *New row* (default, the V030 behaviour), *Continue* (beside the group before it when there is room),
+    *Left strip* / *Right strip* (a full-height column as wide as the group's widest view), and *Top left*,
+    *Top right*, *Bottom left*, *Bottom right* (pinned to a corner). Strips and corners are placed first; the
+    other groups fill the larger rectangle that is left, and Sheet position and Align & Distribute act inside it.
+  - **Presets.** Save the grouping, order mode, group order, rules and view order under a name; apply it on any
+    sheet (views are matched by name) or delete it.
+  - The live preview follows every move and rule.
+
+### Changed
+- **Ribbon:** the **Rearrange** pulldown holds **V031** (first, its icon on the button), V030, V029, V028.
+
+*User note:* V031 keeps its settings in `%AppData%\Revit26_Plugin_Revised\SheetAutoRearrange\settings_v031.json`
+(format 3). The first time it opens it copies every option from the `settings.json` that V028–V030 use, so nothing
+has to be set again; V028–V030 keep using `settings.json` and are unchanged. With grouping off and *Best fit*,
+V031 packs like V030, except that views of exactly the same size may swap places, because the order between them
+now follows the sheet's reading order (or yours) instead of Revit's internal order.
 
 ## [8.0.1] — 2026-12-01
 
