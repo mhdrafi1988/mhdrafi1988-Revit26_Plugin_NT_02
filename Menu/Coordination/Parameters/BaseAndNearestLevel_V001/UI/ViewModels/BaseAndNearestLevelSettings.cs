@@ -30,7 +30,7 @@ namespace Revit26_Plugin_Revised.BaseAndNearestLevel.V001.UI.ViewModels
 
         /// <summary>
         /// Category names ticked when the window last closed (settings version 2). Empty or missing in an
-        /// older file → the 1.0.0 default of Roofs, Floors and Walls.
+        /// older file → every level-based category the load finds (the 1.1.3 default).
         /// </summary>
         public string[] SelectedCategories { get; set; } = System.Array.Empty<string>();
 

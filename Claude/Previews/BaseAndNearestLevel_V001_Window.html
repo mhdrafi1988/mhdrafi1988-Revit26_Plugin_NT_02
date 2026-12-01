@@ -1,6 +1,11 @@
 <title>Base and Nearest Level</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Base and Nearest Level V001, tool 1.1.2, plugin 8.0.1.
+<!-- UI preview (CLAUDE.md "UI previews"): Base and Nearest Level V001, tool 1.1.3, plugin 8.1.0.
+     Changed in 1.1.3: the Categories grid opens with EVERY level-based category the load found ticked,
+     instead of only Roofs, Floors and Walls. Section 3 is therefore what a first run looks like, and
+     section 2 is the same window narrowed with the "Roofs, Floors, Walls" preset. A ticked set saved by
+     an earlier version is still remembered and restored, so the new default is only seen on a machine
+     with no saved settings for the tool. The preset buttons themselves are unchanged.
      Fixed in 1.1.2: the window failed to open ("'ToggleButton' TargetType does not match type of element
      'Expander'") because the Activity Log header was an Expander carrying the LogHeaderToggle style, which
      targets ToggleButton. The header is now a ToggleButton with that style and the log body below it is shown
@@ -15,8 +20,8 @@
      face-hosted families). Tier 3 = a read-only Schedule Level with no offset. Tier 2 and 3 get their two
      level NAMES written and their two offset slots left EMPTY, and are never re-hosted.
      The three checkboxes became a searchable Categories grid with per-tier counts and presets
-     (Roofs, Floors, Walls - the default, so the window opens on the same elements as 1.0.0 - All
-     level-based, Structure, MEP, None). The four parameters bind to the ticked categories only, not to
+     (Roofs, Floors, Walls - the default up to 1.1.2 - All level-based - the default from 1.1.3 -
+     Structure, MEP, None). The four parameters bind to the ticked categories only, not to
      every level-based category. The element grid gained a Tier column; pre-check e gained a tier
      breakdown. The ticked categories are remembered between sessions (settings version 2).
      1.0.0: the tool as first shipped - four parameters for roofs, floors and walls, and the opt-in re-host.
@@ -199,10 +204,12 @@ ul.q{margin:0;padding-left:18px;line-height:1.6;max-width:70ch}
 ul.q li{margin-bottom:6px}
 </style>
 
-<h1>Base and Nearest Level — v1.1.2</h1>
-<p class="note">Static mock-up of the shipped tool, in the state that shows the change. <b>New in 1.1.0:</b>
-any level-based model element, in three tiers, with a searchable Categories grid. All numbers, level names,
-element ids and family names below are <b>sample data</b> — not a real project.</p>
+<h1>Base and Nearest Level — v1.1.3</h1>
+<p class="note">Static mock-up of the shipped tool, in the state that shows the change.
+<b>Changed in 1.1.3:</b> the Categories grid opens with every level-based category ticked — section 3 is
+what a first run looks like, and section 2 is the same window narrowed with the <b>Roofs, Floors, Walls</b>
+preset. All numbers, level names, element ids and family names below are <b>sample data</b> — not a real
+project.</p>
 
 <div class="tiers">
   <div class="tierbox">
@@ -238,7 +245,7 @@ element ids and family names below are <b>sample data</b> — not a real project
       <div class="rtitle">Coordination</div>
     </div>
     <div class="tip">
-      <b>Base and Nearest Level — v1.1.2 (build V001)</b>
+      <b>Base and Nearest Level — v1.1.3 (build V001)</b>
       Any level-based model element. Reads each element's base level and offset, finds the project level nearest
       its real base elevation, and writes four parameters: base level name, base offset, nearest level name,
       nearest offset. Offsets are Length parameters, so schedules sort and total them. A separate action
@@ -247,19 +254,20 @@ element ids and family names below are <b>sample data</b> — not a real project
   </div>
 </div>
 
-<h2>2 · Main window — after “Read Levels”</h2>
-<p class="note">Window title: <span class="pill">Base and Nearest Level — v1.1.2</span>. Sample model: a
+<h2>2 · Main window — after “Read Levels”, narrowed to Roofs, Floors and Walls</h2>
+<p class="note">Not the opening state any more: from 1.1.3 the window opens with every category ticked (section 3). This is that window after pressing the <b>Roofs, Floors, Walls</b> preset. <span class="new">CHANGED IN 1.1.3</span></p>
+<p class="note">Window title: <span class="pill">Base and Nearest Level — v1.1.3</span>. Sample model: a
 four-storey block with 5 building-storey levels (GF 0, Level 01 3500, Level 02 7000, Level 03 10500, Roof 14000)
 and 2 non-storey levels (T.O.S. 01 3350, Parapet 15200) left out by the level filter.</p>
 <div class="scroll">
 <div class="win" style="width:1340px">
-  <div class="titlebar"><span>Base and Nearest Level — v1.1.2</span><span>—□✕</span></div>
+  <div class="titlebar"><span>Base and Nearest Level — v1.1.3</span><span>—□✕</span></div>
   <div class="header">
     <div>
       <div class="t">Base and Nearest Level</div>
       <div class="s">Sample Project · Level 02 Plan</div>
     </div>
-    <div class="v">v1.1.2</div>
+    <div class="v">v1.1.3</div>
   </div>
 
   <div class="metrics">
@@ -283,7 +291,7 @@ and 2 non-storey levels (T.O.S. 01 3350, Parapet 15200) left out by the level fi
       <div>
         <div class="row wrap" style="margin-bottom:4px">
           <span class="lbl">Categories</span>
-          <span class="sbtn" style="height:22px">Roofs, Floors, Walls</span>
+          <span class="sbtn pri" style="height:22px">Roofs, Floors, Walls</span>
           <span class="sbtn" style="height:22px">All level-based</span>
           <span class="sbtn" style="height:22px">Structure</span>
           <span class="sbtn" style="height:22px">MEP</span>
@@ -550,14 +558,17 @@ and 2 non-storey levels (T.O.S. 01 3350, Parapet 15200) left out by the level fi
 </div>
 </div>
 
-<h2>3 · The same window with “All level-based” ticked <span class="new">NEW IN 1.1.0</span></h2>
-<p class="note">Section 2 shows the default — Roofs, Floors and Walls, as in 1.0.0. Pressing
-<b>All level-based</b> ticks every category the load found. Tier 2 and Tier 3 elements then appear, with
-their level names filled in and their offset columns reading <b>n/a</b>: the tool will write their two
-level names and leave the two offset slots empty, because their offset is not measured from their level.</p>
+<h2>3 · The window as it opens — every level-based category ticked <span class="new">CHANGED IN 1.1.3</span></h2>
+<p class="note"><b>This is the opening state from 1.1.3</b> — every category the load found is ticked, so the
+four parameters and the re-host cover everything that was loaded unless you narrow it yourself. Tier 2 and
+Tier 3 elements are included, with their level names filled in and their offset columns reading <b>n/a</b>:
+the tool writes their two level names and leaves the two offset slots empty, because their offset is not
+measured from their level. Writing is still limited to ticked categories <i>and</i> ticked rows, so untick
+what you do not want before pressing <b>Write Parameters</b>. A ticked set saved by an earlier version is
+still remembered and restored.</p>
 <div class="scroll">
 <div class="win" style="width:1340px">
-  <div class="titlebar"><span>Base and Nearest Level — v1.1.2</span><span>—□✕</span></div>
+  <div class="titlebar"><span>Base and Nearest Level — v1.1.3</span><span>—□✕</span></div>
 
   <div class="metrics">
     <div class="tile act"><div class="k">LISTED</div><div class="n">89</div></div>
@@ -774,6 +785,7 @@ button's count at once.</p>
 </div>
 
 <h2>7 · As built</h2>
+<p class="note"><b>1.1.3</b> — the Categories grid opens with every level-based category ticked instead of Roofs, Floors and Walls. What gets written is unchanged in kind, only wider by default; ticked categories and ticked rows still decide it. Settings saved by an earlier version still win, so an existing user keeps the categories they last had.</p>
 <p class="note"><b>1.1.2</b> — fix only: the window still failed to open, now with “'ToggleButton' TargetType does not match type of element 'Expander'”, because the Activity Log header was an Expander wearing the shared ToggleButton style for log headers. The header is a ToggleButton again and the log body opens and closes with it. It looks and behaves exactly as shown below.</p>
 <p class="note"><b>1.1.1</b> — fix only: the window failed to open with “Set property Style threw an exception” because the Activity Log border pointed its Style at a colour. It now opens; nothing looks different.</p>
 <p class="note"><b>1.1.0</b></p>
@@ -781,8 +793,8 @@ button's count at once.</p>
   <li><b>Any level-based model element</b>, read in three tiers. Tier 1 (level + an offset measured from it)
     gets all four parameters and can be re-hosted. Tier 2 (offset from the host) and Tier 3 (level only) get
     their two level names, with the two offset slots left empty, and are never re-hosted.</li>
-  <li><b>The default scope is unchanged:</b> the window opens on Roofs, Floors and Walls, so the same button
-    does the same thing as 1.0.0. Widening is one click — hence a MINOR bump, not a MAJOR one.</li>
+  <li><b>The window opens on everything it found</b> (1.1.3). Up to 1.1.2 it opened on Roofs, Floors and
+    Walls; narrowing back to those three is one click on the preset button, which is unchanged.</li>
   <li><b>Categories are discovered, not hard-coded.</b> The grid lists whatever the load found, with per-tier
     counts, a search box and presets. The ticked set is remembered between sessions.</li>
   <li><b>The four parameters bind to the ticked categories only</b>, not to every level-based category, so

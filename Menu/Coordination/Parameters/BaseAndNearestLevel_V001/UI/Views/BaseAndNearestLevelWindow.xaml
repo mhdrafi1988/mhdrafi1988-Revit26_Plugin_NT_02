@@ -136,9 +136,9 @@ Preview: Claude/Previews/BaseAndNearestLevel_V001_Window.html
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                 <TextBlock Text="Categories" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <Button Content="Roofs, Floors, Walls" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,4,0"
-                                        Command="{Binding PresetDefaultCommand}" ToolTip="The default: the same three categories as version 1.0.0."/>
+                                        Command="{Binding PresetDefaultCommand}" ToolTip="The three categories version 1.0.0 worked on."/>
                                 <Button Content="All level-based" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,4,0"
-                                        Command="{Binding PresetAllCommand}"/>
+                                        Command="{Binding PresetAllCommand}" ToolTip="The default: every level-based category the load found."/>
                                 <Button Content="Structure" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,4,0"
                                         Command="{Binding PresetStructureCommand}"/>
                                 <Button Content="MEP" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,4,0"
