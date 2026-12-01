@@ -86,7 +86,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo FloorPointsAndSlope = Add("Floor Points & Slope", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorPointsAndSlope.V001");
         public static readonly ToolInfo InnerLoopDivider = Add("Divide Inner Loops", "12.2.0", "V012", "Revit26_Plugin_Revised.InnerLoopDivider.V012");
         public static readonly ToolInfo OuterCurveDivider = Add("Outer Curve Divider", "6.1.0", "V006", "Revit26_Plugin_Revised.OuterCurveDivider.V006");
-        public static readonly ToolInfo RoofDetailLineIntersect = Add("Roof Detail Line Intersect", "14.2.0", "V014", "Revit26_Plugin_Revised.RoofDetailLineIntersect.V014");
+        public static readonly ToolInfo RoofDetailLineIntersect = Add("Roof Detail Line Intersect", "14.2.1", "V014", "Revit26_Plugin_Revised.RoofDetailLineIntersect.V014");
         public static readonly ToolInfo InnerLoopsAndPerpendicular = Add("Inner Loops And Perpendicular", "7.2.0", "V007", "Revit26_Plugin_Revised.InnerLoopsAndPerpendicular.V007");
         public static readonly ToolInfo RoofEdgeVertexReducer = Add("Roof Edge Vertex Reducer", "9.1.0", "V009", "Revit26_Plugin_Revised.RoofEdgeVertexReducer.V009");
         public static readonly ToolInfo MultiplePoints = Add("Multiple Points (1/2–1/4)", "3.1.0", "V003", "Revit26_Plugin_Revised.MultiplePoints.V003");
