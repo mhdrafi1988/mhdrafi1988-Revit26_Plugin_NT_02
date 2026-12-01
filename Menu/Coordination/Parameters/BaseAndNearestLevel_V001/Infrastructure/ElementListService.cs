@@ -58,13 +58,14 @@ namespace Revit26_Plugin_Revised.BaseAndNearestLevel.V001.Infrastructure
     /// Lists the host model's level-based model elements — any element <see cref="LevelPairReader"/> can
     /// read a level from — and groups them by category. Never a linked element. Runs on the Revit API thread.
     /// <para>
-    /// 1.1.0 widened this from a fixed Roofs / Floors / Walls array to whatever the model holds. Those
-    /// three stay the default selection, so the window opens on the same elements as before.
+    /// 1.1.0 widened this from a fixed Roofs / Floors / Walls array to whatever the model holds. Up to
+    /// 1.1.2 those three stayed the default selection; from 1.1.3 every level-based category the load
+    /// finds is ticked, and <see cref="DefaultCategoryNames"/> is only the "Roofs, Floors, Walls" preset.
     /// </para>
     /// </summary>
     public static class ElementListService
     {
-        /// <summary>The categories ticked when the window opens, as in 1.0.0.</summary>
+        /// <summary>The "Roofs, Floors, Walls" preset: the three categories version 1.0.0 worked on.</summary>
         public static readonly string[] DefaultCategoryNames = { "Roofs", "Floors", "Walls" };
 
         /// <summary>Categories of the "Structure" preset.</summary>
