@@ -34,14 +34,14 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
 
             string category = element.Category?.Name ?? "(none)";
             string typeName = GetTypeName(element);
-            int typeId = (int)element.GetTypeId().Value;
-            int? viewId = element.OwnerViewId != ElementId.InvalidElementId
-                ? (int?)element.OwnerViewId.Value
+            long typeId = element.GetTypeId().Value;
+            long? viewId = element.OwnerViewId != ElementId.InvalidElementId
+                ? element.OwnerViewId.Value
                 : null;
 
             return new SnapshotRecord(
                 uniqueId: element.UniqueId,
-                elementId: (int)element.Id.Value,
+                elementId: element.Id.Value,
                 category: category,
                 elementClass: ElementClassifier.ClassLabel(cls),
                 typeName: typeName,
@@ -59,7 +59,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
 
             data["_location"] = SerializeLocation(element);
             data["_typeName"] = GetTypeName(element);
-            data["_typeId"] = (int)element.GetTypeId().Value;
+            data["_typeId"] = element.GetTypeId().Value;
 
             BoundingBoxXYZ bb = element.get_BoundingBox(null);
             if (bb != null)
@@ -96,7 +96,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
                     continue;
 
                 string value = HashComputer.ReadParamValue(param);
-                data[name] = value;
+                data.TryAdd(name, value);
             }
 
             AddAnnotationData(data, element);

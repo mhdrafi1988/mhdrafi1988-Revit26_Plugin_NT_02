@@ -39,7 +39,9 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 
             try
             {
-                SnapshotInfo baseline = Snapshots.FirstOrDefault(s => s.IsBaseline);
+                SnapshotInfo baseline = CompareVsSnapshot && SnapshotA != null
+                    ? SnapshotA
+                    : (Snapshots.FirstOrDefault(s => s.IsBaseline) ?? SelectedSnapshot);
                 if (baseline == null)
                 {
                     AddLog(LogLevel.Warning, "No baseline set.");

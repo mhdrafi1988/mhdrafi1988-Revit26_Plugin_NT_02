@@ -76,6 +76,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                 // Write to SQLite
                 run.Report(90, 100, "Saving snapshot…");
                 string safeName = string.Join("_", name.Split(Path.GetInvalidFileNameChars()));
+                if (safeName.Length > 100) safeName = safeName[..100];
                 string fileName = $"{safeName}_{DateTime.Now:yyyyMMdd_HHmmss}.sqlite";
                 string filePath = Path.Combine(_snapshotFolder, fileName);
 
@@ -86,7 +87,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                 AddLog(LogLevel.Success, $"Snapshot saved: {records.Count:N0} elements → {fileName}");
                 run.Report(100, 100, "Snapshot complete.");
 
-                SyncStalenessChecker.MarkSynced();
+                SyncStalenessChecker.MarkSynced(_doc);
                 UpdateSyncAge();
                 RefreshSnapshots();
             }

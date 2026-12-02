@@ -24,6 +24,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
         {
             BuiltInCategory.OST_Grids,
             BuiltInCategory.OST_Levels,
+            BuiltInCategory.OST_CLines,
             BuiltInCategory.OST_VolumeOfInterest
         };
 

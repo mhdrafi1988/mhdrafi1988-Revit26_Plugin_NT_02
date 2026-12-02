@@ -9,7 +9,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
         public string UniqueId { get; }
 
         /// <summary>Revit ElementId value (for display and navigation).</summary>
-        public int ElementId { get; }
+        public long ElementId { get; }
 
         /// <summary>Category display name.</summary>
         public string Category { get; }
@@ -21,10 +21,10 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
         public string TypeName { get; }
 
         /// <summary>Type ElementId value.</summary>
-        public int TypeId { get; }
+        public long TypeId { get; }
 
         /// <summary>Owner view ElementId, or null for model-wide elements.</summary>
-        public int? ViewId { get; }
+        public long? ViewId { get; }
 
         /// <summary>Sheet number the element appears on, or null.</summary>
         public string SheetNumber { get; }
@@ -39,8 +39,8 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
         public string DataJson { get; }
 
         public SnapshotRecord(
-            string uniqueId, int elementId, string category, string elementClass,
-            string typeName, int typeId, int? viewId, string sheetNumber,
+            string uniqueId, long elementId, string category, string elementClass,
+            string typeName, long typeId, long? viewId, string sheetNumber,
             string viewName, string hash, string dataJson)
         {
             UniqueId = uniqueId;

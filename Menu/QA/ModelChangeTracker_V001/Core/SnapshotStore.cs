@@ -160,12 +160,12 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
             {
                 list.Add(new SnapshotRecord(
                     uniqueId:     reader.GetString(0),
-                    elementId:    reader.GetInt32(1),
+                    elementId:    reader.GetInt64(1),
                     category:     reader.IsDBNull(2) ? null : reader.GetString(2),
                     elementClass: reader.IsDBNull(3) ? null : reader.GetString(3),
                     typeName:     reader.IsDBNull(4) ? null : reader.GetString(4),
-                    typeId:       reader.GetInt32(5),
-                    viewId:       reader.IsDBNull(6) ? null : (int?)reader.GetInt32(6),
+                    typeId:       reader.GetInt64(5),
+                    viewId:       reader.IsDBNull(6) ? null : (long?)reader.GetInt64(6),
                     sheetNumber:  reader.IsDBNull(7) ? null : reader.GetString(7),
                     viewName:     reader.IsDBNull(8) ? null : reader.GetString(8),
                     hash:         reader.IsDBNull(9) ? null : reader.GetString(9),
@@ -220,7 +220,8 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
         public static SnapshotInfo ReadSnapshotInfo(string filePath)
         {
             InitSqlite();
-            using var conn = new SqliteConnection($"Data Source={filePath};Mode=ReadOnly");
+            var csb = new SqliteConnectionStringBuilder { DataSource = filePath, Mode = SqliteOpenMode.ReadOnly };
+            using var conn = new SqliteConnection(csb.ConnectionString);
             conn.Open();
 
             var meta = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -262,8 +263,12 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
 
         private SqliteConnection Open(bool writable)
         {
-            string mode = writable ? "" : "Mode=ReadOnly;";
-            var conn = new SqliteConnection($"Data Source={_filePath};{mode}");
+            var csb = new SqliteConnectionStringBuilder
+            {
+                DataSource = _filePath,
+                Mode = writable ? SqliteOpenMode.ReadWriteCreate : SqliteOpenMode.ReadOnly
+            };
+            var conn = new SqliteConnection(csb.ConnectionString);
             conn.Open();
             if (writable)
             {

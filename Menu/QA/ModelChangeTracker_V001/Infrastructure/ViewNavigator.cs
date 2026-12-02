@@ -23,7 +23,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
             Element elem = doc.GetElement(elementId);
             if (elem == null) return;
 
-            View targetView = FindBestView(doc, elem);
+            View targetView = FindBestView(uiDoc, doc, elem);
             if (targetView != null)
             {
                 uiDoc.ActiveView = targetView;
@@ -33,9 +33,8 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
             uiDoc.ShowElements(elementId);
         }
 
-        private static View FindBestView(Document doc, Element elem)
+        private static View FindBestView(UIDocument uiDoc, Document doc, Element elem)
         {
-            // If element has an owner view, use that
             if (elem.OwnerViewId != ElementId.InvalidElementId)
             {
                 Element ownerView = doc.GetElement(elem.OwnerViewId);
@@ -43,8 +42,6 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
                     return v;
             }
 
-            // For model elements, try the active view first
-            UIDocument uiDoc = new UIDocument(doc);
             View activeView = uiDoc.ActiveView;
             if (activeView != null && IsElementVisibleInView(doc, elem.Id, activeView))
                 return activeView;
@@ -70,9 +67,10 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
         {
             try
             {
-                var collector = new FilteredElementCollector(doc, view.Id);
-                return collector.WhereElementIsNotElementType()
-                    .Any(e => e.Id == elemId);
+                var idFilter = new ElementIdSetFilter(new List<ElementId> { elemId });
+                return new FilteredElementCollector(doc, view.Id)
+                    .WherePasses(idFilter)
+                    .GetElementCount() > 0;
             }
             catch
             {

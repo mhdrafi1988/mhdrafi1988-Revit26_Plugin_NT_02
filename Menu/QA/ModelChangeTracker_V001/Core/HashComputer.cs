@@ -102,7 +102,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
             int totalFaces = 0;
             int solidCount = 0;
 
-            var opts = new Options { ComputeReferences = false, DetailLevel = ViewDetailLevel.Coarse };
+            var opts = new Options { ComputeReferences = false, DetailLevel = ViewDetailLevel.Fine };
             GeometryElement geomElem = element.get_Geometry(opts);
             if (geomElem == null)
                 return (0, 0, 0);

@@ -21,7 +21,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
         public string UniqueId { get; set; }
 
         /// <summary>Revit ElementId value.</summary>
-        public int ElementId { get; set; }
+        public long ElementId { get; set; }
 
         /// <summary>Category display name.</summary>
         public string Category { get; set; }
