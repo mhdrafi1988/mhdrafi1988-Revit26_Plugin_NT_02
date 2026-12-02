@@ -282,9 +282,17 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                                      IsChecked="{Binding CompareVsCurrent}" Margin="0,0,12,0"/>
                         <RadioButton Content="Compare Two Snapshots" GroupName="CompareTarget"
                                      IsChecked="{Binding CompareVsSnapshot}"/>
-                        <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SecondSnapshot}"
-                                  DisplayMemberPath="DisplayName" Margin="8,0,0,0" Width="180" Height="26"
-                                  Visibility="{Binding CompareVsSnapshot, Converter={StaticResource BoolToVis}}"/>
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding CompareVsSnapshot, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="A:" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Margin="8,0,4,0"/>
+                            <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SnapshotA}"
+                                      DisplayMemberPath="DisplayName" Width="150" Height="26"/>
+                            <TextBlock Text="B:" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Margin="8,0,4,0"/>
+                            <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SecondSnapshot}"
+                                      DisplayMemberPath="DisplayName" Width="150" Height="26"/>
+                        </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <TextBlock Text="{Binding SyncAgeText}" FontSize="11" VerticalAlignment="Center"
@@ -319,6 +327,9 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                             <Button Content="Accept Selected" Command="{Binding AcceptCommand}"
                                     Style="{StaticResource SecondaryButton}" Height="26" Margin="0,0,4,4"
                                     Foreground="{StaticResource BrushSuccess}"/>
+                            <Button Content="View Diff" Command="{Binding ViewDiffCommand}"
+                                    Style="{StaticResource SecondaryButton}" Height="26" Margin="0,0,4,4"
+                                    Foreground="{StaticResource BrushInfo}"/>
                             <Button Content="Export Excel" Command="{Binding ExportExcelCommand}"
                                     Style="{StaticResource SecondaryButton}" Height="26" Margin="0,0,0,4"/>
                         </WrapPanel>
@@ -345,6 +356,59 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                                 <DataGridTextColumn Header="New Value" Binding="{Binding NewValue}" Width="120"/>
                                 <DataGridTextColumn Header="Changed By" Binding="{Binding ChangedBy}" Width="100"/>
                                 <DataGridTextColumn Header="Sheet / View" Binding="{Binding SheetView}" Width="130"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- CATEGORY BREAKDOWN CHART -->
+                <Border Background="{StaticResource BrushCardBackground}"
+                        BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
+                        CornerRadius="4" Padding="12,10" Margin="0,0,0,10"
+                        Visibility="{Binding HasCategoryChart, Converter={StaticResource BoolToVis}}">
+                    <Expander Header="CATEGORY BREAKDOWN" IsExpanded="True"
+                              FontSize="10" FontWeight="Bold">
+                        <DataGrid ItemsSource="{Binding CategoryChartItems}" AutoGenerateColumns="False"
+                                  IsReadOnly="True" CanUserSortColumns="True"
+                                  MaxHeight="250" BorderThickness="0" Margin="0,6,0,0"
+                                  GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="{StaticResource BrushSeparatorThin}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="140"/>
+                                <DataGridTextColumn Header="Modified" Binding="{Binding ModifiedCount}" Width="70"/>
+                                <DataGridTextColumn Header="Added" Binding="{Binding AddedCount}" Width="60"/>
+                                <DataGridTextColumn Header="Deleted" Binding="{Binding DeletedCount}" Width="60"/>
+                                <DataGridTextColumn Header="Total" Binding="{Binding TotalCount}" Width="60">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Expander>
+                </Border>
+
+                <!-- PARAMETER DIFF VIEWER -->
+                <Border Background="{StaticResource BrushCardBackground}"
+                        BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
+                        CornerRadius="4" Padding="12,10" Margin="0,0,0,10"
+                        Visibility="{Binding HasDiffRows, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding DiffElementHeader}" FontSize="11" FontWeight="Bold"
+                                   Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
+                        <DataGrid ItemsSource="{Binding DiffRows}" AutoGenerateColumns="False"
+                                  IsReadOnly="True" CanUserSortColumns="True"
+                                  MaxHeight="300" BorderThickness="1"
+                                  BorderBrush="{StaticResource BrushCardBorder}"
+                                  GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="{StaticResource BrushSeparatorThin}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Parameter" Binding="{Binding ParameterName}" Width="160"/>
+                                <DataGridTextColumn Header="Baseline Value" Binding="{Binding OldValue}" Width="*"/>
+                                <DataGridTextColumn Header="Current Value" Binding="{Binding NewValue}" Width="*"/>
+                                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="80"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>

@@ -35,6 +35,25 @@ Each release lists every tool whose version changed, under the plugin version.
   - *User note:* workshared models only. Snapshots are stored per model under
     `%AppData%\Revit26_Plugin_Revised\ModelChangeTracker\Snapshots\<ModelGUID>\`.
 
+## [8.4.0] — 2026-12-02
+
+### Added
+- **Model Change Tracker 1.1.0 (V001)** — five new features:
+  - **Category breakdown chart:** after compare, an expandable table shows changes grouped by
+    category with Modified / Added / Deleted / Total counts, sorted by total descending.
+  - **Parameter-level diff viewer:** select a result row and click "View Diff" to see a
+    side-by-side comparison of every parameter's baseline vs current value, with status
+    (Changed / Added / Removed / Unchanged).
+  - **Snapshot-vs-snapshot UI:** "Compare Two Snapshots" mode now shows explicit A: and B:
+    dropdown selectors instead of always using the baseline as the left side.
+  - **Family instance geometry diff:** element hashing now includes solid volume, face count
+    and solid count from the element's geometry (including GeometryInstance recursion). Detects
+    geometry changes even when parameters are unchanged. Geometry summary (volume, face count,
+    solid count) is also written to the snapshot DataJson.
+  - **Report templates:** Excel export now includes a professional header block (project name,
+    date, baseline, scope), a "Changes by User" breakdown table, and a sign-off section
+    (Reviewed By / Approved By / Notes area) on the Summary sheet.
+
 ## [8.2.1] — 2026-12-01
 
 ### Fixed

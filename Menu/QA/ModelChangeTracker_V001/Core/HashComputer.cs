@@ -26,6 +26,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
             AppendLocation(sb, element);
             AppendBoundingBox(sb, element);
             AppendTypeId(sb, element);
+            AppendGeometry(sb, element);
             AppendParameters(sb, element, ignoreParams);
             AppendAnnotationSpecific(sb, element);
             AppendSheetSpecific(sb, element);
@@ -67,6 +68,72 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
         private static void AppendTypeId(StringBuilder sb, Element element)
         {
             sb.Append("TypeId=").Append(element.GetTypeId().Value).Append(';');
+        }
+
+        private static void AppendGeometry(StringBuilder sb, Element element)
+        {
+            try
+            {
+                var (volume, faceCount, solidCount) = GetGeometrySummary(element);
+                if (solidCount > 0)
+                {
+                    sb.Append("GeoVol=").Append(volume.ToString("F6", CultureInfo.InvariantCulture)).Append(';');
+                    sb.Append("GeoFaces=").Append(faceCount).Append(';');
+                    sb.Append("GeoSolids=").Append(solidCount).Append(';');
+                }
+                else
+                {
+                    sb.Append("GeoNone;");
+                }
+            }
+            catch
+            {
+                sb.Append("GeoErr;");
+            }
+        }
+
+        /// <summary>
+        /// Extracts a geometry summary (total volume, face count, solid count) from an element's solids.
+        /// Returns zeroes when the element has no extractable geometry.
+        /// </summary>
+        public static (double Volume, int FaceCount, int SolidCount) GetGeometrySummary(Element element)
+        {
+            double totalVolume = 0;
+            int totalFaces = 0;
+            int solidCount = 0;
+
+            var opts = new Options { ComputeReferences = false, DetailLevel = ViewDetailLevel.Coarse };
+            GeometryElement geomElem = element.get_Geometry(opts);
+            if (geomElem == null)
+                return (0, 0, 0);
+
+            foreach (GeometryObject geomObj in geomElem)
+            {
+                if (geomObj is Solid solid)
+                {
+                    AccumulateSolid(solid, ref totalVolume, ref totalFaces, ref solidCount);
+                }
+                else if (geomObj is GeometryInstance gi)
+                {
+                    GeometryElement instanceGeom = gi.GetInstanceGeometry();
+                    if (instanceGeom == null) continue;
+                    foreach (GeometryObject innerObj in instanceGeom)
+                    {
+                        if (innerObj is Solid innerSolid)
+                            AccumulateSolid(innerSolid, ref totalVolume, ref totalFaces, ref solidCount);
+                    }
+                }
+            }
+
+            return (totalVolume, totalFaces, solidCount);
+        }
+
+        private static void AccumulateSolid(Solid solid, ref double totalVolume, ref int totalFaces, ref int solidCount)
+        {
+            if (solid == null || solid.Volume <= 0) return;
+            solidCount++;
+            totalVolume += solid.Volume;
+            totalFaces += solid.Faces.Size;
         }
 
         private static void AppendParameters(StringBuilder sb, Element element, IReadOnlySet<string> ignoreParams)

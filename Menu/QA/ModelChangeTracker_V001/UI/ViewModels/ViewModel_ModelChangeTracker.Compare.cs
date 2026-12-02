@@ -38,8 +38,11 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
         {
             if (IsRunning) return;
 
-            // Find baseline
-            SnapshotInfo baseline = Snapshots.FirstOrDefault(s => s.IsBaseline) ?? SelectedSnapshot;
+            // Find the "left" snapshot: in snapshot-vs-snapshot mode use SnapshotA if set,
+            // otherwise fall back to the baseline or selected snapshot.
+            SnapshotInfo baseline = CompareVsSnapshot && SnapshotA != null
+                ? SnapshotA
+                : (Snapshots.FirstOrDefault(s => s.IsBaseline) ?? SelectedSnapshot);
             if (baseline == null)
             {
                 AddLog(LogLevel.Warning, "No baseline selected. Take a snapshot and set it as baseline first.");
@@ -163,6 +166,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                 run.Report(100, 100, "Compare complete.");
                 AddLog(LogLevel.Success, $"Found {changes.Count:N0} changes ({MetricsModified} modified, {MetricsAdded} added, {MetricsDeleted} deleted).");
                 UpdateSyncAge();
+                _dispatcher.Invoke(BuildCategoryChart);
             }
             catch (OperationCanceledException)
             {

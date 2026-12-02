@@ -1,15 +1,19 @@
 <title>Model Change Tracker</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Model Change Tracker 1.0.0 (V001, new tool). Plugin 8.3.0.
-     Shows: the main ModelChangeTracker window in compare-results state, with scope selection,
-     element class filters, snapshot list, results DataGrid with sample changes, and log panel.
+<!-- UI preview (CLAUDE.md "UI previews"): Model Change Tracker 1.1.0 (V001). Plugin 8.4.0.
+     Shows: the main ModelChangeTracker window in compare-results state, with A/B snapshot selectors,
+     category breakdown chart, parameter diff viewer, geometry diff detection, and report templates.
+     v1.1.0 adds: (1) category breakdown table, (2) parameter-level diff viewer,
+     (3) explicit A/B snapshot selectors, (4) family instance geometry diff,
+     (5) professional Excel report templates with sign-off.
      Mirrors: Menu/QA/ModelChangeTracker_V001/UI/Views/ModelChangeTrackerWindow.xaml
-              (+ UI/ViewModels/ViewModel_ModelChangeTracker.cs),
+              (+ UI/ViewModels/ViewModel_ModelChangeTracker.cs, .CategoryChart.cs, .DiffViewer.cs, .Compare.cs),
+              Menu/QA/ModelChangeTracker_V001/Infrastructure/ExcelExporter.cs,
+              Menu/QA/ModelChangeTracker_V001/Core/HashComputer.cs, ElementSnapper.cs,
               Menu/00_Push_Button_Menu_items/Ribbon/QARibbon.cs; version from Shared/Services/ToolCatalog.cs.
      Artifact: https://claude.ai/artifact/2tNTHX6mBugSf4Tk6C4z2W (republish to this URL on every update)
      Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
 <style>
-/* Layout: single column; the fixed-width Revit window scrolls inside its frame. */
 :root{
   color-scheme:light;
   --page:#E9EDF1; --window:#F3F5F7; --card:#FFFFFF; --border:#D6DCE3; --input:#B5C2CF; --sep:#E6EAEF;
@@ -36,6 +40,7 @@ p{margin:0;line-height:1.5;max-width:75ch}
 .muted{color:var(--text2)}
 .tag{display:inline-block;background:var(--new);color:#FFFFFF;font-size:10px;font-weight:600;letter-spacing:.04em;
   padding:1px 6px;border-radius:3px;vertical-align:middle;margin-left:6px}
+.tag.upd{background:var(--info)}
 .sample{display:inline-block;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-border);border-radius:3px;padding:2px 8px;font-size:11.5px;margin-top:6px}
 .frame{overflow-x:auto;padding-bottom:4px}
 /* ribbon */
@@ -114,6 +119,8 @@ tr.sel td{background:var(--info-soft)}
 .ct.deleted{background:var(--err-soft);color:var(--del);border:1px solid var(--err-border)}
 /* class badges */
 .cls{display:inline-block;padding:0 5px;border-radius:3px;font-size:10px;color:var(--text2);background:var(--bg2);border:1px solid var(--sep)}
+/* geometry badge */
+.geo{display:inline-block;padding:0 5px;border-radius:3px;font-size:10px;color:var(--mod);background:var(--warn-soft);border:1px solid var(--warn-border)}
 /* log */
 .log{background:var(--log-bg);border-radius:6px;padding:6px 10px;font-family:var(--mono);font-size:11px;color:var(--log-text);display:grid;gap:2px;max-height:120px;overflow-y:auto}
 .log .hd{display:flex;justify-content:space-between;font-family:var(--ui);font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--log-dim)}
@@ -136,10 +143,25 @@ tr.sel td{background:var(--info-soft)}
 /* accept dialog */
 .accept-row{display:flex;gap:8px;align-items:center;padding:4px 0}
 .accept-row .in{flex:1}
+/* category chart bar */
+.cat-bar{height:10px;border-radius:2px;display:inline-block;vertical-align:middle}
+/* diff viewer */
+.diff-hdr{background:var(--navy);color:var(--on-dark);padding:6px 10px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;border-radius:6px 6px 0 0}
+.diff-cell{font-family:var(--mono);font-size:11px}
+.diff-changed{background:var(--warn-soft)}
+.diff-added{background:var(--ok-soft)}
+.diff-removed{background:var(--err-soft)}
+/* excel report preview */
+.excel{background:#FFFFFF;border:1px solid #C0C0C0;font-size:11px;font-family:var(--ui)}
+.excel-hdr{background:var(--navy);color:#FFFFFF;padding:6px 10px;font-size:13px;font-weight:600;text-align:center}
+.excel-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid #E0E0E0}
+.excel-cell{padding:4px 8px;border-right:1px solid #E0E0E0;font-size:11px}
+.excel-cell:last-child{border-right:0}
+.excel-cell.lbl{font-weight:600;color:var(--text2)}
 </style>
 <div class="page">
 <header>
-  <h1>Model Change Tracker <span class="tag">New tool · v1.0.0</span></h1>
+  <h1>Model Change Tracker <span class="tag">v1.1.0</span></h1>
   <p class="muted">Snapshot the host model after shop drawing submission, then compare to detect unintended changes — moved, edited, deleted or added elements, parameters, annotations, revisions.</p>
   <span class="sample">Sample data: element IDs, parameters and values are made up.</span>
 </header>
@@ -156,7 +178,6 @@ tr.sel td{background:var(--info-soft)}
               <svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
             </div>
             Model Change<br>Tracker
-            <span class="tag">New</span>
           </div>
         </div>
         <div class="nm">QA</div>
@@ -171,7 +192,7 @@ tr.sel td{background:var(--info-soft)}
         <div class="nm">QA</div>
       </div>
     </div>
-    <div class="tip"><b>Model Change Tracker — v1.0.0 (build V001)</b><br>Take a baseline snapshot of the host model, then compare the current state to detect unintended changes after shop drawing submission.</div>
+    <div class="tip"><b>Model Change Tracker — v1.1.0 (build V001)</b><br>Take a baseline snapshot of the host model, then compare the current state to detect unintended changes after shop drawing submission.</div>
   </div>
 </section>
 
@@ -181,7 +202,7 @@ tr.sel td{background:var(--info-soft)}
   <div class="frame"><div class="win">
     <!-- title bar -->
     <div class="tbar">
-      <span>Model Change Tracker — v1.0.0</span>
+      <span>Model Change Tracker — v1.1.0</span>
       <div class="ctrls"><span>—</span><span>☐</span><span>✕</span></div>
     </div>
     <!-- header -->
@@ -190,7 +211,7 @@ tr.sel td{background:var(--info-soft)}
         <b>Model Change Tracker</b>
         <span class="s">Snapshot &amp; compare the host model to detect unintended changes</span>
       </div>
-      <span class="badge">v1.0.0</span>
+      <span class="badge">v1.1.0</span>
     </div>
 
     <div class="body">
@@ -206,22 +227,21 @@ tr.sel td{background:var(--info-soft)}
       <!-- scope + element classes -->
       <div class="config">
         <div class="card">
-          <div class="card-title">SCOPE MODE <span class="tag">New</span></div>
+          <div class="card-title">SCOPE MODE</div>
           <div class="scope-opts">
             <div class="opt on"><div class="rad"></div><div><b>Sheets</b><small>Sheet set or selection</small></div></div>
             <div class="opt"><div class="rad"></div><div><b>3D View</b><small>Visible in chosen view</small></div></div>
             <div class="opt"><div class="rad"></div><div><b>Categories</b><small>Selected categories</small></div></div>
           </div>
-          <!-- scope detail for Sheets mode -->
           <div style="margin-top:8px;display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center;font-size:11.5px">
             <span style="font-weight:600">Sheet Set:</span>
-            <div class="in" style="justify-content:space-between"><span style="color:var(--text)">SD Submission — Rev A</span><span>▾</span></div>
+            <div class="in" style="justify-content:space-between"><span style="color:var(--text)">SD Submission — Rev A</span><span>&#9662;</span></div>
             <span style="font-weight:600">Sheets:</span>
             <span class="note">12 sheets · 47 views</span>
           </div>
         </div>
         <div class="card">
-          <div class="card-title">ELEMENT CLASSES <span class="tag">New</span></div>
+          <div class="card-title">ELEMENT CLASSES</div>
           <div class="checks">
             <label class="chk"><span class="cb on"></span> Model Elements</label>
             <label class="chk"><span class="cb on"></span> Annotations</label>
@@ -236,7 +256,7 @@ tr.sel td{background:var(--info-soft)}
 
       <!-- snapshot management -->
       <div class="card">
-        <div class="card-title">SNAPSHOTS <span class="tag">New</span></div>
+        <div class="card-title">SNAPSHOTS</div>
         <div class="snap-row">
           <div class="snap-list">
             <div class="snap-item sel">
@@ -244,7 +264,7 @@ tr.sel td{background:var(--info-soft)}
                 <b>SD Submission Baseline</b> <span class="pill scope">Sheets</span>
                 <div class="meta">2026-11-15 09:32 · by M. Rafi · 3,842 elements · SD Submission — Rev A (12 sheets)</div>
               </div>
-              <span style="color:var(--ok);font-size:11px;font-weight:600">● BASELINE</span>
+              <span style="color:var(--ok);font-size:11px;font-weight:600">&#9679; BASELINE</span>
             </div>
             <div class="snap-item">
               <div>
@@ -255,37 +275,55 @@ tr.sel td{background:var(--info-soft)}
             </div>
           </div>
           <div class="snap-actions">
-            <span class="btn ok" style="text-align:center">📷 Take Snapshot</span>
-            <span class="btn o sm" style="text-align:center">Compare ▾</span>
+            <span class="btn ok" style="text-align:center">Take Snapshot</span>
+            <span class="btn o sm" style="text-align:center">Compare &#9662;</span>
             <span class="btn o sm" style="text-align:center;color:var(--err)">Delete</span>
           </div>
         </div>
+      </div>
+
+      <!-- ═══ A/B SNAPSHOT COMPARE ═══ -->
+      <div class="card" style="border-color:var(--info-border);background:var(--info-soft)">
+        <div class="card-title">SNAPSHOT VS SNAPSHOT <span class="tag upd">v1.1.0</span></div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:11.5px;flex-wrap:wrap">
+          <span style="font-weight:600;color:var(--navy)">A:</span>
+          <div class="in" style="flex:1;min-width:200px;justify-content:space-between;background:var(--card)">
+            <span style="color:var(--text)">SD Submission Baseline</span><span>&#9662;</span>
+          </div>
+          <span style="font-weight:600;color:var(--navy)">B:</span>
+          <div class="in" style="flex:1;min-width:200px;justify-content:space-between;background:var(--card)">
+            <span style="color:var(--text)">Pre-Coord Meeting</span><span>&#9662;</span>
+          </div>
+          <span class="btn sm">Compare A vs B</span>
+        </div>
+        <div class="note" style="margin-top:6px">Select any two snapshots to compare directly. Replaces the fixed baseline-only left side.</div>
       </div>
 
       <!-- ignore list -->
       <div class="card" style="padding:6px 12px">
         <details>
           <summary style="font-size:10px;letter-spacing:.06em;color:var(--text2);font-weight:600;cursor:pointer">
-            IGNORE LIST (3 parameters) <span class="tag">New</span>
+            IGNORE LIST (3 parameters)
           </summary>
           <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;font-size:11px">
-            <span style="background:var(--bg2);border:1px solid var(--sep);border-radius:3px;padding:1px 8px">Edited By ✕</span>
-            <span style="background:var(--bg2);border:1px solid var(--sep);border-radius:3px;padding:1px 8px">Area ✕</span>
-            <span style="background:var(--bg2);border:1px solid var(--sep);border-radius:3px;padding:1px 8px">Volume ✕</span>
+            <span style="background:var(--bg2);border:1px solid var(--sep);border-radius:3px;padding:1px 8px">Edited By &#10005;</span>
+            <span style="background:var(--bg2);border:1px solid var(--sep);border-radius:3px;padding:1px 8px">Area &#10005;</span>
+            <span style="background:var(--bg2);border:1px solid var(--sep);border-radius:3px;padding:1px 8px">Volume &#10005;</span>
             <span class="in" style="width:160px;height:22px;font-size:11px">Add parameter…</span>
           </div>
         </details>
       </div>
 
       <!-- results grid -->
-      <div class="card-title" style="margin-bottom:-4px">COMPARE RESULTS — 51 changes found <span class="tag">New</span></div>
+      <div class="card-title" style="margin-bottom:-4px">COMPARE RESULTS — 51 changes found</div>
       <div class="grid-wrap">
         <div class="grid-toolbar">
-          <div class="in search">🔍 Filter results…</div>
+          <div class="in search">&#128269; Filter results…</div>
           <div class="sbtn"><span class="cb on" style="width:11px;height:11px"></span> Select All</div>
           <div class="sbtn">Clear</div>
           <div class="sbtn">Refresh</div>
-          <div class="sbtn" style="border-color:var(--ok);color:var(--ok)">✓ Accept Selected</div>
+          <div class="sbtn" style="border-color:var(--info);color:var(--info)">View Diff <span class="tag upd" style="margin-left:2px;font-size:9px">v1.1.0</span></div>
+          <div class="sbtn" style="border-color:var(--ok);color:var(--ok)">&#10003; Accept Selected</div>
           <div class="sbtn">Export Excel</div>
         </div>
         <div style="overflow-x:auto">
@@ -293,7 +331,7 @@ tr.sel td{background:var(--info-soft)}
           <thead>
             <tr>
               <th style="width:28px"><span class="cb on" style="width:11px;height:11px"></span></th>
-              <th>Element Id <span class="sort">▲</span></th>
+              <th>Element Id <span class="sort">&#9650;</span></th>
               <th>Category</th>
               <th>Class</th>
               <th>Change Type</th>
@@ -341,6 +379,19 @@ tr.sel td{background:var(--info-soft)}
               <td>Jane Doe</td>
               <td class="link">S-102 / Level 2 Plan</td>
             </tr>
+            <!-- geometry diff row -->
+            <tr>
+              <td><span class="cb" style="width:11px;height:11px"></span></td>
+              <td class="link">478903</td>
+              <td>Generic Models</td>
+              <td><span class="cls">Model</span> <span class="geo">Geometry</span></td>
+              <td><span class="ct modified">Modified</span></td>
+              <td style="font-style:italic;color:var(--mod)">_geometry <span class="tag upd" style="font-size:8px;margin-left:2px">v1.1.0</span></td>
+              <td class="num" style="font-size:10px">Vol 2.450 m&#179;</td>
+              <td class="num" style="color:var(--mod);font-weight:600;font-size:10px">Vol 2.680 m&#179;</td>
+              <td>John Smith</td>
+              <td class="link">S-101 / Level 1 Plan</td>
+            </tr>
             <tr>
               <td><span class="cb" style="width:11px;height:11px"></span></td>
               <td class="link">730455</td>
@@ -352,18 +403,6 @@ tr.sel td{background:var(--info-soft)}
               <td class="num" style="color:var(--mod);font-weight:600;font-size:10px">(0, 26500, 0)</td>
               <td>John Smith</td>
               <td class="link">S-101 / Level 1 Plan</td>
-            </tr>
-            <tr>
-              <td><span class="cb" style="width:11px;height:11px"></span></td>
-              <td class="link">891204</td>
-              <td>Text Notes</td>
-              <td><span class="cls">Annotation</span></td>
-              <td><span class="ct modified">Modified</span></td>
-              <td>Text</td>
-              <td style="font-size:10.5px">"SEE DETAIL A"</td>
-              <td style="color:var(--mod);font-weight:600;font-size:10.5px">"SEE DETAIL B"</td>
-              <td>Jane Doe</td>
-              <td class="link">S-103 / Section A</td>
             </tr>
             <tr>
               <td><span class="cb" style="width:11px;height:11px"></span></td>
@@ -379,43 +418,19 @@ tr.sel td{background:var(--info-soft)}
             </tr>
             <tr>
               <td><span class="cb" style="width:11px;height:11px"></span></td>
-              <td class="link">382901</td>
-              <td>Dimensions</td>
-              <td><span class="cls">Annotation</span></td>
-              <td><span class="ct modified">Modified</span></td>
-              <td>Position</td>
-              <td class="num" style="font-size:10px">(5200, 1200)</td>
-              <td class="num" style="color:var(--mod);font-weight:600;font-size:10px">(5200, 1340)</td>
-              <td>John Smith</td>
-              <td class="link">S-102 / Level 2 Plan</td>
-            </tr>
-            <tr>
-              <td><span class="cb" style="width:11px;height:11px"></span></td>
-              <td class="link">201445</td>
-              <td>Revision Clouds</td>
-              <td><span class="cls">Sheet</span></td>
-              <td><span class="ct added">Added</span></td>
-              <td>—</td>
-              <td>—</td>
-              <td style="color:var(--add);font-weight:600">Rev B — Coord changes</td>
-              <td>Jane Doe</td>
-              <td class="link">S-103</td>
-            </tr>
-            <tr>
-              <td><span class="cb" style="width:11px;height:11px"></span></td>
               <td class="link">556012</td>
               <td>Windows</td>
               <td><span class="cls">Model</span></td>
               <td><span class="ct deleted">Deleted</span></td>
               <td>—</td>
-              <td style="color:var(--del);text-decoration:line-through">W-1200×1500 Alum</td>
+              <td style="color:var(--del);text-decoration:line-through">W-1200&#215;1500 Alum</td>
               <td>—</td>
               <td>John Smith</td>
               <td class="link">S-101 / Level 1 Plan</td>
             </tr>
             <tr>
               <td><span class="cb" style="width:11px;height:11px"></span></td>
-              <td class="link" style="color:var(--text3)">… 42 more</td>
+              <td class="link" style="color:var(--text3)">… 44 more</td>
               <td colspan="8" style="color:var(--text3);font-style:italic">Scroll or remove filter to see all results</td>
             </tr>
           </tbody>
@@ -423,11 +438,159 @@ tr.sel td{background:var(--info-soft)}
         </div>
       </div>
 
+      <!-- ═══ CATEGORY BREAKDOWN ═══ -->
+      <div class="card" style="padding:6px 12px">
+        <details open>
+          <summary style="font-size:10px;letter-spacing:.06em;color:var(--text2);font-weight:600;cursor:pointer">
+            CATEGORY BREAKDOWN <span class="tag upd">v1.1.0</span>
+          </summary>
+          <div style="margin-top:8px;overflow-x:auto">
+            <table style="min-width:500px">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th style="text-align:right;width:70px">Modified</th>
+                  <th style="text-align:right;width:70px">Added</th>
+                  <th style="text-align:right;width:70px">Deleted</th>
+                  <th style="text-align:right;width:70px">Total</th>
+                  <th style="width:120px"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:600">Walls</td>
+                  <td class="num">12</td>
+                  <td class="num">2</td>
+                  <td class="num">1</td>
+                  <td class="num" style="font-weight:600">15</td>
+                  <td><span class="cat-bar" style="width:100%;background:var(--mod)"></span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600">Floors</td>
+                  <td class="num">8</td>
+                  <td class="num">1</td>
+                  <td class="num">0</td>
+                  <td class="num" style="font-weight:600">9</td>
+                  <td><span class="cat-bar" style="width:60%;background:var(--mod)"></span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600">Generic Models</td>
+                  <td class="num">5</td>
+                  <td class="num">0</td>
+                  <td class="num">1</td>
+                  <td class="num" style="font-weight:600">6</td>
+                  <td><span class="cat-bar" style="width:40%;background:var(--mod)"></span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600">Doors</td>
+                  <td class="num">3</td>
+                  <td class="num">3</td>
+                  <td class="num">0</td>
+                  <td class="num" style="font-weight:600">6</td>
+                  <td><span class="cat-bar" style="width:40%;background:var(--mod)"></span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600">Text Notes</td>
+                  <td class="num">4</td>
+                  <td class="num">1</td>
+                  <td class="num">0</td>
+                  <td class="num" style="font-weight:600">5</td>
+                  <td><span class="cat-bar" style="width:33%;background:var(--mod)"></span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:600">Grids</td>
+                  <td class="num">3</td>
+                  <td class="num">0</td>
+                  <td class="num">1</td>
+                  <td class="num" style="font-weight:600">4</td>
+                  <td><span class="cat-bar" style="width:27%;background:var(--mod)"></span></td>
+                </tr>
+                <tr style="border-top:2px solid var(--border)">
+                  <td style="font-weight:700">Total</td>
+                  <td class="num" style="font-weight:700">38</td>
+                  <td class="num" style="font-weight:700">9</td>
+                  <td class="num" style="font-weight:700">4</td>
+                  <td class="num" style="font-weight:700">51</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <!-- ═══ PARAMETER DIFF VIEWER ═══ -->
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="diff-hdr">
+          <span>Parameter Diff — Wall 548231 "W-EXT-200" <span class="tag upd" style="font-size:9px;margin-left:4px">v1.1.0</span></span>
+          <span style="font-size:10px;opacity:.7">Baseline vs Current · 3 changed</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="margin:0">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Baseline Value</th>
+                <th>Current Value</th>
+                <th style="width:80px">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="diff-changed">
+                <td style="font-weight:600">Base Offset</td>
+                <td class="diff-cell">0 mm</td>
+                <td class="diff-cell" style="color:var(--mod);font-weight:600">-50 mm</td>
+                <td><span class="ct modified">Changed</span></td>
+              </tr>
+              <tr class="diff-changed">
+                <td style="font-weight:600">Location</td>
+                <td class="diff-cell">(12540, 8320, 0)</td>
+                <td class="diff-cell" style="color:var(--mod);font-weight:600">(12540, 8280, 0)</td>
+                <td><span class="ct modified">Changed</span></td>
+              </tr>
+              <tr class="diff-changed">
+                <td style="font-weight:600">_volume</td>
+                <td class="diff-cell">1.248000</td>
+                <td class="diff-cell" style="color:var(--mod);font-weight:600">1.312000</td>
+                <td><span class="ct modified">Changed</span></td>
+              </tr>
+              <tr>
+                <td>Type</td>
+                <td class="diff-cell">W-EXT-200 Concrete</td>
+                <td class="diff-cell">W-EXT-200 Concrete</td>
+                <td style="color:var(--text3);font-size:10px">Unchanged</td>
+              </tr>
+              <tr>
+                <td>Top Constraint</td>
+                <td class="diff-cell">Level 2</td>
+                <td class="diff-cell">Level 2</td>
+                <td style="color:var(--text3);font-size:10px">Unchanged</td>
+              </tr>
+              <tr>
+                <td>Structural</td>
+                <td class="diff-cell">True</td>
+                <td class="diff-cell">True</td>
+                <td style="color:var(--text3);font-size:10px">Unchanged</td>
+              </tr>
+              <tr>
+                <td>Mark</td>
+                <td class="diff-cell">W-01</td>
+                <td class="diff-cell">W-01</td>
+                <td style="color:var(--text3);font-size:10px">Unchanged</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:6px 10px;font-size:10.5px;color:var(--text2);border-top:1px solid var(--sep)">
+          Select a row in the results grid and click <b>View Diff</b> to see all parameter values side by side.
+        </div>
+      </div>
+
       <!-- accept changes inline -->
       <div class="card" style="padding:6px 12px">
         <details>
           <summary style="font-size:10px;letter-spacing:.06em;color:var(--text2);font-weight:600;cursor:pointer">
-            ACCEPT CHANGES (2 selected) <span class="tag">New</span>
+            ACCEPT CHANGES (2 selected)
           </summary>
           <div style="margin-top:6px">
             <div class="accept-row">
@@ -447,8 +610,9 @@ tr.sel td{background:var(--info-soft)}
         <div><span class="t">09:34:12</span>Scope: Sheets mode · SD Submission — Rev A · 12 sheets · 47 views</div>
         <div><span class="t">09:34:13</span>Collecting elements from 47 views…</div>
         <div><span class="t">09:34:15</span>3,842 elements collected (Model: 2,890 · Annotation: 814 · Datum: 96 · Sheet: 42)</div>
-        <div><span class="t">09:34:16</span>Computing hashes… 3,842 / 3,842</div>
+        <div><span class="t">09:34:16</span>Computing hashes (incl. geometry)… 3,842 / 3,842</div>
         <div><span class="t">09:34:17</span>52 hash mismatches + 9 new + 4 missing → running param diff on 52 elements</div>
+        <div><span class="t">09:34:17</span>3 geometry-only changes detected (no parameter diff)</div>
         <div><span class="t">09:34:18</span>Reading worksharing info for 52 changed elements…</div>
         <div><span class="t">09:34:18</span>Ignore list applied — skipped 1 "Edited By" change</div>
         <div><span class="t">09:34:18</span><span class="w">⚠ 4 elements deleted since baseline</span></div>
@@ -467,6 +631,78 @@ tr.sel td{background:var(--info-soft)}
       <span class="btn">Close</span>
     </div>
   </div></div>
+</section>
+
+<!-- ═══ EXCEL REPORT TEMPLATE ═══ -->
+<section>
+  <h2>Excel Report Template <span class="tag upd">v1.1.0</span></h2>
+  <p class="muted" style="margin-bottom:8px">Export generates a professional report with header block, changes-by-user summary, and sign-off section.</p>
+  <div class="frame">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:700px">
+      <!-- Results sheet preview -->
+      <div class="excel" style="border-radius:6px;overflow:hidden">
+        <div style="background:var(--bg2);padding:3px 8px;font-size:10px;font-weight:600;color:var(--text2);border-bottom:1px solid #C0C0C0">Sheet: Results</div>
+        <div class="excel-hdr">MODEL CHANGE TRACKER REPORT</div>
+        <div class="excel-row">
+          <div class="excel-cell lbl">Project</div>
+          <div class="excel-cell">Office Tower — Phase 2</div>
+        </div>
+        <div class="excel-row">
+          <div class="excel-cell lbl">Date</div>
+          <div class="excel-cell">02 Dec 2026</div>
+        </div>
+        <div class="excel-row">
+          <div class="excel-cell lbl">Baseline</div>
+          <div class="excel-cell">SD Submission Baseline</div>
+        </div>
+        <div class="excel-row">
+          <div class="excel-cell lbl">Scope</div>
+          <div class="excel-cell">Sheets · 12 sheets · 3,842 elements</div>
+        </div>
+        <div style="background:var(--bg2);padding:4px 8px;font-size:10px;font-weight:600;border-top:1px solid #C0C0C0;border-bottom:1px solid #C0C0C0">
+          Element Id | Category | Class | Change Type | Parameter | Old | New | Changed By | Sheet
+        </div>
+        <div style="padding:6px 8px;font-size:10px;color:var(--text3);font-style:italic">51 data rows…</div>
+      </div>
+      <!-- Summary sheet preview -->
+      <div class="excel" style="border-radius:6px;overflow:hidden">
+        <div style="background:var(--bg2);padding:3px 8px;font-size:10px;font-weight:600;color:var(--text2);border-bottom:1px solid #C0C0C0">Sheet: Summary</div>
+        <div class="excel-hdr">CHANGE SUMMARY</div>
+        <div class="excel-row">
+          <div class="excel-cell lbl">Modified</div>
+          <div class="excel-cell">38</div>
+        </div>
+        <div class="excel-row">
+          <div class="excel-cell lbl">Added</div>
+          <div class="excel-cell">9</div>
+        </div>
+        <div class="excel-row">
+          <div class="excel-cell lbl">Deleted</div>
+          <div class="excel-cell">4</div>
+        </div>
+        <div class="excel-row">
+          <div class="excel-cell lbl">Pending</div>
+          <div class="excel-cell">49</div>
+        </div>
+        <div style="background:var(--navy);color:#FFFFFF;padding:3px 8px;font-size:10px;font-weight:600">CHANGES BY USER</div>
+        <div class="excel-row">
+          <div class="excel-cell lbl">John Smith</div>
+          <div class="excel-cell">28 changes (20 mod · 4 add · 4 del)</div>
+        </div>
+        <div class="excel-row">
+          <div class="excel-cell lbl">Jane Doe</div>
+          <div class="excel-cell">23 changes (18 mod · 5 add · 0 del)</div>
+        </div>
+        <div style="border-top:2px solid var(--navy);padding:6px 8px;font-size:10px;display:grid;gap:4px">
+          <div style="font-weight:600">Sign-off</div>
+          <div style="color:var(--text3)">Reviewed By: _____________ Date: _____</div>
+          <div style="color:var(--text3)">Approved By: _____________ Date: _____</div>
+          <div style="margin-top:4px;border:1px solid var(--sep);padding:4px;color:var(--text3);font-style:italic;min-height:30px">Notes:</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="sample" style="margin-top:6px">Sample data: project name and user names are made up.</span>
 </section>
 
 <!-- ═══ COLOR VIEW NOTE ═══ -->

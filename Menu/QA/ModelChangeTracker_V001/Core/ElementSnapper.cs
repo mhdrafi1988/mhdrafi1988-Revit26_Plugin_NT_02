@@ -68,6 +68,18 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
                 data["_bbMax"] = FormatXyz(bb.Max);
             }
 
+            try
+            {
+                var (volume, faceCount, solidCount) = HashComputer.GetGeometrySummary(element);
+                if (solidCount > 0)
+                {
+                    data["_volume"] = volume.ToString("F6", CultureInfo.InvariantCulture);
+                    data["_faceCount"] = faceCount;
+                    data["_solidCount"] = solidCount;
+                }
+            }
+            catch { /* geometry not available for this element */ }
+
             foreach (Parameter param in element.Parameters)
             {
                 if (param.Definition == null)

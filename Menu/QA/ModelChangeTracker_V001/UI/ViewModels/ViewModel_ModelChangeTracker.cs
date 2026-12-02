@@ -79,6 +79,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
         // ── Compare ──────────────────────────────────────────────────────────
         [ObservableProperty] private bool _compareVsCurrent = true;
         [ObservableProperty] private bool _compareVsSnapshot;
+        [ObservableProperty] private SnapshotInfo _snapshotA;
         [ObservableProperty] private SnapshotInfo _secondSnapshot;
         [ObservableProperty] private string _syncAgeText;
 
