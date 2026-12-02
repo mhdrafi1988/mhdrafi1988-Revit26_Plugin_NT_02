@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using Microsoft.Data.Sqlite;
 
-namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
+namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
 {
     /// <summary>
     /// Reads and writes snapshot data in a per-snapshot SQLite file.

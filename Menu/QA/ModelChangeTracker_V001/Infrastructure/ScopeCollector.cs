@@ -101,7 +101,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
                 result.Add((bic, cat.Name));
             }
 
-            result.Sort((a, b) => string.Compare(a.Name, b.Name, System.StringComparison.OrdinalIgnoreCase));
+            result.Sort((a, b) => string.Compare(a.Item2, b.Item2, System.StringComparison.OrdinalIgnoreCase));
             return result;
         }
 

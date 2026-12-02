@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
 using Revit26_Plugin_Revised.ModelChangeTracker.V001.Core;
+using MctChangeType = Revit26_Plugin_Revised.ModelChangeTracker.V001.Core.ChangeType;
 
 namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
 {
@@ -35,7 +36,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
                 var elemId = new ElementId((long)kvp.Key);
                 if (doc.GetElement(elemId) == null) continue;
 
-                Color color = kvp.Value == ChangeType.Added ? GreenColor : RedColor;
+                Color color = kvp.Value == MctChangeType.Added ? GreenColor : RedColor;
                 var ogs = new OverrideGraphicSettings();
                 ogs.SetProjectionLineColor(color);
                 ogs.SetProjectionLineWeight(4);

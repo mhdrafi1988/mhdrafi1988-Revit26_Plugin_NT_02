@@ -10,6 +10,7 @@ using Revit26_Plugin_Revised.ModelChangeTracker.V001.Core;
 using Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure;
 using Revit26_Plugin_Revised.Shared.Models;
 using Revit26_Plugin_Revised.Shared.Services;
+using MctChangeType = Revit26_Plugin_Revised.ModelChangeTracker.V001.Core.ChangeType;
 
 namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 {
@@ -128,7 +129,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                 {
                     run.Report(90, 100, "Reading worksharing info…");
                     var changedIds = changes
-                        .Where(c => c.ChangeType != ChangeType.Deleted)
+                        .Where(c => c.ChangeType != MctChangeType.Deleted)
                         .Select(c => new ElementId((long)c.ElementId))
                         .Distinct()
                         .ToList();
@@ -139,7 +140,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 
                     foreach (var row in changes)
                     {
-                        if (row.ChangeType == ChangeType.Deleted) continue;
+                        if (row.ChangeType == MctChangeType.Deleted) continue;
                         var eid = new ElementId((long)row.ElementId);
                         if (changedByMap.TryGetValue(eid, out string user))
                             row.ChangedBy = user;

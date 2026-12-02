@@ -14,16 +14,17 @@ record and not current.
     `RoofToolsRibbon.BuildUtilities`.
   - **Rafi_Pro_Floors** (floors + waterproofing): `FloorToolsRibbon.Build`,
     `SheetToolsRibbon.BuildWaterproofingPanel`.
-  - **Rafi_Pro_Model** (model): `CoordinationRibbon.Build`, `ManageRibbon.Build`, `SetupRibbon.Build`.
+  - **Rafi_Pro_Model** (model): `CoordinationRibbon.Build`, `ManageRibbon.Build`, `SetupRibbon.Build`,
+    `QARibbon.Build`.
   - **Rafi_Pro_Docs** (docs): `ViewToolsRibbon.Build`, `SheetToolsRibbon.Build`, `TaggingRibbon.Build`,
     `DetailLInesRibbon.Build`.
 - `Menu/00_Push_Button_Menu_items/Ribbon/`: `RoofToolsRibbon.cs`, `FloorRibbon.cs` (class `FloorToolsRibbon`),
   `DetailLInesRibbon.cs`, `DimensionsRibbon.cs`, `ViewToolsRibbon.cs`, `TaggingRibbon.cs`, `SheetToolsRibbon.cs`,
-  `SetupRibbon.cs`, `ManageRibbon.cs`, and `RibbonLayoutHelper.cs`. There is no `QuickAcces.cs` any more.
+  `SetupRibbon.cs`, `ManageRibbon.cs`, `QARibbon.cs`, and `RibbonLayoutHelper.cs`. There is no `QuickAcces.cs` any more.
 - Some builders only return a pulldown for another file's panel: `FloorToolsRibbon.CreateFromRoomsPulldown` (Floor
   Create panel) and `DimensionsRibbon.CreateDetailLineDimPulldown` (Detail Lines panel).
 - `Resources/Icons/<Category>/<Name>_<16|32>.png`, with one subfolder per category: `RoofTools`, `FloorTools`,
-  `DetailLiner`, `Dimensions`, `ViewTools`, `Tagging`, `SheetTools`, `SetupTools`, `Manage`.
+  `DetailLiner`, `Dimensions`, `ViewTools`, `Tagging`, `SheetTools`, `SetupTools`, `Manage`, `QA`.
 - `Utilities/ImageUtils.cs`: `ImageUtils.Load(resourcePath)` loads an embedded PNG by its dotted
   manifest-resource name, and throws `FileNotFoundException` if it isn't embedded.
 
@@ -69,6 +70,7 @@ Floor panels built by `FloorToolsRibbon.Build`; Waterproofing panel built by `Sh
 | Rafi_Pro_Model | Memory | WS Memory (large *button*) · Link Memory (large; V002, V001) | `ManageRibbon` |
 | Rafi_Pro_Model | DWG Tools | DWG To DL(P) · Export DWG · DWG Manager · DWG Statistics | `SetupRibbon` |
 | Rafi_Pro_Model | Family Tools | Batch Link DWG · DWG To Lines | `SetupRibbon` |
+| Rafi_Pro_Model | QA | Model Change Tracker (large *button*) | `QARibbon` |
 
 ### Documents (`Rafi_Pro_Docs`)
 

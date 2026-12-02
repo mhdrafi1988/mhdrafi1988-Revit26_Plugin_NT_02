@@ -17,6 +17,7 @@ using Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure;
 using Revit26_Plugin_Revised.Shared.Models;
 using Revit26_Plugin_Revised.Shared.Services;
 using Revit26_Plugin_Revised.Shared.ViewModels;
+using MctChangeType = Revit26_Plugin_Revised.ModelChangeTracker.V001.Core.ChangeType;
 
 namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 {
@@ -272,9 +273,9 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 
         internal void UpdateMetrics()
         {
-            MetricsModified = Results.Count(r => r.ChangeType == ChangeType.Modified);
-            MetricsAdded = Results.Count(r => r.ChangeType == ChangeType.Added);
-            MetricsDeleted = Results.Count(r => r.ChangeType == ChangeType.Deleted);
+            MetricsModified = Results.Count(r => r.ChangeType == MctChangeType.Modified);
+            MetricsAdded = Results.Count(r => r.ChangeType == MctChangeType.Added);
+            MetricsDeleted = Results.Count(r => r.ChangeType == MctChangeType.Deleted);
             HasResults = Results.Count > 0;
             HasSelectedChanges = Results.Any(r => r.IsSelected);
         }

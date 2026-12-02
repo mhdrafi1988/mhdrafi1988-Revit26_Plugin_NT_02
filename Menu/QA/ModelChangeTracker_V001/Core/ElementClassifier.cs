@@ -24,24 +24,18 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
         {
             BuiltInCategory.OST_Grids,
             BuiltInCategory.OST_Levels,
-            BuiltInCategory.OST_ReferencePlanes,
             BuiltInCategory.OST_VolumeOfInterest
         };
 
         private static readonly HashSet<BuiltInCategory> ExcludedCategories = new()
         {
             BuiltInCategory.OST_Cameras,
-            BuiltInCategory.OST_SunPath,
             BuiltInCategory.OST_ProjectInformation,
             BuiltInCategory.OST_ProjectBasePoint,
             BuiltInCategory.OST_SharedBasePoint,
-            BuiltInCategory.OST_InternalOrigin,
             BuiltInCategory.OST_RvtLinks,
             BuiltInCategory.OST_Viewers,
-            BuiltInCategory.OST_ElevationMarks,
-            BuiltInCategory.OST_AnalyticalNodes,
-            BuiltInCategory.OST_AnalyticalLinks,
-            BuiltInCategory.OST_AnalyticalSurfaces
+            BuiltInCategory.OST_ElevationMarks
         };
 
         /// <summary>

@@ -95,8 +95,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                             BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
                             CornerRadius="4" Padding="12,10">
                         <StackPanel>
-                            <TextBlock Text="SCOPE MODE" FontSize="10" FontWeight="Bold" LetterSpacing="0.5"
-                                       Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
+                            <TextBlock Text="SCOPE MODE" FontSize="10" FontWeight="Bold"                                       Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
                             <UniformGrid Rows="1" Columns="3" Margin="0,0,0,8">
                                 <RadioButton Content="Sheets" GroupName="Scope"
                                              IsChecked="{Binding IsScopeSheets}" Margin="0,0,4,0"/>
@@ -150,8 +149,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                             BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
                             CornerRadius="4" Padding="12,10">
                         <StackPanel>
-                            <TextBlock Text="ELEMENT CLASSES" FontSize="10" FontWeight="Bold" LetterSpacing="0.5"
-                                       Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
+                            <TextBlock Text="ELEMENT CLASSES" FontSize="10" FontWeight="Bold"                                       Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
                             <CheckBox Content="Model Elements" IsChecked="{Binding FilterModel}" Margin="0,2"/>
                             <CheckBox Content="Annotations" IsChecked="{Binding FilterAnnotation}" Margin="0,2"/>
                             <CheckBox Content="Datums (grids, levels, ref planes)" IsChecked="{Binding FilterDatum}" Margin="0,2"/>
@@ -168,8 +166,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                         BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
                         CornerRadius="4" Padding="12,10" Margin="0,0,0,10">
                     <StackPanel>
-                        <TextBlock Text="SNAPSHOTS" FontSize="10" FontWeight="Bold" LetterSpacing="0.5"
-                                   Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
+                        <TextBlock Text="SNAPSHOTS" FontSize="10" FontWeight="Bold"                                   Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -305,8 +302,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                         CornerRadius="4" Padding="12,10" Margin="0,0,0,10"
                         Visibility="{Binding HasResults, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
-                        <TextBlock FontSize="10" FontWeight="Bold" LetterSpacing="0.5"
-                                   Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8">
+                        <TextBlock FontSize="10" FontWeight="Bold"                                   Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8">
                             <Run Text="COMPARE RESULTS — "/>
                             <Run Text="{Binding Results.Count, Mode=OneWay, StringFormat='{}{0} changes found'}"/>
                         </TextBlock>
@@ -379,8 +375,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                         Margin="0,0,0,4">
                     <StackPanel>
                         <Grid Margin="0,0,0,4">
-                            <TextBlock Text="LOG" FontSize="10" FontWeight="SemiBold" LetterSpacing="0.6"
-                                       Foreground="{StaticResource BrushLogTextDim}"/>
+                            <TextBlock Text="LOG" FontSize="10" FontWeight="SemiBold"                                       Foreground="{StaticResource BrushLogTextDim}"/>
                             <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
                                 <Button Content="Copy All" Command="{Binding CopyAllLogCommand}"
                                         FontSize="10" Background="Transparent" BorderThickness="0"
