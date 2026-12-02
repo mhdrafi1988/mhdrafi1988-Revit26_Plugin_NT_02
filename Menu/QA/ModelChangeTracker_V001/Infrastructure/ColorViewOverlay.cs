@@ -17,7 +17,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
 
         /// <summary>
         /// Applies color overrides for changed elements in the given view.
-        /// Must be called inside a Transaction.
+        /// Must be called inside an API context (creates its own Transaction).
         /// </summary>
         public static void Apply(Document doc, View view, IReadOnlyList<ChangeRow> changes)
         {
@@ -33,7 +33,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
 
             foreach (var kvp in grouped)
             {
-                var elemId = new ElementId((long)kvp.Key);
+                var elemId = new ElementId(kvp.Key);
                 if (doc.GetElement(elemId) == null) continue;
 
                 Color color = kvp.Value == MctChangeType.Added ? GreenColor : RedColor;
@@ -50,7 +50,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
 
         /// <summary>
         /// Removes color overrides previously applied to changed elements.
-        /// Must be called inside a Transaction.
+        /// Must be called inside an API context (creates its own Transaction).
         /// </summary>
         public static void Remove(Document doc, View view, IReadOnlyList<ChangeRow> changes)
         {
@@ -65,9 +65,9 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
             using var tx = new Transaction(doc, "MCT: Clear Color View");
             tx.Start();
 
-            foreach (int eid in elementIds)
+            foreach (long eid in elementIds)
             {
-                var elemId = new ElementId((long)eid);
+                var elemId = new ElementId(eid);
                 if (doc.GetElement(elemId) == null) continue;
 
                 view.SetElementOverrides(elemId, new OverrideGraphicSettings());

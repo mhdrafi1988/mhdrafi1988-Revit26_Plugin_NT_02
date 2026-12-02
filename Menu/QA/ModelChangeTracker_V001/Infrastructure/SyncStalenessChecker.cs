@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using Autodesk.Revit.DB;
 
@@ -10,9 +11,11 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
     /// </summary>
     public static class SyncStalenessChecker
     {
+        private static readonly ConcurrentDictionary<string, DateTime> _overrides = new();
+
         /// <summary>
         /// An explicit override set by the user ("I just synced") or by a snapshot action.
-        /// When non-null and more recent than the file-based timestamp, this value wins.
+        /// Kept for backward compatibility; prefers the per-document override.
         /// </summary>
         public static DateTime? LastSyncOverride { get; set; }
 
@@ -23,6 +26,10 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
         public static TimeSpan? GetTimeSinceLastSync(Document doc)
         {
             if (doc == null || !doc.IsWorkshared) return null;
+
+            string docKey = GetDocumentKey(doc);
+            if (docKey != null && _overrides.TryGetValue(docKey, out DateTime docOverride))
+                return DateTime.UtcNow - docOverride;
 
             if (LastSyncOverride.HasValue)
                 return DateTime.UtcNow - LastSyncOverride.Value;
@@ -77,6 +84,30 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
         public static void MarkSynced()
         {
             LastSyncOverride = DateTime.UtcNow;
+        }
+
+        /// <summary>
+        /// Records the current time as the last known sync point for a specific document.
+        /// </summary>
+        public static void MarkSynced(Document doc)
+        {
+            string key = GetDocumentKey(doc);
+            if (key != null)
+                _overrides[key] = DateTime.UtcNow;
+            else
+                LastSyncOverride = DateTime.UtcNow;
+        }
+
+        private static string GetDocumentKey(Document doc)
+        {
+            if (doc == null) return null;
+            try
+            {
+                var cloudPath = doc.GetCloudModelPath();
+                if (cloudPath != null) return cloudPath.GetModelGUID().ToString();
+            }
+            catch { /* not cloud */ }
+            return doc.PathName ?? doc.Title;
         }
     }
 }

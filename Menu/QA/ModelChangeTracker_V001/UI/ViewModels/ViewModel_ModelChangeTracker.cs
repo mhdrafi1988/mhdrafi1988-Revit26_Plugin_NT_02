@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -35,6 +36,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
         private readonly RevitActionHandler _actionHandler;
         private readonly ExternalEvent _externalEvent;
         private bool _colorViewActive;
+        private volatile bool _disposed;
 
         // ── Version ──────────────────────────────────────────────────────────
         public string VersionText => ToolCatalog.ModelChangeTracker.Title;
@@ -104,9 +106,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
             _actionHandler = new RevitActionHandler();
             _externalEvent = ExternalEvent.Create(_actionHandler);
 
-            string modelGuid = _doc.GetCloudModelPath() != null
-                ? _doc.GetCloudModelPath().GetModelGUID().ToString()
-                : _doc.ProjectInformation?.UniqueId ?? "local";
+            string modelGuid = GetModelGuid();
 
             string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             string root = Path.Combine(appData, "Revit26_Plugin_Revised", "ModelChangeTracker");
@@ -330,8 +330,30 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
         /// <inheritdoc/>
         public void Dispose()
         {
-            if (_colorViewActive) RemoveColorView();
-            _externalEvent?.Dispose();
+            if (_disposed) return;
+            _disposed = true;
+
+            if (_colorViewActive)
+            {
+                _actionHandler.Enqueue(() =>
+                {
+                    try
+                    {
+                        ColorViewOverlay.Remove(_doc, _doc.ActiveView, Results.ToList());
+                        _colorViewActive = false;
+                    }
+                    catch { /* best effort */ }
+                    finally
+                    {
+                        _externalEvent?.Dispose();
+                    }
+                });
+                _externalEvent.Raise();
+            }
+            else
+            {
+                _externalEvent?.Dispose();
+            }
         }
 
         // ── Helper types ─────────────────────────────────────────────────────
@@ -342,27 +364,21 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
         }
 
         /// <summary>
-        /// IExternalEventHandler that runs queued actions on the Revit thread.
+        /// IExternalEventHandler that drains a queue of actions on the Revit thread.
         /// </summary>
         private sealed class RevitActionHandler : IExternalEventHandler
         {
-            private readonly object _lock = new();
-            private Action _pending;
+            private readonly ConcurrentQueue<Action> _queue = new();
 
             public void Enqueue(Action action)
             {
-                lock (_lock) _pending = action;
+                _queue.Enqueue(action);
             }
 
             public void Execute(UIApplication app)
             {
-                Action action;
-                lock (_lock)
-                {
-                    action = _pending;
-                    _pending = null;
-                }
-                action?.Invoke();
+                while (_queue.TryDequeue(out Action action))
+                    action?.Invoke();
             }
 
             public string GetName() => "MCT Action Handler";

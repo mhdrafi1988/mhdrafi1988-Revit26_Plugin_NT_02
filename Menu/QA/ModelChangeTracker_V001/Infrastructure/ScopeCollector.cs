@@ -10,6 +10,16 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
     /// </summary>
     public static class ScopeCollector
     {
+        private static readonly HashSet<BuiltInCategory> ExcludedBics = new()
+        {
+            BuiltInCategory.OST_Cameras,
+            BuiltInCategory.OST_ProjectInformation,
+            BuiltInCategory.OST_ProjectBasePoint,
+            BuiltInCategory.OST_SharedBasePoint,
+            BuiltInCategory.OST_RvtLinks,
+            BuiltInCategory.OST_Viewers,
+            BuiltInCategory.OST_ElevationMarks
+        };
         /// <summary>
         /// Collects elements visible on the given sheets (from their placed viewports).
         /// Also includes the sheet element itself and any revision clouds on the sheet.
@@ -82,21 +92,19 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
         public static List<(BuiltInCategory Bic, string Name)> GetModelCategories(Document doc)
         {
             var result = new List<(BuiltInCategory, string)>();
-            var seen = new HashSet<int>();
+            var seen = new HashSet<long>();
 
             foreach (Category cat in doc.Settings.Categories)
             {
                 if (cat.CategoryType != CategoryType.Model && cat.CategoryType != CategoryType.Annotation)
                     continue;
 
-                int id = (int)cat.Id.Value;
+                long id = cat.Id.Value;
                 if (!seen.Add(id)) continue;
 
                 var bic = (BuiltInCategory)id;
-                if (ElementClassifier.Classify(null) == ElementClass.Excluded)
-                {
-                    // Can't classify without an element, so just skip known system categories
-                }
+                if (ExcludedBics.Contains(bic))
+                    continue;
 
                 result.Add((bic, cat.Name));
             }

@@ -72,7 +72,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
                     var diffs = DiffParams(bRec.DataJson, cRec.DataJson);
                     if (diffs.Count == 0)
                     {
-                        diffs.Add(("(hash changed)", "", ""));
+                        diffs.Add(("(geometry changed)", "", "(hash mismatch — element geometry or position changed)"));
                     }
 
                     foreach (var (param, oldVal, newVal) in diffs)
@@ -195,22 +195,21 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Core
             var set = new HashSet<string>(StringComparer.Ordinal);
             if (acceptances == null) return set;
 
-            foreach (var (uid, param, hash) in acceptances)
-                set.Add(AcceptanceKey(uid, param, hash));
+            foreach (var (uid, param, _) in acceptances)
+                set.Add(AcceptanceKey(uid, param));
 
             return set;
         }
 
         private static void CheckAcceptance(ChangeRow row, HashSet<string> acceptanceSet)
         {
-            string key = AcceptanceKey(row.UniqueId, row.ParameterName, null);
-            if (acceptanceSet.Any(a => a.StartsWith(row.UniqueId + "|" + (row.ParameterName ?? ""), StringComparison.Ordinal)))
+            if (acceptanceSet.Contains(AcceptanceKey(row.UniqueId, row.ParameterName)))
                 row.AcceptanceStatus = "Accepted";
         }
 
-        private static string AcceptanceKey(string uid, string param, string hash)
+        private static string AcceptanceKey(string uid, string param)
         {
-            return $"{uid}|{param ?? ""}|{hash ?? ""}";
+            return $"{uid}|{param ?? ""}";
         }
     }
 }

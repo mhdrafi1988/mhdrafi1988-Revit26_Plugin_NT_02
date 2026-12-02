@@ -9,6 +9,54 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.5.0] — 2026-12-02
+
+### Fixed
+- **Model Change Tracker 1.2.0 (V001)** — critical bug fixes and edge-case hardening:
+  - **Dispose race condition:** Dispose now ensures the color-view removal action completes on
+    the Revit thread before the ExternalEvent is disposed, preventing a silently skipped cleanup.
+  - **Action queue lost actions:** `RevitActionHandler` now uses a `ConcurrentQueue` instead of
+    a single pending field — back-to-back `Enqueue` calls no longer silently drop the first action.
+  - **ScopeCollector Classify(null):** `GetModelCategories` was calling `Classify(null)` which
+    always returns `Excluded`, making the filter a no-op. Now checks `BuiltInCategory` directly
+    against the excluded set.
+  - **Datum category name:** reference planes were listed as `OST_ReferencePlanes` (non-existent);
+    corrected to `OST_CLines`.
+  - **ViewNavigator redundant UIDocument:** `FindBestView` was creating `new UIDocument(doc)`
+    instead of using the `uiDoc` already passed from the caller.
+  - **ViewNavigator O(n) visibility:** `IsElementVisibleInView` iterated every element in a view
+    to check visibility; replaced with `ElementIdSetFilter` for O(1) lookup.
+  - **DiffViewer ignores SnapshotA:** `ViewDiff` always used the baseline snapshot, ignoring
+    `SnapshotA` in snapshot-vs-snapshot mode. Now consistent with Compare.cs.
+  - **Constructor double GetCloudModelPath:** called twice without try/catch, could throw on
+    non-cloud models. Now uses the existing `GetModelGuid()` helper which handles exceptions.
+  - **Sync staleness cross-document leak:** static `LastSyncOverride` persisted across different
+    documents. Added per-document scoping so opening a new project doesn't use stale timestamps.
+  - **Excel export file lock:** when the previous export is open in Excel, `SaveAs` now catches
+    `IOException` and writes to an alternate timestamped file instead of failing.
+  - **Snapshot name MAX_PATH:** long snapshot names could exceed Windows path limits. Names are
+    now capped at 100 characters.
+  - **ColorViewOverlay doc comments:** corrected misleading "Must be called inside a Transaction"
+    to "Must be called inside an API context" (methods create their own transaction).
+  - **ElementId overflow (int→long):** `SnapshotRecord`, `ChangeRow`, `ElementSnapper`,
+    `SnapshotStore`, `ColorViewOverlay` and `Compare.cs` now use `long` for Revit 2026's 64-bit
+    `ElementId.Value`, preventing silent truncation on models with large element IDs.
+  - **Connection string injection:** `SnapshotStore` now uses `SqliteConnectionStringBuilder`
+    instead of string interpolation, preventing file paths containing `;` from being parsed
+    as extra connection-string parameters.
+  - **Acceptance check O(n*m):** `CheckAcceptance` replaced `acceptanceSet.Any(StartsWith)`
+    with a proper `HashSet.Contains` lookup — O(1) per row instead of O(n).
+  - **Geometry detail level:** hash computation now uses `ViewDetailLevel.Fine` instead of
+    `Coarse`, preventing phantom diffs between snapshots taken in different detail levels.
+  - **Geometry-only change label:** when hash differs but no parameter diff is found, the row
+    now shows "(geometry changed)" with an explanatory note instead of generic "(hash changed)".
+  - **WorksharingReader batch caching:** `GetLastChangedByBatch` caches results per ElementId,
+    avoiding redundant `GetWorksharingTooltipInfo` API calls on duplicate IDs.
+  - **ScopeCollector int cast:** `GetModelCategories` now uses `long` for category ID to match
+    the Revit 2026 API.
+  - **Duplicate parameter handling:** `ElementSnapper` now uses `TryAdd` (first-wins) for
+    parameters with the same name from different groups, ensuring consistent diffs.
+
 ## [8.3.0] — 2026-12-02
 
 ### Added

@@ -1,11 +1,14 @@
 <title>Model Change Tracker</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Model Change Tracker 1.1.0 (V001). Plugin 8.4.0.
+<!-- UI preview (CLAUDE.md "UI previews"): Model Change Tracker 1.2.0 (V001). Plugin 8.5.0.
      Shows: the main ModelChangeTracker window in compare-results state, with A/B snapshot selectors,
      category breakdown chart, parameter diff viewer, geometry diff detection, and report templates.
-     v1.1.0 adds: (1) category breakdown table, (2) parameter-level diff viewer,
-     (3) explicit A/B snapshot selectors, (4) family instance geometry diff,
-     (5) professional Excel report templates with sign-off.
+     v1.2.0 fixes: Dispose race, action queue, ScopeCollector Classify(null), datum category name,
+     ViewNavigator redundant UIDocument + O(n) visibility, DiffViewer SnapshotA, constructor
+     double GetCloudModelPath, sync staleness cross-doc leak, Excel file lock, snapshot name
+     MAX_PATH, ColorViewOverlay doc comments, ElementId int→long overflow, connection string
+     injection, acceptance check O(n*m), geometry detail level Fine, geometry-only change label,
+     WorksharingReader batch caching, duplicate param TryAdd.
      Mirrors: Menu/QA/ModelChangeTracker_V001/UI/Views/ModelChangeTrackerWindow.xaml
               (+ UI/ViewModels/ViewModel_ModelChangeTracker.cs, .CategoryChart.cs, .DiffViewer.cs, .Compare.cs),
               Menu/QA/ModelChangeTracker_V001/Infrastructure/ExcelExporter.cs,
@@ -161,10 +164,36 @@ tr.sel td{background:var(--info-soft)}
 </style>
 <div class="page">
 <header>
-  <h1>Model Change Tracker <span class="tag">v1.1.0</span></h1>
+  <h1>Model Change Tracker <span class="tag">v1.2.0</span></h1>
   <p class="muted">Snapshot the host model after shop drawing submission, then compare to detect unintended changes — moved, edited, deleted or added elements, parameters, annotations, revisions.</p>
   <span class="sample">Sample data: element IDs, parameters and values are made up.</span>
 </header>
+
+<!-- ═══ v1.2.0 CHANGES ═══ -->
+<section>
+  <h2>v1.2.0 Changes <span class="tag upd">v1.2.0</span></h2>
+  <div class="frame" style="padding:12px 16px;">
+    <p style="margin:0 0 8px;font-weight:600;color:var(--navy)">Bug fixes &amp; edge-case hardening (no UI changes):</p>
+    <ul style="margin:0;padding-left:20px;font-size:12px;line-height:1.6;color:var(--text)">
+      <li><b>Dispose race:</b> color-view cleanup now completes before ExternalEvent is disposed</li>
+      <li><b>Action queue:</b> back-to-back Revit-thread actions no longer silently dropped</li>
+      <li><b>Category filter:</b> excluded categories now properly filtered in scope collector</li>
+      <li><b>Reference planes:</b> corrected BuiltInCategory name (OST_CLines)</li>
+      <li><b>View navigation:</b> removed redundant UIDocument allocation, O(1) visibility check</li>
+      <li><b>Diff viewer:</b> now respects Snapshot A selection in A/B compare mode</li>
+      <li><b>Sync staleness:</b> per-document scoping prevents cross-project timestamp leaks</li>
+      <li><b>Excel export:</b> catches file-lock errors and writes to alternate filename</li>
+      <li><b>Snapshot names:</b> capped at 100 chars to prevent MAX_PATH overflow</li>
+      <li><b>ElementId overflow:</b> all ID fields now <code>long</code> for Revit 2026 64-bit IDs</li>
+      <li><b>Connection string injection:</b> uses SqliteConnectionStringBuilder</li>
+      <li><b>Acceptance O(n²):</b> HashSet.Contains instead of Any(StartsWith)</li>
+      <li><b>Geometry detail:</b> Fine instead of Coarse prevents phantom diffs</li>
+      <li><b>Geometry label:</b> "(geometry changed)" instead of generic "(hash changed)"</li>
+      <li><b>Worksharing cache:</b> batch lookup caches per-element to avoid duplicate API calls</li>
+      <li><b>Duplicate params:</b> TryAdd (first-wins) for consistent diffs</li>
+    </ul>
+  </div>
+</section>
 
 <!-- ═══ RIBBON ═══ -->
 <section>
@@ -192,7 +221,7 @@ tr.sel td{background:var(--info-soft)}
         <div class="nm">QA</div>
       </div>
     </div>
-    <div class="tip"><b>Model Change Tracker — v1.1.0 (build V001)</b><br>Take a baseline snapshot of the host model, then compare the current state to detect unintended changes after shop drawing submission.</div>
+    <div class="tip"><b>Model Change Tracker — v1.2.0 (build V001)</b><br>Take a baseline snapshot of the host model, then compare the current state to detect unintended changes after shop drawing submission.</div>
   </div>
 </section>
 
@@ -202,7 +231,7 @@ tr.sel td{background:var(--info-soft)}
   <div class="frame"><div class="win">
     <!-- title bar -->
     <div class="tbar">
-      <span>Model Change Tracker — v1.1.0</span>
+      <span>Model Change Tracker — v1.2.0</span>
       <div class="ctrls"><span>—</span><span>☐</span><span>✕</span></div>
     </div>
     <!-- header -->
@@ -211,7 +240,7 @@ tr.sel td{background:var(--info-soft)}
         <b>Model Change Tracker</b>
         <span class="s">Snapshot &amp; compare the host model to detect unintended changes</span>
       </div>
-      <span class="badge">v1.1.0</span>
+      <span class="badge">v1.2.0</span>
     </div>
 
     <div class="body">

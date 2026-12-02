@@ -32,7 +32,18 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
             using var workbook = new XLWorkbook();
             WriteResultsSheet(workbook, results, snapshotMeta);
             WriteSummarySheet(workbook, results, snapshotMeta);
-            workbook.SaveAs(filePath);
+
+            try
+            {
+                workbook.SaveAs(filePath);
+            }
+            catch (IOException)
+            {
+                string alt = Path.Combine(exportFolder,
+                    $"ModelChangeTracker_{safeName}_{DateTime.Now:yyyyMMdd_HHmmss_fff}.xlsx");
+                workbook.SaveAs(alt);
+                return alt;
+            }
 
             return filePath;
         }
