@@ -9,6 +9,51 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.3.0] — 2026-12-02
+
+### Added
+- **Model Change Tracker 1.0.0 (V001)** — new QA tool that snapshots a workshared Revit model and
+  compares it against a later state to detect unintended changes. Designed for post-shop-drawing
+  submission tracking on ACC projects with up to 50 modellers.
+  - **3 scope modes:** Sheets (via viewports), 3D View (visible elements), Categories (model-wide).
+  - **4 element classes:** Model, Annotation, Datum, Sheet & Revisions — captured in every snapshot,
+    filtered at compare time.
+  - **SQLite snapshot storage** with auto-named files, editable names, notes, pin/baseline support
+    and model GUID filtering. Uses `e_sqlite3` to avoid Revit's built-in `sqlite3.dll`.
+  - **Two-pass change detection:** SHA-256 hash for fast mismatch, then param-by-param JSON diff
+    only on mismatches.
+  - **"Changed By"** via `WorksharingUtils.GetWorksharingTooltipInfo` — shows who last touched
+    each changed element.
+  - **Sync staleness warning** before compare (file-based worksharing; skipped for ACC cloud models).
+  - **Compare baseline vs current model** or any two snapshots.
+  - **Ignore list** for auto-changing parameters (persisted in settings.json).
+  - **Results DataGrid** with text filter, select all/clear, sort by any column.
+  - **Accept changes** with note and audit trail (stored in the baseline's SQLite file).
+  - **Excel export** via ClosedXML with styled headers, colour-coded rows and summary sheet.
+  - **Color View overlay** that highlights changed elements (red = modified/deleted, green = added).
+  - **Click row → select & zoom** via `ViewNavigator.SelectAndZoom`.
+  - *User note:* workshared models only. Snapshots are stored per model under
+    `%AppData%\Revit26_Plugin_Revised\ModelChangeTracker\Snapshots\<ModelGUID>\`.
+
+## [8.4.0] — 2026-12-02
+
+### Added
+- **Model Change Tracker 1.1.0 (V001)** — five new features:
+  - **Category breakdown chart:** after compare, an expandable table shows changes grouped by
+    category with Modified / Added / Deleted / Total counts, sorted by total descending.
+  - **Parameter-level diff viewer:** select a result row and click "View Diff" to see a
+    side-by-side comparison of every parameter's baseline vs current value, with status
+    (Changed / Added / Removed / Unchanged).
+  - **Snapshot-vs-snapshot UI:** "Compare Two Snapshots" mode now shows explicit A: and B:
+    dropdown selectors instead of always using the baseline as the left side.
+  - **Family instance geometry diff:** element hashing now includes solid volume, face count
+    and solid count from the element's geometry (including GeometryInstance recursion). Detects
+    geometry changes even when parameters are unchanged. Geometry summary (volume, face count,
+    solid count) is also written to the snapshot DataJson.
+  - **Report templates:** Excel export now includes a professional header block (project name,
+    date, baseline, scope), a "Changes by User" breakdown table, and a sign-off section
+    (Reviewed By / Approved By / Notes area) on the Summary sheet.
+
 ## [8.2.1] — 2026-12-01
 
 ### Fixed

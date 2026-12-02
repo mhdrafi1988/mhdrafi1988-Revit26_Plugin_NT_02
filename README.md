@@ -52,6 +52,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 | Rafi_Pro_Model | Memory | WS Memory · Link Memory |
 | Rafi_Pro_Model | DWG Tools | DWG To DL(P) · Export DWG · DWG Manager · DWG Statistics |
 | Rafi_Pro_Model | Family Tools | Batch Link DWG · DWG To Lines |
+| Rafi_Pro_Model | QA | Model Change Tracker |
 
 **Rafi_Pro_Docs** (Documents)
 
