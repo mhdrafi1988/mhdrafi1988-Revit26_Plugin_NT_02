@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-01
 **Tool**: new — Scope Box From Detail Lines V001 (`ToolCatalog` 1.0.0)
-**Plugin**: 8.1.0 → 8.2.0 (MINOR: new tool)
+**Plugin**: 8.5.0 → 8.6.0 (MINOR: new tool). Written against 8.1.0 and planned as 8.2.0; main reached 8.5.0 while this was being built, and 8.2.0 went to Base and Nearest Level 1.1.3, so the number moved on the merge.
 
 ## Intent
 
@@ -162,8 +162,8 @@ View model named `ViewModel_ScopeBoxFromDetailLines` per the naming convention (
 3. `Resources/Icons/SheetTools/ScopeBoxFromDetailLines_16.png` + `_32.png`, embedded as resources.
 4. `Claude/Revit26_Plugin_Md Files/Claude/RIBBON_AND_ICONS.md` — layout table.
 5. `README.md` — Ribbon section.
-6. `CHANGELOG.md` — 8.2.0 entry, Added, with the note that box size comes from the template.
-7. `Revit26_Plugin_Revised.csproj` — `<Version>8.2.0</Version>`.
+6. `CHANGELOG.md` — 8.6.0 entry, Added, with the note that box size comes from the template.
+7. `Revit26_Plugin_Revised.csproj` — `<Version>8.6.0</Version>`.
 8. `Claude/Previews/ScopeBoxFromDetailLines_V001_Window.html` — published as an Artifact, link in the
    header comment and the PR description.
 
@@ -206,7 +206,7 @@ Each has a fallback if it fails:
 
 ---
 
-## As built (1.0.0, plugin 8.2.0, 2026-12-01)
+## As built (1.0.0, plugin 8.6.0, 2026-12-04)
 
 Built as specified above, with these deviations, each for a reason:
 
@@ -240,3 +240,11 @@ State of the work:
 - **Still unverified on a live model**: the six behaviours above. Items 1–3 (copy, move, rotate a scope box) are
   the go/no-go; each has its fallback written into `ScopeBoxPlacer` (a failure is reported per row and that row's
   transaction rolls back alone).
+
+### Merged with main, 2026-12-04
+
+`main` gained four commits during the build (Model Change Tracker V001 and 1.2.0, Roof Detail Line Intersect
+14.2.1, Base and Nearest Level 1.1.3) and reached plugin **8.5.0**, taking the 8.2.0 number this work had claimed.
+`origin/main` was merged into the branch and the five shared files resolved: the plugin version became **8.6.0**,
+the CHANGELOG entry was retitled and moved above main's, and `ToolCatalog.cs` kept both new tools' entries.
+Nothing in the tool's own code changed. Build and tests re-run after the merge.

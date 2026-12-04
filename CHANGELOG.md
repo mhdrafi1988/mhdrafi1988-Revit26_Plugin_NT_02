@@ -9,7 +9,7 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
-## [8.2.0] — 2026-12-01
+## [8.6.0] — 2026-12-04
 
 ### Added
 - **Scope Box From Detail Lines 1.0.0 (V001)** — a new tool on the **Sheet Create** panel's slide-out
@@ -49,6 +49,124 @@ Each release lists every tool whose version changed, under the plugin version.
 - Unverified on a live model: this container has no Revit, so the copy/move/rotate of a scope box is written to the
   documented API and tested only in the Revit-free Core (55 unit tests). The first run logs whether the scope box
   "Height" parameter is writable, which decides whether a later version can set the vertical extent too.
+
+## [8.5.0] — 2026-12-02
+
+### Fixed
+- **Model Change Tracker 1.2.0 (V001)** — critical bug fixes and edge-case hardening:
+  - **Dispose race condition:** Dispose now ensures the color-view removal action completes on
+    the Revit thread before the ExternalEvent is disposed, preventing a silently skipped cleanup.
+  - **Action queue lost actions:** `RevitActionHandler` now uses a `ConcurrentQueue` instead of
+    a single pending field — back-to-back `Enqueue` calls no longer silently drop the first action.
+  - **ScopeCollector Classify(null):** `GetModelCategories` was calling `Classify(null)` which
+    always returns `Excluded`, making the filter a no-op. Now checks `BuiltInCategory` directly
+    against the excluded set.
+  - **Datum category name:** reference planes were listed as `OST_ReferencePlanes` (non-existent);
+    corrected to `OST_CLines`.
+  - **ViewNavigator redundant UIDocument:** `FindBestView` was creating `new UIDocument(doc)`
+    instead of using the `uiDoc` already passed from the caller.
+  - **ViewNavigator O(n) visibility:** `IsElementVisibleInView` iterated every element in a view
+    to check visibility; replaced with `ElementIdSetFilter` for O(1) lookup.
+  - **DiffViewer ignores SnapshotA:** `ViewDiff` always used the baseline snapshot, ignoring
+    `SnapshotA` in snapshot-vs-snapshot mode. Now consistent with Compare.cs.
+  - **Constructor double GetCloudModelPath:** called twice without try/catch, could throw on
+    non-cloud models. Now uses the existing `GetModelGuid()` helper which handles exceptions.
+  - **Sync staleness cross-document leak:** static `LastSyncOverride` persisted across different
+    documents. Added per-document scoping so opening a new project doesn't use stale timestamps.
+  - **Excel export file lock:** when the previous export is open in Excel, `SaveAs` now catches
+    `IOException` and writes to an alternate timestamped file instead of failing.
+  - **Snapshot name MAX_PATH:** long snapshot names could exceed Windows path limits. Names are
+    now capped at 100 characters.
+  - **ColorViewOverlay doc comments:** corrected misleading "Must be called inside a Transaction"
+    to "Must be called inside an API context" (methods create their own transaction).
+  - **ElementId overflow (int→long):** `SnapshotRecord`, `ChangeRow`, `ElementSnapper`,
+    `SnapshotStore`, `ColorViewOverlay` and `Compare.cs` now use `long` for Revit 2026's 64-bit
+    `ElementId.Value`, preventing silent truncation on models with large element IDs.
+  - **Connection string injection:** `SnapshotStore` now uses `SqliteConnectionStringBuilder`
+    instead of string interpolation, preventing file paths containing `;` from being parsed
+    as extra connection-string parameters.
+  - **Acceptance check O(n*m):** `CheckAcceptance` replaced `acceptanceSet.Any(StartsWith)`
+    with a proper `HashSet.Contains` lookup — O(1) per row instead of O(n).
+  - **Geometry detail level:** hash computation now uses `ViewDetailLevel.Fine` instead of
+    `Coarse`, preventing phantom diffs between snapshots taken in different detail levels.
+  - **Geometry-only change label:** when hash differs but no parameter diff is found, the row
+    now shows "(geometry changed)" with an explanatory note instead of generic "(hash changed)".
+  - **WorksharingReader batch caching:** `GetLastChangedByBatch` caches results per ElementId,
+    avoiding redundant `GetWorksharingTooltipInfo` API calls on duplicate IDs.
+  - **ScopeCollector int cast:** `GetModelCategories` now uses `long` for category ID to match
+    the Revit 2026 API.
+  - **Duplicate parameter handling:** `ElementSnapper` now uses `TryAdd` (first-wins) for
+    parameters with the same name from different groups, ensuring consistent diffs.
+
+## [8.3.0] — 2026-12-02
+
+### Added
+- **Model Change Tracker 1.0.0 (V001)** — new QA tool that snapshots a workshared Revit model and
+  compares it against a later state to detect unintended changes. Designed for post-shop-drawing
+  submission tracking on ACC projects with up to 50 modellers.
+  - **3 scope modes:** Sheets (via viewports), 3D View (visible elements), Categories (model-wide).
+  - **4 element classes:** Model, Annotation, Datum, Sheet & Revisions — captured in every snapshot,
+    filtered at compare time.
+  - **SQLite snapshot storage** with auto-named files, editable names, notes, pin/baseline support
+    and model GUID filtering. Uses `e_sqlite3` to avoid Revit's built-in `sqlite3.dll`.
+  - **Two-pass change detection:** SHA-256 hash for fast mismatch, then param-by-param JSON diff
+    only on mismatches.
+  - **"Changed By"** via `WorksharingUtils.GetWorksharingTooltipInfo` — shows who last touched
+    each changed element.
+  - **Sync staleness warning** before compare (file-based worksharing; skipped for ACC cloud models).
+  - **Compare baseline vs current model** or any two snapshots.
+  - **Ignore list** for auto-changing parameters (persisted in settings.json).
+  - **Results DataGrid** with text filter, select all/clear, sort by any column.
+  - **Accept changes** with note and audit trail (stored in the baseline's SQLite file).
+  - **Excel export** via ClosedXML with styled headers, colour-coded rows and summary sheet.
+  - **Color View overlay** that highlights changed elements (red = modified/deleted, green = added).
+  - **Click row → select & zoom** via `ViewNavigator.SelectAndZoom`.
+  - *User note:* workshared models only. Snapshots are stored per model under
+    `%AppData%\Revit26_Plugin_Revised\ModelChangeTracker\Snapshots\<ModelGUID>\`.
+
+## [8.4.0] — 2026-12-02
+
+### Added
+- **Model Change Tracker 1.1.0 (V001)** — five new features:
+  - **Category breakdown chart:** after compare, an expandable table shows changes grouped by
+    category with Modified / Added / Deleted / Total counts, sorted by total descending.
+  - **Parameter-level diff viewer:** select a result row and click "View Diff" to see a
+    side-by-side comparison of every parameter's baseline vs current value, with status
+    (Changed / Added / Removed / Unchanged).
+  - **Snapshot-vs-snapshot UI:** "Compare Two Snapshots" mode now shows explicit A: and B:
+    dropdown selectors instead of always using the baseline as the left side.
+  - **Family instance geometry diff:** element hashing now includes solid volume, face count
+    and solid count from the element's geometry (including GeometryInstance recursion). Detects
+    geometry changes even when parameters are unchanged. Geometry summary (volume, face count,
+    solid count) is also written to the snapshot DataJson.
+  - **Report templates:** Excel export now includes a professional header block (project name,
+    date, baseline, scope), a "Changes by User" breakdown table, and a sign-off section
+    (Reviewed By / Approved By / Notes area) on the Summary sheet.
+
+## [8.2.1] — 2026-12-01
+
+### Fixed
+- **Roof Detail Line Intersect 14.2.1 (V014)** — running the tool on a roof that already had a slope (for
+  example from Auto Slope or drains), or on a new roof with a Base Offset From Level, no longer stops with
+  *"Slab Shape Edit failed. The Floor or Roof or Toposolid is too thin for its given type."* Every point used
+  to be placed at one shared height: the roof's lowest shape point, or the level elevation when the roof had
+  none. That pulled the roof down at each point, further than its variable layer allows. Each point is now
+  placed on the roof's current top surface at that spot, so adding points no longer changes the roof shape.
+  A point that is not over the roof's top surface is skipped and logged.
+  - *User note:* new points now keep the roof's current height. Set their elevations afterwards (Modify Sub
+    Elements or a slope tool) instead of expecting them at the lowest point.
+## [8.2.0] — 2026-12-01
+
+### Changed
+- **Base and Nearest Level 1.1.3 (V001)** — the Categories grid now opens with **every level-based category
+  the load found ticked**, instead of only Roofs, Floors and Walls. The four parameters and the re-host
+  therefore cover everything that was loaded unless you narrow it yourself.
+  - *User note:* this changes what a first run touches. Writing is still limited to ticked categories and
+    ticked rows, so untick what you do not want before pressing Write Parameters. If you already use the
+    tool, the categories you last had ticked are still remembered and restored — you only see the new
+    default on a machine that has no saved settings for the tool, or after the settings file is cleared.
+  - The "Roofs, Floors, Walls" preset button is unchanged and still ticks exactly those three; the
+    "All level-based" button now matches what the window opens on.
 
 ## [8.1.0] — 2026-12-01
 

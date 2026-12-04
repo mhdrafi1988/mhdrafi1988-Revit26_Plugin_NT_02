@@ -446,17 +446,20 @@ namespace Revit26_Plugin_Revised.BaseAndNearestLevel.V001.UI.ViewModels
             foreach (CategoryOptionViewModel old in CategoryOptions) old.SelectionChanged -= OnCategoryToggled;
             CategoryOptions.Clear();
 
-            // First load of the session: use what was remembered, else the 1.0.0 default.
+            // First load of the session: use what was remembered. With nothing remembered, every
+            // level-based category the load found is ticked (1.1.3; 1.1.2 and earlier ticked only
+            // Roofs, Floors and Walls). A null set means "every category found".
             string[] remembered = _settings?.SelectedCategories ?? Array.Empty<string>();
-            var defaults = new HashSet<string>(
-                firstLoad && remembered.Length > 0 ? remembered : ElementListService.DefaultCategoryNames,
-                StringComparer.CurrentCultureIgnoreCase);
+            HashSet<string> defaults = firstLoad && remembered.Length > 0
+                ? new HashSet<string>(remembered, StringComparer.CurrentCultureIgnoreCase)
+                : null;
             foreach (CategoryCount count in list.Categories)
             {
+                bool inDefaults = defaults == null || defaults.Contains(count.Name);
                 bool selected = firstLoad
-                    ? defaults.Contains(count.Name)
+                    ? inDefaults
                     : previouslySelected.Contains(count.Name) ||
-                      (!previouslySelected.Any() && defaults.Contains(count.Name));
+                      (!previouslySelected.Any() && inDefaults);
                 var option = new CategoryOptionViewModel(count, selected);
                 option.SelectionChanged += OnCategoryToggled;
                 CategoryOptions.Add(option);

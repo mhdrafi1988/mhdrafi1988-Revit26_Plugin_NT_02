@@ -144,7 +144,7 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                     "left to right, rows top to bottom, evenly spread and bottom-aligned so titles line up.")
             };
 
-            // Scope Box From Detail Lines (plugin 8.2.0): sets out a scope box from the detail line
+            // Scope Box From Detail Lines (plugin 8.6.0): sets out a scope box from the detail line
             // already drawn for it. Lives in the slide-out beside the other after-the-fact tools.
             var scopeBoxFromLinesV001 = new PushButtonData("Btn_ScopeBoxFromDetailLines_V001", "Scope Box From Lines", assemblyPath, "Revit26_Plugin_Revised.ScopeBoxFromDetailLines.V001.Commands.ScopeBoxFromDetailLinesCommand")
             {

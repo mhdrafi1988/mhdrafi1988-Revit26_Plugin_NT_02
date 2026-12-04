@@ -52,6 +52,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 | Rafi_Pro_Model | Memory | WS Memory · Link Memory |
 | Rafi_Pro_Model | DWG Tools | DWG To DL(P) · Export DWG · DWG Manager · DWG Statistics |
 | Rafi_Pro_Model | Family Tools | Batch Link DWG · DWG To Lines |
+| Rafi_Pro_Model | QA | Model Change Tracker |
 
 **Rafi_Pro_Docs** (Documents)
 
@@ -160,7 +161,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 ### Sheets
 - **Plan From Scope Box, Smart View To Sheet Placer, Automated Section Placer, Sections To Sheet**: create plans and
   place views and sections on sheets.
-- **Scope Box From Detail Lines** (new in 8.2.0, Sheet Create slide-out): pick the detail line that sets out a plan
+- **Scope Box From Detail Lines** (new in 8.6.0, Sheet Create slide-out): pick the detail line that sets out a plan
   area and get a scope box on it — centred on the line, turned to its angle, named from a pattern. A closed loop of
   lines gives one box covering the loop. Revit's API cannot create or resize a scope box, so the new box is a copy of
   a template box already in the model and carries its width and height; the Fit column says whether that covers what

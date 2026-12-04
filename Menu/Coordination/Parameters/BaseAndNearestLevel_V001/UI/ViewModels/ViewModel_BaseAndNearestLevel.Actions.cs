@@ -263,11 +263,11 @@ namespace Revit26_Plugin_Revised.BaseAndNearestLevel.V001.UI.ViewModels
 
         // ── category presets ──────────────────────────────────────────────────
 
-        /// <summary>Ticks the 1.0.0 default: Roofs, Floors and Walls.</summary>
+        /// <summary>Ticks the three categories version 1.0.0 worked on: Roofs, Floors and Walls.</summary>
         [RelayCommand]
         private void PresetDefault() => Preset(ElementListService.DefaultCategoryNames, "Roofs, Floors and Walls");
 
-        /// <summary>Ticks every category the load found.</summary>
+        /// <summary>Ticks every category the load found. This is also what a first run starts on.</summary>
         [RelayCommand]
         private void PresetAll()
         {
