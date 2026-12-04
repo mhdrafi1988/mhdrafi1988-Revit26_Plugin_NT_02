@@ -62,7 +62,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 | Rafi_Pro_Docs | View Place | Place Sections · Callout To Section · Head Placer · View Tagger |
 | Rafi_Pro_Docs | View Manage | Plan Region Manager |
 | Rafi_Pro_Docs | View Rename | Bubble Renumber *button* · Section Renamer *button* · Auto Renamer *button* |
-| Rafi_Pro_Docs | Sheet Create | Scope Box · Sheet Placer · Section Placer · Sections To Sheet · Combine Sheets ▸ slide-out: Rearrange (V031, V030, V029, V028) · Arrange Views |
+| Rafi_Pro_Docs | Sheet Create | Scope Box · Sheet Placer · Section Placer · Sections To Sheet · Combine Sheets ▸ slide-out: Rearrange (V031, V030, V029, V028) · Arrange Views · Scope Box From Lines |
 | Rafi_Pro_Docs | Sheet Edit | Text Replace · Align & Distribute |
 | Rafi_Pro_Docs | Tagging | Tag To Text · Align Spot Elevations · Align to Detail Line · Distribute Spot Elev. · Quick Align split buttons: Vertical · Horizontal (each lists tags, ends, bends) · to Tag (ends, bends, bends horizontal, bends vertical) · Quick Distribute split buttons: Vertical · Horizontal (each lists tags, ends, bends) |
 | Rafi_Pro_Docs | Detail Lines | From Links · Closed Loop · Line Dims · Line Manager · Section Lines |
@@ -161,6 +161,12 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 ### Sheets
 - **Plan From Scope Box, Smart View To Sheet Placer, Automated Section Placer, Sections To Sheet**: create plans and
   place views and sections on sheets.
+- **Scope Box From Detail Lines** (new in 8.6.0, Sheet Create slide-out): pick the detail line that sets out a plan
+  area and get a scope box on it — centred on the line, turned to its angle, named from a pattern. A closed loop of
+  lines gives one box covering the loop. Revit's API cannot create or resize a scope box, so the new box is a copy of
+  a template box already in the model and carries its width and height; the Fit column says whether that covers what
+  you picked, and a template that falls short blocks the row until you tick *Place anyway*. Crop mode instead crops
+  the active view to the loop exactly, at any size or shape. Nothing is created until Create, one Undo step per box.
 - **Sheet Auto Rearrange, Sheet View Arrange**: rearrange sheet layouts.
   Sheet Auto Rearrange V029 adds Align & Distribute: views line up on shared row / column lines and spread
   across the usable area. V030 is the same engine in a redesigned window: large live preview, quick layouts
