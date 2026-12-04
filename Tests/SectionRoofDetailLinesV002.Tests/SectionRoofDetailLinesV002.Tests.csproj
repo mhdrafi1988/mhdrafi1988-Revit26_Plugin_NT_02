@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Unit tests for Section Roof Detail Lines V002's Revit-free code: the sections grid engine
+    (filters, sort, natural sort, the "include sections already placed on a sheet" listing switch,
+    tick-all / invert) and the settings migration. The tool's Core files are linked, not copied.
+    Run:  dotnet test Tests/SectionRoofDetailLinesV002.Tests
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- The linked Core carries <see cref="Autodesk.Revit.DB…"/> doc comments; the Revit API is not
+         referenced here on purpose, so those crefs cannot resolve and would only add noise. -->
+    <NoWarn>$(NoWarn);CS1574</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <ToolDir>..\..\Menu\DetailLines\SectionRoofDetailLines_V002\</ToolDir>
+    <SharedDir>..\..\Shared\</SharedDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(ToolDir)Core\Grid\*.cs" LinkBase="Tool\Grid" />
+    <Compile Include="$(ToolDir)Core\Models\*.cs" LinkBase="Tool\Models" />
+    <!-- SectionSnapshot carries the run's log rows, so these two come with it. -->
+    <Compile Include="$(SharedDir)LogEntry.cs" LinkBase="Shared" />
+    <Compile Include="$(SharedDir)LogLevel.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>

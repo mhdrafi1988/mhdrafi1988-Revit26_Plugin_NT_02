@@ -9,6 +9,56 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.7.0] — 2026-12-04
+
+### Added
+- **Section Roof Detail Lines 2.0.0 (V002)** — a second version of **Section Lines**, alongside V001, that no
+  longer needs the sections to be on a sheet and drives them from an advanced grid. V001 is untouched and still on
+  the ribbon.
+  - **Three sources.** *This sheet* is V001's behaviour, the Section and Detail viewports on the active sheet.
+    *All sections in model* lists every section and detail view in the document, placed or not. *Current selection*
+    takes what is selected in the project browser — sections, or whole sheets, which expand to their sections. The
+    window now opens from any project view: with no sheet in play it starts on *All sections in model* instead of
+    refusing.
+  - **Include sections already placed on a sheet.** A tick box above the grid. A section that is on a sheet is
+    listed **if and only if** it is ticked; unticked, the grid lists only sections on no sheet — the quick way to
+    find exactly the ones V001 could never batch. The count line under the grid always says how many are listed and
+    how many are hidden, so nothing disappears silently. The box is disabled in *This sheet* mode, where every
+    section is on the sheet by definition. Default ticked, and the choice is remembered.
+  - **An advanced sections grid** in place of V001's list: sort by any column (Shift+click stacks a second), a
+    per-column filter pop-up (contains, a tick list, or a scale range), a search across every column, group by
+    sheet, status or on-sheet, a column chooser, and a tri-state header tick box that acts on the rows the grid is
+    showing. Columns: sheet, detail number, section, type, scale, crop, on sheet, elements, status and result. The
+    sort, filters, grouping and column layout are remembered.
+  - **A result per section.** After a run each row says what happened to it — lines created, roofs and walls cut,
+    lines already there, elements skipped — instead of one count for the whole run.
+  - **A two-phase read.** Listing the sections no longer reads what each one shows, so the window opens quickly on
+    a large model; the elements are read for the **ticked** sections only, a moment after a tick changes or at once
+    from **Read elements**. *This sheet* keeps V001's eager read, since a sheet has few sections. Cancel stops a
+    long read.
+  - **Its own settings file**, `settings_v002.json` in the same folder, seeded once from V001's `settings.json`, so
+    the two versions can be run side by side without overwriting each other's choices.
+  - 74 unit tests in `Tests/SectionRoofDetailLinesV002.Tests` cover the grid engine and the settings migration.
+
+### Changed
+- **Section Lines** on the **Detail Lines** panel is now a pulldown (`Pulldown_SectionRoofDetailLines`) holding
+  **Section Lines** (V002, first, its icon on the button) and **Section Lines (classic)** (V001). The V001 button
+  keeps its internal name, `Btn_SectionRoofDetailLines_V001`.
+
+### User notes
+- **V001 is unchanged and still there.** Nothing about the classic tool moves, and its settings file is only read,
+  never written, by V002.
+- **A section on no sheet has no sheet or detail number.** Those two columns read as empty and an em dash, and the
+  row sits in the grid's "Not on a sheet" group.
+- **Elements fill in for ticked sections only.** An unticked row's Elements column reads as an em dash — that is
+  "not read yet", not "nothing there". Tick it, or press Read elements.
+- **Link visibility is still the deliberately generous bounding-box test** V001 uses: an element of a loaded link
+  whose bounding box meets the section's extent is listed, whether or not Revit would draw it.
+- **The 10-sections-per-run cap is still only a warning**, not a block — ticking more says so and runs anyway, in
+  one Undo step.
+- Unverified on a live model: this container has no Revit, so the new collectors, the two-phase read and the
+  per-section results are written to the documented API and tested only in the Revit-free Core (74 unit tests).
+
 ## [8.6.0] — 2026-12-04
 
 ### Added
