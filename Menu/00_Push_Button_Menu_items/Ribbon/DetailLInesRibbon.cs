@@ -81,9 +81,20 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
             RibbonLayoutHelper.WirePulldownButton(new List<RibbonItem> { lineManagerItem }, "Pulldown_DetailLineManager",
                 lineManagerV002, lineManagerV001);
 
-            // Section Lines: one tool, one button — the only tool on this panel that draws in a
-            // section rather than a plan, so it does not belong in any of the stacked dropdowns.
-            var sectionLines = new PushButtonData("Btn_SectionRoofDetailLines_V001", "Section Lines", assemblyPath, "Revit26_Plugin_Revised.SectionRoofDetailLines.V001.Commands.SectionRoofDetailLinesCommand")
+            // Section Lines: the only tool on this panel that draws in a section rather than a plan,
+            // so it does not belong in any of the stacked dropdowns. V002 is listed first (it
+            // supplies the dropdown's icon), then V001.
+            var sectionLinesV002 = new PushButtonData("Btn_SectionRoofDetailLines_V002", "Section Lines", assemblyPath, "Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Commands.SectionRoofDetailLinesCommand")
+            {
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_16.png"),
+                LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_32.png"),
+                ToolTip = ToolCatalog.SectionRoofDetailLinesV002.Tip(
+                    "Everything in V001, and the sections no longer have to be on a sheet: list them from the active sheet, "
+                    + "from the whole model, or from what is selected in the project browser, with a tick box for whether sections "
+                    + "already placed on a sheet are listed at all. A sortable, filterable, groupable grid shows each section's sheet, "
+                    + "detail number, scale, crop, status and what the last run did to it.")
+            };
+            var sectionLinesV001 = new PushButtonData("Btn_SectionRoofDetailLines_V001", "Section Lines (classic)", assemblyPath, "Revit26_Plugin_Revised.SectionRoofDetailLines.V001.Commands.SectionRoofDetailLinesCommand")
             {
                 Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_16.png"),
                 LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_32.png"),
@@ -92,7 +103,12 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                     + "then traces the cut profile of the roofs you tick and draws a line on the walls beside them, in the sections themselves. "
                     + "Up to 10 sections in one run, one Undo step.")
             };
-            panel.AddItem(sectionLines);
+            PulldownButtonData sectionLinesPulldown = RibbonLayoutHelper.CreatePulldownButtonData(
+                "Pulldown_SectionRoofDetailLines", "Section Lines", sectionLinesV002);
+            sectionLinesPulldown.LargeImage = sectionLinesV002.LargeImage;
+            var sectionLinesItem = panel.AddItem(sectionLinesPulldown);
+            RibbonLayoutHelper.WirePulldownButton(new List<RibbonItem> { sectionLinesItem }, "Pulldown_SectionRoofDetailLines",
+                sectionLinesV002, sectionLinesV001);
         }
     }
 }
