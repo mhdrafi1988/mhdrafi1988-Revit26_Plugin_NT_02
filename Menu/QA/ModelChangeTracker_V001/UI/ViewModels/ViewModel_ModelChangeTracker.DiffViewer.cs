@@ -22,7 +22,8 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 
         /// <summary>
         /// Shows a side-by-side parameter diff for the selected result row.
-        /// Loads both baseline and current DataJson, and compares every key.
+        /// Loads the DataJson of both compared sides (snapshot A and either the current model
+        /// or snapshot B) and compares every key.
         /// </summary>
         [RelayCommand]
         private void ViewDiff()
@@ -39,16 +40,10 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 
             try
             {
-                SnapshotInfo baseline = CompareVsSnapshot && SnapshotA != null
-                    ? SnapshotA
-                    : (Snapshots.FirstOrDefault(s => s.IsBaseline) ?? SelectedSnapshot);
-                if (baseline == null)
-                {
-                    AddLog(LogLevel.Warning, "No baseline set.");
-                    return;
-                }
+                CompareSides sides = ResolveCompareSides(warn: false);
+                if (sides == null) return;
 
-                var store = new SnapshotStore(baseline.FilePath);
+                var store = new SnapshotStore(sides.Left.FilePath);
                 List<SnapshotRecord> baselineRecords = store.ReadElements();
                 var baseRec = baselineRecords.FirstOrDefault(r => r.UniqueId == selectedRow.UniqueId);
 
@@ -58,7 +53,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 
                 Dictionary<string, string> newParams;
 
-                if (CompareVsCurrent)
+                if (sides.RightIsCurrentModel)
                 {
                     var elem = _doc.GetElement(selectedRow.UniqueId);
                     if (elem != null)
@@ -71,18 +66,14 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                         newParams = new Dictionary<string, string>();
                     }
                 }
-                else if (SecondSnapshot != null)
+                else
                 {
-                    var store2 = new SnapshotStore(SecondSnapshot.FilePath);
+                    var store2 = new SnapshotStore(sides.Right.FilePath);
                     List<SnapshotRecord> secondRecords = store2.ReadElements();
                     var secRec = secondRecords.FirstOrDefault(r => r.UniqueId == selectedRow.UniqueId);
                     newParams = secRec != null
                         ? ParseDataJson(secRec.DataJson)
                         : new Dictionary<string, string>();
-                }
-                else
-                {
-                    newParams = new Dictionary<string, string>();
                 }
 
                 var allKeys = new HashSet<string>(oldParams.Keys, StringComparer.Ordinal);
@@ -157,10 +148,10 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
         /// <summary>Parameter or field name.</summary>
         public string ParameterName { get; set; }
 
-        /// <summary>Value from the baseline snapshot.</summary>
+        /// <summary>Value from snapshot A (the baseline side).</summary>
         public string OldValue { get; set; }
 
-        /// <summary>Value from the current model or second snapshot.</summary>
+        /// <summary>Value from the current model or snapshot B.</summary>
         public string NewValue { get; set; }
 
         /// <summary>Change status: Unchanged, Changed, Added, Removed.</summary>

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Windows;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using CommunityToolkit.Mvvm.Input;
@@ -17,7 +16,111 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
     public partial class ViewModel_ModelChangeTracker
     {
         /// <summary>
-        /// Compares the baseline snapshot against the current model or a second snapshot.
+        /// The two sides of a comparison: a snapshot on the left (A) and either a second
+        /// snapshot (B) or the current model on the right.
+        /// </summary>
+        internal sealed class CompareSides
+        {
+            /// <summary>Snapshot used as the "before" side.</summary>
+            public SnapshotInfo Left { get; set; }
+
+            /// <summary>Snapshot used as the "after" side, or null when comparing against the current model.</summary>
+            public SnapshotInfo Right { get; set; }
+
+            /// <summary>Human-readable description of the comparison, e.g. "A → B" names.</summary>
+            public string Description { get; set; }
+
+            /// <summary>True when the right side is the live model rather than a snapshot.</summary>
+            public bool RightIsCurrentModel => Right == null;
+        }
+
+        /// <summary>
+        /// Resolves and validates the two sides of the comparison for the current mode.
+        /// Returns null (after logging the reason) when the selection is not usable.
+        /// </summary>
+        /// <param name="warn">When true, scope and date mismatches are logged as warnings.</param>
+        internal CompareSides ResolveCompareSides(bool warn)
+        {
+            if (CompareVsSnapshot)
+            {
+                SnapshotInfo a = SnapshotA;
+                SnapshotInfo b = SecondSnapshot;
+
+                if (a == null || b == null)
+                {
+                    AddLog(LogLevel.Warning, Snapshots.Count < 2
+                        ? "Comparing two snapshots needs at least two snapshots of this model. Take another snapshot first."
+                        : "Select snapshot A (before) and snapshot B (after) to compare.");
+                    return null;
+                }
+
+                if (string.Equals(a.FilePath, b.FilePath, StringComparison.OrdinalIgnoreCase))
+                {
+                    AddLog(LogLevel.Warning, "Snapshot A and snapshot B are the same snapshot — nothing to compare.");
+                    return null;
+                }
+
+                if (warn)
+                {
+                    if (a.SnapshotDate > b.SnapshotDate)
+                    {
+                        AddLog(LogLevel.Warning,
+                            $"Snapshot A ({a.SnapshotDate.ToLocalTime():yyyy-MM-dd HH:mm}) is newer than snapshot B " +
+                            $"({b.SnapshotDate.ToLocalTime():yyyy-MM-dd HH:mm}). Added and deleted are reported relative to A, " +
+                            "so the result reads backwards. Use Swap A/B to reverse it.");
+                    }
+
+                    if (!string.Equals(a.ScopeMode, b.ScopeMode, StringComparison.OrdinalIgnoreCase))
+                    {
+                        AddLog(LogLevel.Warning,
+                            $"Scope modes differ (A: {a.ScopeMode}, B: {b.ScopeMode}). Elements outside both scopes " +
+                            "will be reported as added or deleted.");
+                    }
+                    else if (!string.Equals(a.ScopeDetail, b.ScopeDetail, StringComparison.OrdinalIgnoreCase))
+                    {
+                        AddLog(LogLevel.Warning,
+                            $"Scope detail differs (A: {a.ScopeDetail}, B: {b.ScopeDetail}). Elements outside both scopes " +
+                            "will be reported as added or deleted.");
+                    }
+                }
+
+                return new CompareSides
+                {
+                    Left = a,
+                    Right = b,
+                    Description = $"A: {a.DisplayName} ({a.SnapshotDate.ToLocalTime():yyyy-MM-dd HH:mm})" +
+                                  $"  →  B: {b.DisplayName} ({b.SnapshotDate.ToLocalTime():yyyy-MM-dd HH:mm})"
+                };
+            }
+
+            SnapshotInfo baseline = Snapshots.FirstOrDefault(s => s.IsBaseline) ?? SelectedSnapshot;
+            if (baseline == null)
+            {
+                AddLog(LogLevel.Warning, "No baseline selected. Take a snapshot and set it as baseline first.");
+                return null;
+            }
+
+            return new CompareSides
+            {
+                Left = baseline,
+                Right = null,
+                Description = $"Baseline: {baseline.DisplayName} " +
+                              $"({baseline.SnapshotDate.ToLocalTime():yyyy-MM-dd HH:mm})  →  current model"
+            };
+        }
+
+        /// <summary>
+        /// Swaps snapshot A and snapshot B in snapshot-vs-snapshot mode.
+        /// </summary>
+        [RelayCommand]
+        private void SwapSnapshots()
+        {
+            (SnapshotA, SecondSnapshot) = (SecondSnapshot, SnapshotA);
+            AddLog(LogLevel.Info, "Swapped snapshot A and B.");
+        }
+
+        /// <summary>
+        /// Compares the baseline snapshot against the current model, or snapshot A against snapshot B.
         /// </summary>
         [RelayCommand]
         private void Compare()
@@ -38,19 +141,13 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
         {
             if (IsRunning) return;
 
-            // Find the "left" snapshot: in snapshot-vs-snapshot mode use SnapshotA if set,
-            // otherwise fall back to the baseline or selected snapshot.
-            SnapshotInfo baseline = CompareVsSnapshot && SnapshotA != null
-                ? SnapshotA
-                : (Snapshots.FirstOrDefault(s => s.IsBaseline) ?? SelectedSnapshot);
-            if (baseline == null)
-            {
-                AddLog(LogLevel.Warning, "No baseline selected. Take a snapshot and set it as baseline first.");
-                return;
-            }
+            CompareSides sides = ResolveCompareSides(warn: !isRecompare);
+            if (sides == null) return;
 
-            // Sync staleness warning
-            if (!isRecompare && SyncStalenessChecker.IsStale(_doc, 30))
+            SnapshotInfo baseline = sides.Left;
+
+            // Sync staleness only matters when the right side is the live model.
+            if (!isRecompare && sides.RightIsCurrentModel && SyncStalenessChecker.IsStale(_doc, 30))
             {
                 var elapsed = SyncStalenessChecker.GetTimeSinceLastSync(_doc);
                 string ageText = SyncStalenessChecker.FormatStaleness(elapsed);
@@ -74,8 +171,10 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 
             try
             {
-                AddLog(LogLevel.Info, $"Loading baseline \"{baseline.DisplayName}\"…");
-                run.Report(5, 100, "Loading baseline…");
+                AddLog(LogLevel.Info, sides.RightIsCurrentModel
+                    ? $"Comparing baseline \"{baseline.DisplayName}\" against the current model…"
+                    : $"Comparing \"{baseline.DisplayName}\" (A) against \"{sides.Right.DisplayName}\" (B)…");
+                run.Report(5, 100, "Loading snapshot A…");
 
                 var store = new SnapshotStore(baseline.FilePath);
                 List<SnapshotRecord> baselineRecords = store.ReadElements();
@@ -83,7 +182,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 
                 List<SnapshotRecord> currentRecords;
 
-                if (CompareVsCurrent)
+                if (sides.RightIsCurrentModel)
                 {
                     AddLog(LogLevel.Info, "Collecting current model elements…");
                     run.Report(15, 100, "Collecting current elements…");
@@ -107,16 +206,12 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                 }
                 else
                 {
-                    if (SecondSnapshot == null)
-                    {
-                        AddLog(LogLevel.Warning, "Select a second snapshot to compare against.");
-                        return;
-                    }
-
-                    AddLog(LogLevel.Info, $"Loading second snapshot \"{SecondSnapshot.DisplayName}\"…");
-                    run.Report(15, 100, "Loading second snapshot…");
-                    var store2 = new SnapshotStore(SecondSnapshot.FilePath);
+                    AddLog(LogLevel.Info, $"Loading snapshot B \"{sides.Right.DisplayName}\"…");
+                    run.Report(15, 100, "Loading snapshot B…");
+                    var store2 = new SnapshotStore(sides.Right.FilePath);
                     currentRecords = store2.ReadElements();
+                    AddLog(LogLevel.Info,
+                        $"Snapshot A: {baselineRecords.Count:N0} elements, snapshot B: {currentRecords.Count:N0} elements.");
                 }
 
                 // Detect changes
@@ -127,27 +222,14 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                     baselineRecords, currentRecords, enabledClasses, acceptances,
                     (done, total) => run.Report(70 + (int)(20.0 * done / Math.Max(total, 1)), 100, $"Comparing {done:N0}/{total:N0}…"));
 
-                // Fill in ChangedBy for modified/added elements (worksharing info)
-                if (CompareVsCurrent && _doc.IsWorkshared)
+                // Fill in ChangedBy for modified/added elements (worksharing info).
+                // Snapshots do not store the last-changed-by user, so in snapshot-vs-snapshot
+                // mode this is read from the live model for elements that still exist there —
+                // it is the current owner of the last change, not necessarily the change between A and B.
+                if (_doc.IsWorkshared)
                 {
                     run.Report(90, 100, "Reading worksharing info…");
-                    var changedIds = changes
-                        .Where(c => c.ChangeType != MctChangeType.Deleted)
-                        .Select(c => new ElementId(c.ElementId))
-                        .Distinct()
-                        .ToList();
-
-                    var changedByMap = WorksharingReader.GetLastChangedByBatch(
-                        _doc, changedIds,
-                        (done, total) => run.Report(90 + (int)(8.0 * done / Math.Max(total, 1)), 100, $"Worksharing {done:N0}/{total:N0}…"));
-
-                    foreach (var row in changes)
-                    {
-                        if (row.ChangeType == MctChangeType.Deleted) continue;
-                        var eid = new ElementId(row.ElementId);
-                        if (changedByMap.TryGetValue(eid, out string user))
-                            row.ChangedBy = user;
-                    }
+                    FillChangedBy(changes, sides, run);
                 }
 
                 // Update results
@@ -159,6 +241,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                     MetricsTotal = baselineRecords.Count;
                     MetricsUnchanged = baselineRecords.Count - changes.Select(c => c.UniqueId).Distinct().Count();
                     if (MetricsUnchanged < 0) MetricsUnchanged = 0;
+                    CompareTargetText = sides.Description;
                     UpdateMetrics();
                     FilteredResults.Refresh();
                 });
@@ -184,7 +267,71 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
         }
 
         /// <summary>
-        /// Accepts the selected changes and records them in the baseline's SQLite file.
+        /// Fills <see cref="ChangeRow.ChangedBy"/> from worksharing data for rows whose element
+        /// still exists in the current model. In snapshot-vs-snapshot mode elements are resolved
+        /// by UniqueId, because snapshot ElementIds may belong to other elements now.
+        /// </summary>
+        private void FillChangedBy(List<ChangeRow> changes, CompareSides sides, ToolCancellation run)
+        {
+            var rowsById = new Dictionary<ElementId, List<ChangeRow>>();
+            int missing = 0;
+
+            foreach (var row in changes)
+            {
+                if (row.ChangeType == MctChangeType.Deleted) continue;
+
+                ElementId id;
+                if (sides.RightIsCurrentModel)
+                {
+                    id = new ElementId(row.ElementId);
+                }
+                else
+                {
+                    Element elem = string.IsNullOrEmpty(row.UniqueId) ? null : _doc.GetElement(row.UniqueId);
+                    if (elem == null)
+                    {
+                        missing++;
+                        continue;
+                    }
+                    id = elem.Id;
+                }
+
+                if (!rowsById.TryGetValue(id, out var list))
+                {
+                    list = new List<ChangeRow>();
+                    rowsById[id] = list;
+                }
+                list.Add(row);
+            }
+
+            if (rowsById.Count == 0)
+            {
+                if (missing > 0)
+                    AddLog(LogLevel.Info, $"Changed By unavailable: {missing:N0} element(s) are not in the current model.");
+                return;
+            }
+
+            var changedByMap = WorksharingReader.GetLastChangedByBatch(
+                _doc, rowsById.Keys.ToList(),
+                (done, total) => run.Report(90 + (int)(8.0 * done / Math.Max(total, 1)), 100, $"Worksharing {done:N0}/{total:N0}…"));
+
+            foreach (var kvp in rowsById)
+            {
+                if (!changedByMap.TryGetValue(kvp.Key, out string user)) continue;
+                foreach (var row in kvp.Value) row.ChangedBy = user;
+            }
+
+            if (!sides.RightIsCurrentModel)
+            {
+                AddLog(LogLevel.Info,
+                    missing > 0
+                        ? $"Changed By read from the current model (last change owner); {missing:N0} element(s) no longer exist there."
+                        : "Changed By read from the current model (last change owner), not from the snapshots.");
+            }
+        }
+
+        /// <summary>
+        /// Accepts the selected changes and records them in snapshot A's SQLite file.
         /// </summary>
         [RelayCommand]
         private void Accept()
@@ -196,16 +343,12 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                 return;
             }
 
-            SnapshotInfo baseline = Snapshots.FirstOrDefault(s => s.IsBaseline);
-            if (baseline == null)
-            {
-                AddLog(LogLevel.Warning, "No baseline set.");
-                return;
-            }
+            CompareSides sides = ResolveCompareSides(warn: false);
+            if (sides == null) return;
 
             try
             {
-                var store = new SnapshotStore(baseline.FilePath);
+                var store = new SnapshotStore(sides.Left.FilePath);
                 string user = _uiApp.Application.Username;
                 string note = AcceptNote ?? "";
 
@@ -215,7 +358,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                     row.AcceptanceStatus = "Accepted";
                 }
 
-                AddLog(LogLevel.Success, $"Accepted {selected.Count} change(s).");
+                AddLog(LogLevel.Success, $"Accepted {selected.Count} change(s) against \"{sides.Left.DisplayName}\".");
                 UpdateMetrics();
             }
             catch (Exception ex)
@@ -259,10 +402,15 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 
             try
             {
-                SnapshotInfo baseline = Snapshots.FirstOrDefault(s => s.IsBaseline);
-                var meta = baseline != null
-                    ? new SnapshotStore(baseline.FilePath).ReadMeta()
+                CompareSides sides = ResolveCompareSides(warn: false);
+                var meta = sides != null
+                    ? new SnapshotStore(sides.Left.FilePath).ReadMeta()
                     : new Dictionary<string, string>();
+
+                // Name both sides in the report header.
+                meta["CompareTarget"] = !string.IsNullOrEmpty(CompareTargetText)
+                    ? CompareTargetText
+                    : sides?.Description ?? "";
 
                 string exportFolder = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
@@ -299,13 +447,33 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
             }
             else
             {
+                var rows = Results.ToList();
                 RunOnRevitThread(() =>
                 {
                     try
                     {
-                        ColorViewOverlay.Apply(_doc, _doc.ActiveView, Results.ToList());
-                        _colorViewActive = true;
-                        _dispatcher.Invoke(() => AddLog(LogLevel.Success, "Color view applied. Red = modified/deleted, Green = added."));
+                        int applied = ColorViewOverlay.Apply(_doc, _doc.ActiveView, rows);
+                        _colorViewActive = applied > 0;
+                        int wanted = rows.Select(r => r.UniqueId).Distinct().Count();
+
+                        _dispatcher.Invoke(() =>
+                        {
+                            if (applied == 0)
+                            {
+                                AddLog(LogLevel.Warning,
+                                    "Color view: none of the changed elements exist in the current model (expected when comparing two old snapshots).");
+                            }
+                            else if (applied < wanted)
+                            {
+                                AddLog(LogLevel.Success,
+                                    $"Color view applied to {applied:N0} of {wanted:N0} changed elements " +
+                                    $"({wanted - applied:N0} not in the current model). Red = modified/deleted, Green = added.");
+                            }
+                            else
+                            {
+                                AddLog(LogLevel.Success, "Color view applied. Red = modified/deleted, Green = added.");
+                            }
+                        });
                     }
                     catch (Exception ex)
                     {
