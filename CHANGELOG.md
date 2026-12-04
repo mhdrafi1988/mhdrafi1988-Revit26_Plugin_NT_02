@@ -9,7 +9,7 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
-## [8.3.0] — 2026-12-01
+## [8.7.0] — 2026-12-04
 
 ### Added
 - **Base and Nearest Level 1.2.0 (V001)** — a **Write to Selection** button in the footer, beside Write
@@ -27,6 +27,140 @@ Each release lists every tool whose version changed, under the plugin version.
     is pressed, rather than greying the button out for no visible reason.
   - *User note:* Write Parameters is unchanged and still writes to every ticked row of the grid. Use
     Write to Selection when you want a handful of elements done without touching the rest of the list.
+
+## [8.6.0] — 2026-12-04
+
+### Added
+- **Scope Box From Detail Lines 1.0.0 (V001)** — a new tool on the **Sheet Create** panel's slide-out
+  (*Scope Box From Lines*), after Rearrange and Arrange Views. Pick the detail line that sets out a plan area and
+  get a scope box on it.
+  - **One line, one box.** The box is centred on the line's midpoint and turned to the line's angle, so a rotated
+    setting-out gives a rotated box. Angles are folded into (−90°, 90°], since a scope box is symmetric.
+  - **A closed loop, one box.** Pick a loop of lines and the box covers the loop, aligned to its longest edge.
+    Loops do not have to be rectangular. Endpoints within the tolerance (5 mm by default) count as joined; a wider
+    gap is reported and the pick falls back to one box per line, never silently bridged.
+  - **Fit, stated per row.** The Revit API cannot create a scope box or set its width and height, so the new box is
+    a **copy of a template scope box already in the model** and carries that box's size. Each row says whether the
+    template covers what you picked — *fits · 1200 / 800 mm spare*, or *short by 300 mm*. A row the template does
+    not cover is blocked until you tick **Place anyway**.
+  - **Names.** A pattern with `{n}`, `{level}` and `{view}`; a name already used gets a `-2`, `-3` suffix, since
+    Revit needs scope box names to be unique.
+  - **Crop mode.** Instead of a box, crop the active view to the picked loop exactly, at any size or shape
+    (`ViewCropRegionShapeManager.SetCropShape`). No scope box, so nothing is shared with other views.
+  - **Nothing happens until Create.** The grid is a plan; the model is untouched while you look at it. Each box is
+    its own transaction inside one transaction group, so a row that fails rolls back alone and the rest still go in.
+  - The new boxes are ordinary scope boxes: they take a name, can be assigned to views and to grids and levels, and
+    **Plan From Scope Box** collects them like any box drawn by hand.
+
+### Changed
+- **Ribbon** — the Sheet Create slide-out now holds three items (Rearrange, Arrange Views, Scope Box From Lines).
+  No new slide-out; the five visible items are unchanged.
+
+### User notes
+- **The tool needs one scope box in the model to copy.** With none, it says so and offers to hand over to Revit's
+  own Scope Box command so you can draw one at the size you want. Keeping a few template boxes at your standard
+  plan sizes is what makes the tool quick.
+- **Box size is never set by the tool** — only its position, rotation and name. If no template covers an area, draw
+  a bigger one once and it is there for every later run.
+- **Pick in a plan view.** Detail lines are view-specific, and only in a plan do their X and Y match the model's, so
+  the tool refuses to pick anywhere else.
+- Straight detail lines only: an arc sets out no single direction, so arcs are listed as skipped.
+- Unverified on a live model: this container has no Revit, so the copy/move/rotate of a scope box is written to the
+  documented API and tested only in the Revit-free Core (55 unit tests). The first run logs whether the scope box
+  "Height" parameter is writable, which decides whether a later version can set the vertical extent too.
+
+## [8.5.0] — 2026-12-02
+
+### Fixed
+- **Model Change Tracker 1.2.0 (V001)** — critical bug fixes and edge-case hardening:
+  - **Dispose race condition:** Dispose now ensures the color-view removal action completes on
+    the Revit thread before the ExternalEvent is disposed, preventing a silently skipped cleanup.
+  - **Action queue lost actions:** `RevitActionHandler` now uses a `ConcurrentQueue` instead of
+    a single pending field — back-to-back `Enqueue` calls no longer silently drop the first action.
+  - **ScopeCollector Classify(null):** `GetModelCategories` was calling `Classify(null)` which
+    always returns `Excluded`, making the filter a no-op. Now checks `BuiltInCategory` directly
+    against the excluded set.
+  - **Datum category name:** reference planes were listed as `OST_ReferencePlanes` (non-existent);
+    corrected to `OST_CLines`.
+  - **ViewNavigator redundant UIDocument:** `FindBestView` was creating `new UIDocument(doc)`
+    instead of using the `uiDoc` already passed from the caller.
+  - **ViewNavigator O(n) visibility:** `IsElementVisibleInView` iterated every element in a view
+    to check visibility; replaced with `ElementIdSetFilter` for O(1) lookup.
+  - **DiffViewer ignores SnapshotA:** `ViewDiff` always used the baseline snapshot, ignoring
+    `SnapshotA` in snapshot-vs-snapshot mode. Now consistent with Compare.cs.
+  - **Constructor double GetCloudModelPath:** called twice without try/catch, could throw on
+    non-cloud models. Now uses the existing `GetModelGuid()` helper which handles exceptions.
+  - **Sync staleness cross-document leak:** static `LastSyncOverride` persisted across different
+    documents. Added per-document scoping so opening a new project doesn't use stale timestamps.
+  - **Excel export file lock:** when the previous export is open in Excel, `SaveAs` now catches
+    `IOException` and writes to an alternate timestamped file instead of failing.
+  - **Snapshot name MAX_PATH:** long snapshot names could exceed Windows path limits. Names are
+    now capped at 100 characters.
+  - **ColorViewOverlay doc comments:** corrected misleading "Must be called inside a Transaction"
+    to "Must be called inside an API context" (methods create their own transaction).
+  - **ElementId overflow (int→long):** `SnapshotRecord`, `ChangeRow`, `ElementSnapper`,
+    `SnapshotStore`, `ColorViewOverlay` and `Compare.cs` now use `long` for Revit 2026's 64-bit
+    `ElementId.Value`, preventing silent truncation on models with large element IDs.
+  - **Connection string injection:** `SnapshotStore` now uses `SqliteConnectionStringBuilder`
+    instead of string interpolation, preventing file paths containing `;` from being parsed
+    as extra connection-string parameters.
+  - **Acceptance check O(n*m):** `CheckAcceptance` replaced `acceptanceSet.Any(StartsWith)`
+    with a proper `HashSet.Contains` lookup — O(1) per row instead of O(n).
+  - **Geometry detail level:** hash computation now uses `ViewDetailLevel.Fine` instead of
+    `Coarse`, preventing phantom diffs between snapshots taken in different detail levels.
+  - **Geometry-only change label:** when hash differs but no parameter diff is found, the row
+    now shows "(geometry changed)" with an explanatory note instead of generic "(hash changed)".
+  - **WorksharingReader batch caching:** `GetLastChangedByBatch` caches results per ElementId,
+    avoiding redundant `GetWorksharingTooltipInfo` API calls on duplicate IDs.
+  - **ScopeCollector int cast:** `GetModelCategories` now uses `long` for category ID to match
+    the Revit 2026 API.
+  - **Duplicate parameter handling:** `ElementSnapper` now uses `TryAdd` (first-wins) for
+    parameters with the same name from different groups, ensuring consistent diffs.
+
+## [8.3.0] — 2026-12-02
+
+### Added
+- **Model Change Tracker 1.0.0 (V001)** — new QA tool that snapshots a workshared Revit model and
+  compares it against a later state to detect unintended changes. Designed for post-shop-drawing
+  submission tracking on ACC projects with up to 50 modellers.
+  - **3 scope modes:** Sheets (via viewports), 3D View (visible elements), Categories (model-wide).
+  - **4 element classes:** Model, Annotation, Datum, Sheet & Revisions — captured in every snapshot,
+    filtered at compare time.
+  - **SQLite snapshot storage** with auto-named files, editable names, notes, pin/baseline support
+    and model GUID filtering. Uses `e_sqlite3` to avoid Revit's built-in `sqlite3.dll`.
+  - **Two-pass change detection:** SHA-256 hash for fast mismatch, then param-by-param JSON diff
+    only on mismatches.
+  - **"Changed By"** via `WorksharingUtils.GetWorksharingTooltipInfo` — shows who last touched
+    each changed element.
+  - **Sync staleness warning** before compare (file-based worksharing; skipped for ACC cloud models).
+  - **Compare baseline vs current model** or any two snapshots.
+  - **Ignore list** for auto-changing parameters (persisted in settings.json).
+  - **Results DataGrid** with text filter, select all/clear, sort by any column.
+  - **Accept changes** with note and audit trail (stored in the baseline's SQLite file).
+  - **Excel export** via ClosedXML with styled headers, colour-coded rows and summary sheet.
+  - **Color View overlay** that highlights changed elements (red = modified/deleted, green = added).
+  - **Click row → select & zoom** via `ViewNavigator.SelectAndZoom`.
+  - *User note:* workshared models only. Snapshots are stored per model under
+    `%AppData%\Revit26_Plugin_Revised\ModelChangeTracker\Snapshots\<ModelGUID>\`.
+
+## [8.4.0] — 2026-12-02
+
+### Added
+- **Model Change Tracker 1.1.0 (V001)** — five new features:
+  - **Category breakdown chart:** after compare, an expandable table shows changes grouped by
+    category with Modified / Added / Deleted / Total counts, sorted by total descending.
+  - **Parameter-level diff viewer:** select a result row and click "View Diff" to see a
+    side-by-side comparison of every parameter's baseline vs current value, with status
+    (Changed / Added / Removed / Unchanged).
+  - **Snapshot-vs-snapshot UI:** "Compare Two Snapshots" mode now shows explicit A: and B:
+    dropdown selectors instead of always using the baseline as the left side.
+  - **Family instance geometry diff:** element hashing now includes solid volume, face count
+    and solid count from the element's geometry (including GeometryInstance recursion). Detects
+    geometry changes even when parameters are unchanged. Geometry summary (volume, face count,
+    solid count) is also written to the snapshot DataJson.
+  - **Report templates:** Excel export now includes a professional header block (project name,
+    date, baseline, scope), a "Changes by User" breakdown table, and a sign-off section
+    (Reviewed By / Approved By / Notes area) on the Summary sheet.
 
 ## [8.2.1] — 2026-12-01
 
