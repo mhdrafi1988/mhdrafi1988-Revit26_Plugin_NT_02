@@ -9,6 +9,25 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.7.0] — 2026-12-04
+
+### Added
+- **Base and Nearest Level 1.2.0 (V001)** — a **Write to Selection** button in the footer, beside Write
+  Parameters. It writes the four parameters on whatever is selected in Revit at that moment, and on
+  nothing else, whatever the grid holds.
+  - One press does the work of Load Selection, Read Levels and Write Parameters, scoped to the selection:
+    the grid is replaced by the selected elements, every one of them is ticked, their categories are
+    ticked, and the write covers exactly that set — so what the window shows afterwards is what was
+    written. Selected elements with no level are left out and reported, as Load Selection reports them.
+  - The pre-checks still run and still block, the Overwrite tick and the "replace existing values?"
+    confirmation still apply, and the four parameters are still bound only to the categories in play —
+    here, the categories of the selection.
+  - The button needs the four target parameters chosen and nothing else; it brings its own elements, so
+    no list and no earlier Read Levels. An empty Revit selection is reported in the log when the button
+    is pressed, rather than greying the button out for no visible reason.
+  - *User note:* Write Parameters is unchanged and still writes to every ticked row of the grid. Use
+    Write to Selection when you want a handful of elements done without touching the rest of the list.
+
 ## [8.6.0] — 2026-12-04
 
 ### Added
@@ -155,6 +174,7 @@ Each release lists every tool whose version changed, under the plugin version.
   A point that is not over the roof's top surface is skipped and logged.
   - *User note:* new points now keep the roof's current height. Set their elevations afterwards (Modify Sub
     Elements or a slope tool) instead of expecting them at the lowest point.
+
 ## [8.2.0] — 2026-12-01
 
 ### Changed
