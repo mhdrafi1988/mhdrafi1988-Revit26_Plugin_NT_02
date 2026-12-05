@@ -171,6 +171,90 @@ namespace Revit26_Plugin_Revised.BaseAndNearestLevel.V001.UI.ViewModels
             });
         }
 
+        // ── action 1b: write the four parameters on the Revit selection only ──
+
+        /// <summary>
+        /// Writes the four parameters on whatever is selected in Revit right now, and on nothing else.
+        /// <para>
+        /// One press does the work of Load Selection, Read Levels and Write Parameters, scoped to the
+        /// selection: the grid is replaced by the selected elements, every one of them is ticked, their
+        /// categories are ticked, and the write covers exactly that set. Whatever the grid held before is
+        /// not written to. Selected elements with no level are left out and reported, as Load Selection
+        /// reports them.
+        /// </para>
+        /// The pre-checks still run and still block, the Overwrite tick and the rewrite confirmation still
+        /// apply, and the four parameters are still bound only to the categories in play — here, the
+        /// categories of the selection.
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(CanWriteSelection))]
+        private void WriteSelection() => RunJob(doc =>
+        {
+            var uidoc = new UIDocument(doc);
+            ICollection<ElementId> ids = uidoc.Selection.GetElementIds();
+            if (ids.Count == 0)
+            {
+                Log(LogLevel.Warning,
+                    "Nothing is selected in Revit. Select the elements to write to, then press Write to Selection.");
+                return;
+            }
+
+            ListResult list = ElementListService.FromIds(doc, ids, out int ignored);
+            if (list.Items.Count == 0)
+            {
+                Log(LogLevel.Warning,
+                    $"None of the {ids.Count} selected element(s) has a level, so there is nothing to write.");
+                return;
+            }
+
+            // The selection becomes the list, wholly ticked, so the write covers it and nothing else.
+            FillRows(list);
+            TickEverythingListed();
+            SourceText = $"Revit selection · {list.Items.Count} element(s)";
+            Subtitle = $"{DocumentTitle} · Revit selection";
+            Log(LogLevel.Info, ignored == 0
+                ? $"Write to Selection: {list.Items.Count} selected element(s), in {list.Categories.Count} categor{(list.Categories.Count == 1 ? "y" : "ies")}. Nothing else in the model is written to."
+                : $"Write to Selection: {list.Items.Count} selected element(s), in {list.Categories.Count} categor{(list.Categories.Count == 1 ? "y" : "ies")}. {ignored} selected element(s) have no level and were left out. Nothing else in the model is written to.");
+            LogTiers(list);
+
+            RunRequest request = BuildRequest();
+            FactsResult facts = TargetParameterService.GatherFacts(doc, request);
+            List<CheckRow> checks = BaseAndNearestRules.EvaluateChecks(facts, request);
+            ApplyFacts(facts, checks, request, announce: true);
+            if (ChecksBlocked)
+            {
+                RunSummary = "A pre-check is blocked; nothing was written.";
+                Log(LogLevel.Error, "Write to Selection did not start — " + ChecksSummary + ".");
+                return;
+            }
+
+            int rewrites = Rows.Count(r => r.IsChecked && r.HasExistingValue && r.State == RowState.Ready);
+            if (rewrites > 0 && ConfirmRewrite != null &&
+                !ConfirmRewrite($"{rewrites} of the selected element(s) already hold a different value. Writing replaces those values. Go ahead?"))
+            {
+                Log(LogLevel.Info, "Write to Selection cancelled before anything was changed.");
+                RunSummary = "Cancelled; nothing was written.";
+                return;
+            }
+
+            RunResult result = TargetParameterService.WriteParameters(doc, request);
+            ApplyRun(result, request, "Write to Selection");
+        });
+
+        // Ticks every listed row and every category found, without waking the recheck timer. Called while
+        // the levels have not been read, so ScheduleRecheck is a no-op and no second job is queued.
+        private void TickEverythingListed()
+        {
+            foreach (CategoryOptionViewModel option in CategoryOptions) option.IsSelected = true;
+            foreach (ElementRowViewModel row in Rows)
+            {
+                row.SuppressTickCallback = true;
+                row.IsChecked = true;
+                row.SuppressTickCallback = false;
+            }
+            UpdateMetrics();
+            RowsView.Refresh();
+        }
+
         // ── action 2: re-host onto the nearest level ──────────────────────────
 
         /// <summary>
@@ -263,11 +347,11 @@ namespace Revit26_Plugin_Revised.BaseAndNearestLevel.V001.UI.ViewModels
 
         // ── category presets ──────────────────────────────────────────────────
 
-        /// <summary>Ticks the 1.0.0 default: Roofs, Floors and Walls.</summary>
+        /// <summary>Ticks the three categories version 1.0.0 worked on: Roofs, Floors and Walls.</summary>
         [RelayCommand]
         private void PresetDefault() => Preset(ElementListService.DefaultCategoryNames, "Roofs, Floors and Walls");
 
-        /// <summary>Ticks every category the load found.</summary>
+        /// <summary>Ticks every category the load found. This is also what a first run starts on.</summary>
         [RelayCommand]
         private void PresetAll()
         {

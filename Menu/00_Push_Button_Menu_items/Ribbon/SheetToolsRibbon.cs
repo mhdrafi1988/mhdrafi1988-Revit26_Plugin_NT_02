@@ -126,7 +126,12 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                 Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.SheetAutoRearrange_V026_16.png"),
                 ToolTip = ToolCatalog.SheetAutoRearrangeV030.Tip("Redesigned window: large live sheet preview, quick layouts, and settings in three tabs.")
             };
-            var rearrangePulldownData = RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_SheetAutoRearrange", "Rearrange", rearrangeV030);
+            var rearrangeV031 = new PushButtonData("Btn_SheetAutoRearrange.V031", "Rearrange V031", assemblyPath, "Revit26_Plugin_Revised.SheetAutoRearrange.V031.Commands.SheetAutoRearrangeCommand")
+            {
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.SheetAutoRearrange_V026_16.png"),
+                ToolTip = ToolCatalog.SheetAutoRearrangeV031.Tip("V030 plus an Order tab: drag groups and views into order, keep your order or best fit, place groups in a new row, beside, in a side strip or a corner, and save presets.")
+            };
+            var rearrangePulldownData = RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_SheetAutoRearrange", "Rearrange", rearrangeV031);
 
             // Sheet View Arrange: separate tool (not a Rearrange version) — keeps the views'
             // sizes, orders them by detail number and lays them out as a reading table.
@@ -139,14 +144,29 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                     "left to right, rows top to bottom, evenly spread and bottom-aligned so titles line up.")
             };
 
+            // Scope Box From Detail Lines (plugin 8.6.0): sets out a scope box from the detail line
+            // already drawn for it. Lives in the slide-out beside the other after-the-fact tools.
+            var scopeBoxFromLinesV001 = new PushButtonData("Btn_ScopeBoxFromDetailLines_V001", "Scope Box From Lines", assemblyPath, "Revit26_Plugin_Revised.ScopeBoxFromDetailLines.V001.Commands.ScopeBoxFromDetailLinesCommand")
+            {
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.ScopeBoxFromDetailLines_16.png"),
+                LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.ScopeBoxFromDetailLines_32.png"),
+                ToolTip = ToolCatalog.ScopeBoxFromDetailLines.Tip(
+                    "Pick the detail line that sets out a plan area and get a scope box on it: centred on the line, turned to its angle, named from a pattern. "
+                    + "A closed loop of lines gives one box covering the loop. "
+                    + "Revit's API cannot create or resize a scope box, so the new box is a copy of a template box in the model and carries its width and height — "
+                    + "the Fit column says whether that covers what you picked. "
+                    + "Crop mode instead crops the active view to the loop exactly, at any size or shape. "
+                    + "Nothing is created until Create; one Undo step per box.")
+            };
+
             // Slide-out (plugin 6.13.0): Rearrange and Arrange Views come after creating and placing views.
             var sheetCreateItems = RibbonLayoutHelper.AddStackedButtonsWithSlideOut(createPanel,
                 new List<RibbonItemData> { scopeBoxPulldownData, sheetPlacerPulldownData, autoSectionPlacerPulldownData, sectionsToSheetV001, sheetViewsCombineV001 },
-                new List<RibbonItemData> { rearrangePulldownData, viewArrangeV001 });
+                new List<RibbonItemData> { rearrangePulldownData, viewArrangeV001, scopeBoxFromLinesV001 });
             RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_PlanFromScopeBox", scopeBoxV006, scopeBoxV005);
             RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_SmartViewToSheetPlacer", sheetPlacerV224, sheetPlacerV223);
             RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_AutomatedSectionPlacer", autoSectionPlacerV003, autoSectionPlacerV002);
-            RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_SheetAutoRearrange", rearrangeV030, rearrangeV029, rearrangeV028);
+            RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_SheetAutoRearrange", rearrangeV031, rearrangeV030, rearrangeV029, rearrangeV028);
 
             // Sheet Edit panel (plugin 6.22.0): tools that change what is already on a sheet.
             // A lone item is added as a full-size button with its 32 px icon.

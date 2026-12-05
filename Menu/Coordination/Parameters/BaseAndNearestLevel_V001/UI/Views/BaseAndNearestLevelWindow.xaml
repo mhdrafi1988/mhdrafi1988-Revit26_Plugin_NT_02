@@ -136,9 +136,9 @@ Preview: Claude/Previews/BaseAndNearestLevel_V001_Window.html
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                 <TextBlock Text="Categories" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <Button Content="Roofs, Floors, Walls" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,4,0"
-                                        Command="{Binding PresetDefaultCommand}" ToolTip="The default: the same three categories as version 1.0.0."/>
+                                        Command="{Binding PresetDefaultCommand}" ToolTip="The three categories version 1.0.0 worked on."/>
                                 <Button Content="All level-based" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,4,0"
-                                        Command="{Binding PresetAllCommand}"/>
+                                        Command="{Binding PresetAllCommand}" ToolTip="The default: every level-based category the load found."/>
                                 <Button Content="Structure" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,4,0"
                                         Command="{Binding PresetStructureCommand}"/>
                                 <Button Content="MEP" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,4,0"
@@ -458,33 +458,34 @@ Preview: Claude/Previews/BaseAndNearestLevel_V001_Window.html
                 <!-- Activity log -->
                 <Border Background="{StaticResource BrushLogBg}" CornerRadius="8" Padding="10,8">
                     <StackPanel>
-                        <Expander IsExpanded="{Binding LogExpanded}" Style="{StaticResource LogHeaderToggle}">
-                            <Expander.Header>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Activity Log" FontWeight="SemiBold" FontSize="11.5"
-                                               Foreground="{StaticResource BrushLogText}"/>
-                                    <TextBlock Text="{Binding LogEntries.Count, StringFormat= · {0} lines}" FontSize="10.5"
-                                               Foreground="{StaticResource BrushLogTextDim}" Margin="6,0,0,0"/>
-                                </StackPanel>
-                            </Expander.Header>
-                            <StackPanel Margin="0,6,0,0">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <Button Content="Copy all" Style="{StaticResource DarkGhostButton}" Margin="0,0,4,0" Command="{Binding CopyAllLogCommand}"/>
-                                    <Button Content="Copy selected" Style="{StaticResource DarkGhostButton}" Margin="0,0,4,0" Command="{Binding CopySelectedLogCommand}"/>
-                                    <Button Content="Clear" Style="{StaticResource DarkGhostButton}" Command="{Binding ClearLogCommand}"/>
-                                </StackPanel>
-                                <ListBox x:Name="LogListBox" ItemsSource="{Binding LogEntries}" MaxHeight="200"
-                                         Background="Transparent" BorderThickness="0" SelectionMode="Extended"
-                                         SelectionChanged="LogListBox_SelectionChanged">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap"
-                                                       Foreground="{Binding Level, Converter={StaticResource LogLevelToColorConverter}}"/>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
+                        <ToggleButton x:Name="LogToggle" IsChecked="{Binding LogExpanded, Mode=TwoWay}"
+                                      Style="{StaticResource LogHeaderToggle}" HorizontalAlignment="Left"
+                                      ToolTip="Show / hide the log">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Activity Log" FontWeight="SemiBold" FontSize="11.5"
+                                           Foreground="{StaticResource BrushLogText}"/>
+                                <TextBlock Text="{Binding LogEntries.Count, StringFormat= · {0} lines}" FontSize="10.5"
+                                           Foreground="{StaticResource BrushLogTextDim}" Margin="6,0,0,0"/>
                             </StackPanel>
-                        </Expander>
+                        </ToggleButton>
+                        <StackPanel Margin="0,6,0,0"
+                                    Visibility="{Binding LogExpanded, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <Button Content="Copy all" Style="{StaticResource DarkGhostButton}" Margin="0,0,4,0" Command="{Binding CopyAllLogCommand}"/>
+                                <Button Content="Copy selected" Style="{StaticResource DarkGhostButton}" Margin="0,0,4,0" Command="{Binding CopySelectedLogCommand}"/>
+                                <Button Content="Clear" Style="{StaticResource DarkGhostButton}" Command="{Binding ClearLogCommand}"/>
+                            </StackPanel>
+                            <ListBox x:Name="LogListBox" ItemsSource="{Binding LogEntries}" MaxHeight="200"
+                                     Background="Transparent" BorderThickness="0" SelectionMode="Extended"
+                                     SelectionChanged="LogListBox_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap"
+                                                   Foreground="{Binding Level, Converter={StaticResource LogLevelToColorConverter}}"/>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -501,8 +502,12 @@ Preview: Claude/Previews/BaseAndNearestLevel_V001_Window.html
                            FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,12,0"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Button Content="Clear" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Command="{Binding ClearCommand}"/>
+                    <Button Content="Write to Selection" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"
+                            Command="{Binding WriteSelectionCommand}"
+                            ToolTip="Writes the four parameters on whatever is selected in Revit right now, and on nothing else. The grid is replaced by the selection, so what you see afterwards is what was written."/>
                     <Button Content="Write Parameters" Style="{StaticResource RunButton}" MinWidth="150" Margin="0,0,6,0"
-                            Command="{Binding WriteParametersCommand}"/>
+                            Command="{Binding WriteParametersCommand}"
+                            ToolTip="Writes the four parameters on every ticked row of the grid."/>
                     <Button Content="Re-host to Nearest Level…" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"
                             Command="{Binding RehostCommand}"
                             ToolTip="Changes the model: sets each element's level to its nearest level and its offset to the nearest offset, so nothing moves."/>

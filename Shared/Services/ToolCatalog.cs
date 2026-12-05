@@ -86,7 +86,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo FloorPointsAndSlope = Add("Floor Points & Slope", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorPointsAndSlope.V001");
         public static readonly ToolInfo InnerLoopDivider = Add("Divide Inner Loops", "12.2.0", "V012", "Revit26_Plugin_Revised.InnerLoopDivider.V012");
         public static readonly ToolInfo OuterCurveDivider = Add("Outer Curve Divider", "6.1.0", "V006", "Revit26_Plugin_Revised.OuterCurveDivider.V006");
-        public static readonly ToolInfo RoofDetailLineIntersect = Add("Roof Detail Line Intersect", "14.2.0", "V014", "Revit26_Plugin_Revised.RoofDetailLineIntersect.V014");
+        public static readonly ToolInfo RoofDetailLineIntersect = Add("Roof Detail Line Intersect", "14.2.1", "V014", "Revit26_Plugin_Revised.RoofDetailLineIntersect.V014");
         public static readonly ToolInfo InnerLoopsAndPerpendicular = Add("Inner Loops And Perpendicular", "7.2.0", "V007", "Revit26_Plugin_Revised.InnerLoopsAndPerpendicular.V007");
         public static readonly ToolInfo RoofEdgeVertexReducer = Add("Roof Edge Vertex Reducer", "9.1.0", "V009", "Revit26_Plugin_Revised.RoofEdgeVertexReducer.V009");
         public static readonly ToolInfo MultiplePoints = Add("Multiple Points (1/2–1/4)", "3.1.0", "V003", "Revit26_Plugin_Revised.MultiplePoints.V003");
@@ -126,11 +126,13 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo DwgStatistics = Add("DWG Statistics", "5.2.1", "V005", "Revit26_Plugin_Revised.DwgStatistics.V005");
         public static readonly ToolInfo ExportDwgToFolder = Add("Export DWG to Folder", "4.3.1", "V004", "Revit26_Plugin_Revised.ExportDwgToFolder.V004");
         public static readonly ToolInfo PlanFromScopeBox = Add("Plan From Scope Box", "6.2.0", "V006", "Revit26_Plugin_Revised.PlanFromScopeBox.V006");
+        public static readonly ToolInfo ScopeBoxFromDetailLines = Add("Scope Box From Detail Lines", "1.0.0", "V001", "Revit26_Plugin_Revised.ScopeBoxFromDetailLines.V001");
         public static readonly ToolInfo SmartViewToSheetPlacer = Add("Smart View To Sheet Placer", "224.3.0", "V224", "Revit26_Plugin_Revised.SmartViewToSheetPlacer.V224");
         public static readonly ToolInfo AutomatedSectionPlacer = Add("Automated Section Placer", "3.2.1", "V003", "Revit26_Plugin_Revised.AutomatedSectionPlacer.V003");
         public static readonly ToolInfo SheetAutoRearrange = Add("Sheet Auto Rearrange", "28.2.2", "V028", "Revit26_Plugin_Revised.SheetAutoRearrange.V028");
         public static readonly ToolInfo SheetAutoRearrangeV029 = Add("Sheet Auto Rearrange", "29.0.2", "V029", "Revit26_Plugin_Revised.SheetAutoRearrange.V029");
         public static readonly ToolInfo SheetAutoRearrangeV030 = Add("Sheet Auto Rearrange", "30.0.1", "V030", "Revit26_Plugin_Revised.SheetAutoRearrange.V030");
+        public static readonly ToolInfo SheetAutoRearrangeV031 = Add("Sheet Auto Rearrange", "31.0.0", "V031", "Revit26_Plugin_Revised.SheetAutoRearrange.V031");
         public static readonly ToolInfo SheetViewArrange = Add("Sheet View Arrange", "1.5.0", "V001", "Revit26_Plugin_Revised.SheetViewArrange.V001");
         public static readonly ToolInfo SheetAlignDistribute = Add("Sheet Align and Distribute", "1.2.0", "V001", "Revit26_Plugin_Revised.SheetAlignDistribute.V001");
         public static readonly ToolInfo SectionsToSheet = Add("Sections To Sheet", "1.1.0", "V001", "Revit26_Plugin_Revised.SectionsToSheet.V001");
@@ -150,7 +152,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo RoofSlopeBuilderV002 = Add("Roof Slope Builder", "2.0.0", "V002", "Revit26_Plugin_Revised.RoofSlopeBuilder.V002");
         public static readonly ToolInfo VoidOpenings = Add("Void Openings", "0.4.0", "V001", "Revit26_Plugin_Revised.VoidOpenings.V001");
         public static readonly ToolInfo BaseLevelToParameter = Add("Base Level to Parameter", "1.4.1", "V001", "Revit26_Plugin_Revised.BaseLevelToParameter.V001");
-        public static readonly ToolInfo BaseAndNearestLevel = Add("Base and Nearest Level", "1.1.1", "V001", "Revit26_Plugin_Revised.BaseAndNearestLevel.V001");
+        public static readonly ToolInfo BaseAndNearestLevel = Add("Base and Nearest Level", "1.2.0", "V001", "Revit26_Plugin_Revised.BaseAndNearestLevel.V001");
         public static readonly ToolInfo MergeRoofs = Add("Merge Roofs", "1.1.0", "V001", "Revit26_Plugin_Revised.MergeRoofs.V001");
         public static readonly ToolInfo SplitRoof = Add("Split Roof", "1.0.0", "V001", "Revit26_Plugin_Revised.SplitRoof.V001");
         public static readonly ToolInfo LinkVersionChecker = Add("Link Version Checker", "3.0.1", "V003", "Revit26_Plugin_Revised.LinkVersionChecker_V003");
@@ -185,6 +187,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo LinkMemory = Add("Link Memory", "1.1.0", "V001", "Revit26_Plugin_Revised.LinkMemory.V001");
         public static readonly ToolInfo LinkMemoryV002 = Add("Link Memory", "2.2.0", "V002", "Revit26_Plugin_Revised.LinkMemory.V002");
         public static readonly ToolInfo EpsSteppedInsulationLayout = Add("EPS Stepped Insulation Layout", "1.1.0", "V001", "Revit26_Plugin_Revised.EpsSteppedInsulationLayout.V001");
+        public static readonly ToolInfo ModelChangeTracker = Add("Model Change Tracker", "1.2.0", "V001", "Revit26_Plugin_Revised.ModelChangeTracker.V001");
 
         private static ToolInfo Add(string name, string version, string buildTag, string namespacePrefix)
         {
