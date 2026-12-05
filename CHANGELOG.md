@@ -9,6 +9,47 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.8.0] — 2026-12-05
+
+### Added
+- **Divide Inner Loops 13.0.0 (V013)**, **Inner Loops And Perpendicular 8.0.0 (V008)**, **Floor Divide
+  Inner Loops 2.0.0 (V002)** and **Floor Inner Loops And Perpendicular 2.0.0 (V002)** — the four inner-loop
+  shape-point tools, each as a new build beside the one it replaces, with a redesigned window. How the
+  openings are found, how the points are planned and how they are written to the slab shape editor are the
+  V012 / V007 / V001 code, carried over unchanged.
+  - **Two columns instead of one tall stack.** The grid (both grids, in Loops + Perpendicular) takes the
+    left side at full height; the metric tiles, the division or perpendicular settings and the Select All /
+    Clear / Re-analyze buttons move into a panel on the right. They used to sit above and between the grids,
+    so on a full roof the grid was the part that got squeezed.
+  - **Every grid column has a fixed width.** No column is left to stretch, in any of the four windows. The
+    openings grid is 44 / 56 / 84 / 96 / 84 / 96 / 72 / 56 / 52 / 58 / 68 px, which all fit side by side at
+    the new window width; narrow the window and the grid scrolls sideways instead of squashing the columns.
+    Three headers were shortened to fit and carry the full name on a tooltip: *Selected* → *Sel.*,
+    *Perimeter (mm)* → *Perim. (mm)*, *Existing* → *Exist.*
+  - **The activity log starts closed**, with its line count in the header; Copy All, Copy Selected and Clear
+    are unchanged.
+  - **Bigger window:** 1180 × 820, minimum 1000 × 640 (Inner Loops was 1000 × 760, Loops + Perpendicular
+    1000 × 820).
+  - **Group proximity (mm)** is editable in the two Loops + Perpendicular windows. The setting was always
+    there at 500mm; the old window never showed it.
+- **Ribbon** — the Floor Points panel's **Inner Loops** and **Loops + Perp.** are pulldowns now, like the
+  roof panel's: V002 on top, V001 under it. The roof panel's two pulldowns gain V013 and V008 at the top of
+  their lists. No button name, label or panel changed.
+
+### User notes
+- **Nothing you do with these tools changes.** Same openings found, same points planned, same points added,
+  same single Undo. If a run gave you 18 points before, it gives you 18 now.
+- **The older builds are still there.** V012, V007 and the floor V001s stay on the ribbon, one step down
+  their pulldowns, so you can go back to the old window at any time. Combined Roof Tools is untouched — it
+  runs its own older versions (Inner Loop Divider V009, Loops + Perpendicular V005).
+- **The old windows will show the new version number** in their title bars, because each tool has one entry
+  in the catalogue. That is how V010 and V011 already behave; it does not change what they do.
+- **Not tried on a live model** — this container has no Revit, so the redesign was checked by building the
+  plugin (0 errors) and by the HTML preview, not by opening the windows in Revit. The code behind them is
+  byte-for-byte the code that was already in use.
+- UI preview: `Claude/Previews/InnerLoopTools_Windows.html` —
+  https://claude.ai/artifact/Hxd6LqpeAjQAAZgvQtv7Ms
+
 ## [8.7.0] — 2026-12-04
 
 ### Added
