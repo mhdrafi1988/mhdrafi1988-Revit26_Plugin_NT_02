@@ -36,7 +36,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 |---|---|---|
 | Rafi_Pro_Floors | Floor Create | Floor From Rooms |
 | Rafi_Pro_Floors | Floor Slope | By Drain · By Point (By Point, Ridge, Multi Copies) · Points & Slope |
-| Rafi_Pro_Floors | Floor Points | Inner Loops · Outer Curve · Line Intersect · Loops + Perp. · Vertex Reducer · Multi Points · Shape From Link |
+| Rafi_Pro_Floors | Floor Points | Inner Loops ▾ · Outer Curve · Line Intersect · Loops + Perp. ▾ · Vertex Reducer · Multi Points · Shape From Link |
 | Rafi_Pro_Floors | Floor Lines | Crease By Openings · Crease By Points · Floor Creaser |
 | Rafi_Pro_Floors | Floor Edit | Floor Types · Name Builder · Floor Tag · Comparison · Elevation Sync · Floor EPS |
 | Rafi_Pro_Floors | Floor Views | Floor Around Edges · Floor Edge Element · Floor Focus |
@@ -100,6 +100,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 - The **Floor Points** panel has floor versions of every Shape Points tool: Inner Loops, Outer Curve, Line
   Intersect, Loops + Perpendicular, Vertex Reducer, Multi Points and Shape From Link. Same windows and options as
   the roof tools; they refuse floors that are in a group, borrowed by another user or can't be shape-edited.
+  Inner Loops and Loops + Perpendicular are dropdowns (8.8.0): V002 with the redesigned window on top, V001 below.
 - **Floor Shape From Link** sets each shape point from the linked floors' top surface. Because a floor's level +
   offset is its top, "Subtract host floor thickness" is off by default.
 
