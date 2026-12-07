@@ -97,15 +97,22 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V031.Core.Models
     /// settings.json, which would drop the new fields on save). Adds ViewOrderMode, GroupRules and Presets.
     /// On first open V031 reads settings.json (format 1 or 2) and carries every value over; new fields
     /// default to the V030 behaviour (Best fit, every group New row, no presets).
+    ///
+    /// V031.1 CHANGE: SchemaVersion 4. The seven ShowFloorPlan/ShowSection/... type-filter booleans
+    /// are gone — the Types popover is built from the view types found on the sheet instead (see
+    /// ViewTypeFilterRow), so what is persisted is only HiddenViewTypes: the types the person
+    /// unticked. They were never written to settings.json by V028–V031.0 either (the filter reset on
+    /// every open), so a file saved by any earlier version loads with no hidden types, i.e. every
+    /// detected type listed.
     /// </summary>
     public class SheetAutoRearrangeSettings
     {
         /// <summary>Settings file format version. 1 = V028 and older (field absent), 2 = adds AlignDistribute (V029),
-        /// 3 = adds ViewOrderMode, GroupRules and Presets (V031, settings_v031.json).</summary>
+        /// 3 = adds ViewOrderMode, GroupRules and Presets (V031, settings_v031.json), 4 = adds HiddenViewTypes (V031.1).</summary>
         public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
         /// <summary>The format version this tool version writes.</summary>
-        public const int CurrentSchemaVersion = 3;
+        public const int CurrentSchemaVersion = 4;
 
         public GapSettings GapSettings { get; set; } = new();
 
@@ -154,5 +161,13 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V031.Core.Models
 
         /// <summary>V031 NEW — saved named orders.</summary>
         public List<OrderPreset> Presets { get; set; } = new();
+
+        /// <summary>
+        /// V031.1 NEW — the view types the person unticked in the Types popover, by enum name.
+        /// Every type found on a sheet and not listed here is ticked, so a type first seen on a
+        /// later sheet (or a file saved by an earlier version, which has no such list) starts
+        /// listed rather than hidden.
+        /// </summary>
+        public List<ViewType> HiddenViewTypes { get; set; } = new();
     }
 }

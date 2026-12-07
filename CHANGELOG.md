@@ -9,6 +9,36 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.9.0] — 2026-12-07
+
+### Changed
+- **Sheet Auto Rearrange 31.1.0 (V031)** — the **Types** list is read from the sheet, and every type it
+  finds starts ticked.
+  - The popover used to hold seven fixed checkboxes — Floor Plan, Section, Elevation, 3D View, Legend,
+    Schedule, Drafting View — and the last three were **unticked** every time the window opened. Views of
+    those types were not listed, not drawn in the live preview and not placed by Run, which on a sheet of
+    sections plus a legend meant the legend was quietly left where it was. A type outside the seven
+    (area plan, ceiling plan, engineering plan, rendering, walkthrough, panel schedule) had no row at all.
+  - Now the tool reads the view type of every viewport on the active sheet and lists one row per type
+    found, with the number of views of that type beside it, e.g. *Sections (3)*, *Detail Views (3)*,
+    *Legends (1)*. Each row is ticked. **All** and **None** are in the popover, and the button reads
+    *Types (2/5) ▾* when some are off, so a type that is off is visible without opening the list.
+  - The list is rebuilt on every load and refresh, so it always matches the sheet in front of you.
+    Untick a type and it stays unticked while you work and across sessions; a type first seen on another
+    sheet still starts ticked. Types no longer on the sheet drop off the list.
+  - The activity log names the types found, e.g. *View types on this sheet: Detail Views (3), Legends (1),
+    Sections (3).*, and warns when a type is unticked and so left out of the Run.
+  - Ribbon tooltip for Rearrange V031 gained one sentence. No button name, label or panel changed.
+
+### User notes
+- **Legends, schedules and drafting views on a sheet are now moved by Run.** Before 31.1.0 they were
+  skipped unless you opened the Types popover and ticked them. If you want one to stay where it is, untick
+  its type under **Types**, or untick the view itself in the list — an unticked view is removed from the
+  sheet on Run, so untick the **type** to leave the view alone.
+- Settings file format for V031 goes to 4 (`settings_v031.json`) and now stores the types you unticked. A
+  file written by an earlier version has no such list, so every detected type is ticked on first open.
+- V028, V029 and V030 are untouched: their Types popover still has the seven fixed checkboxes.
+
 ## [8.8.0] — 2026-12-05
 
 ### Added

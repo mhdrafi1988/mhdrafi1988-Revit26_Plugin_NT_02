@@ -1,13 +1,20 @@
 <title>Sheet Auto Rearrange V031</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Sheet Auto Rearrange 31.0.0 (V031) — new version next to V030. Plugin 8.1.0.
-     Shown: the V031 window with the new Order tab open (presets, view order, Group by view type, groups with a
+<!-- UI preview (CLAUDE.md "UI previews"): Sheet Auto Rearrange 31.1.0 (V031). Plugin 8.9.0.
+     31.1.0 (green TYPES tags): the Types popover is built from the view types found on the active sheet —
+     one row per type with its count, every detected type ticked, All / None, and a button that reads
+     "Types (n/total) ▾" when some are off. It replaces seven fixed checkboxes whose Legend, Schedule and
+     Drafting View boxes were unticked on every open.
+     Also shown, unchanged from 31.0.0: the Order tab (presets, view order, Group by view type, groups with a
      placement rule each and their views; drag the handle or use the arrows), the live preview reacting to it,
      and the Rearrange dropdown (V031, V030, V029, V028). The preview's packing is a simplified illustration.
      Mirrors: Menu/Sheet/SheetAutoRearrange_V031/UI/Views/SheetAutoRearrangeWindow.xaml
-              (+ UI/ViewModels/SheetAutoRearrangeViewModel.Order.cs, Core/Services/SheetOrderPackingService.cs,
-              Menu/00_Push_Button_Menu_items/Ribbon/SheetToolsRibbon.cs; version from Shared/Services/ToolCatalog.cs).
-     Artifact: https://claude.ai/artifact/97qsDqTRjGs7rJ4NViLwU8 (republish to this URL on every update)
+              (+ UI/ViewModels/SheetAutoRearrangeViewModel.cs, .Order.cs, Core/Models/ViewTypeFilterRow.cs,
+              Core/Services/SheetOrderPackingService.cs, Menu/00_Push_Button_Menu_items/Ribbon/SheetToolsRibbon.cs;
+              version from Shared/Services/ToolCatalog.cs).
+     Artifact: https://claude.ai/artifact/EEFBsimyw3XWx3wb32DDL4 (republish to this URL on every update)
+     (The 31.0.0 link https://claude.ai/artifact/97qsDqTRjGs7rJ4NViLwU8 could not be reached from the session
+      that published 31.1.0, so the page moved to the URL above.)
      Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
 <style>
 /* Layout: one column page; the fixed-width WPF window scrolls inside its own frame. */
@@ -53,7 +60,19 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
 .inp{margin:0 12px 6px;border:1px solid var(--input);border-radius:4px;padding:4px 8px;font-size:11.5px;color:var(--text3)}
 .minis{display:flex;gap:5px;padding:0 12px 8px}
 .mini{border:1px solid var(--input);background:var(--card);border-radius:4px;padding:2px 8px;font-size:11px}
+.minis .mini{white-space:nowrap}
+.minis .mini .tag{margin-left:4px;padding:0 4px}
 .list{border-top:1px solid var(--sep);overflow:auto;flex:1}
+/* Types popover, drawn open under the Types button (WPF Popup) */
+.popwrap{position:relative;padding:0 12px 8px}
+.pop{border:1px solid var(--border);border-radius:8px;background:var(--card);padding:8px;box-shadow:0 4px 12px rgba(16,32,48,.18)}
+.pop .ph{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.pop .ph b{font-size:10px;letter-spacing:.06em;color:var(--text2);font-weight:600}
+.pop .ph .mini{margin-left:auto}
+.pop .ph .mini+.mini{margin-left:4px}
+.pop .tr{display:flex;align-items:center;gap:7px;padding:3px 2px;font-size:11.5px}
+.pop .tr span.n{color:var(--text2)}
+.pop .ps{color:var(--text2);font-size:11px;margin-top:6px;line-height:1.45}
 .vi{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--sep)}
 .vi small{display:block;color:var(--text2);font-size:11px;font-variant-numeric:tabular-nums}
 .cb{width:12px;height:12px;border:1px solid var(--navy);background:var(--navy);border-radius:2px}
@@ -151,8 +170,9 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
 
 <div class="page">
   <header>
-    <h1>Sheet Auto Rearrange 31.0.0 <span class="tag">NEW VERSION</span></h1>
-    <p class="muted">V031 is V030 plus an <b>Order</b> tab. Green marks what is new. Drag a group or a view by its ⠿ handle (or use ▲ ▼), change a group's placement, or switch Best fit / Keep my order: the preview follows.</p>
+    <h1>Sheet Auto Rearrange 31.1.0 <span class="tag">TYPES FROM THE SHEET</span></h1>
+    <p class="muted"><b>31.1.0:</b> the <b>Types</b> list is read from the active sheet — one row per view type found, with how many views of it are there, and <b>every detected type ticked</b>. It replaces seven fixed checkboxes, three of which (Legend, Schedule, Drafting View) were unticked on every open, so those views were left out of a Run. Green marks what is new in 31.1.0.</p>
+    <p class="muted" style="margin-top:6px">The <b>Order</b> tab is unchanged from 31.0.0: drag a group or a view by its ⠿ handle (or use ▲ ▼), change a group's placement, or switch Best fit / Keep my order — the preview follows.</p>
     <span class="sample">Sample data. Sheet, view names and sizes are made up. The preview packing here is simplified.</span>
   </header>
 
@@ -160,14 +180,24 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
     <h2>Tool window</h2>
     <div class="frame">
       <div class="win">
-        <div class="tb"><span>Sheet Auto Rearrange — v31.0.0</span><span>—  ☐  ✕</span></div>
-        <div class="hdr"><span class="t">Sheet Auto Rearrange</span><span class="chip">Active Sheet: A-501 — Wall Sections</span><span class="v">v31.0.0</span></div>
+        <div class="tb"><span>Sheet Auto Rearrange — v31.1.0</span><span>—  ☐  ✕</span></div>
+        <div class="hdr"><span class="t">Sheet Auto Rearrange</span><span class="chip">Active Sheet: A-501 — Wall Sections</span><span class="v">v31.1.0</span></div>
 
         <div class="body">
           <div class="col">
             <h3>Views on sheet <span>7 of 8 ticked</span></h3>
             <div class="inp">&nbsp;</div>
-            <div class="minis"><span class="mini">All</span><span class="mini">None</span><span class="mini">Types ▾</span><span class="mini">Refresh</span></div>
+            <div class="minis"><span class="mini">All</span><span class="mini">None</span><span class="mini">Types ▾<span class="tag">NEW</span></span><span class="mini">Refresh</span></div>
+            <div class="popwrap">
+              <div class="pop">
+                <div class="ph"><b>VIEW TYPES ON THIS SHEET</b><span class="mini">All</span><span class="mini">None</span></div>
+                <div class="tr"><span class="cb"></span>Detail Views <span class="n">(3)</span></div>
+                <div class="tr"><span class="cb"></span>Floor Plans <span class="n">(1)</span></div>
+                <div class="tr"><span class="cb"></span>Legends <span class="n">(1)</span></div>
+                <div class="tr"><span class="cb"></span>Sections <span class="n">(3)</span></div>
+                <div class="ps">4 view type(s) found on this sheet, all listed.</div>
+              </div>
+            </div>
             <div class="list" id="left"></div>
             <div class="lf">Unticked views are removed from the sheet on Run.</div>
           </div>
@@ -237,14 +267,25 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
         </div>
 
         <details class="logbar">
-          <summary>Activity log <span>Last: Loaded 8 view(s) from sheet.</span></summary>
-<pre><span class="d">10:42:01</span>  Info  Settings carried over from an earlier version (format 2).
+          <summary>Activity log <span>Last: View types on this sheet: Detail Views (3), Floor Plans (1), Legends (1), Sections (3).</span></summary>
+<pre><span class="d">10:42:01</span>  Info  Settings carried over from an earlier version (format 3).
 <span class="d">10:42:01</span>  Info  Loaded 8 view(s) from sheet.
+<span class="d">10:42:01</span>  Info  View types on this sheet: Detail Views (3), Floor Plans (1), Legends (1), Sections (3).
 <span class="d">10:43:15</span>  Info  Preset 'Wall sections A1' applied — 7 of 8 view(s) matched by name.</pre>
         </details>
 
         <div class="foot"><span class="st">7 view(s) will move, 1 will be removed</span><span class="btn">Export Log</span><span class="btn pri">Run</span><span class="btn">Close</span></div>
       </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Types: before and after <span class="tag">31.1.0</span></h2>
+    <div class="cmp">
+      <div><b>Up to 31.0.0</b><span class="muted">Seven fixed checkboxes: Floor Plan, Section, Elevation, 3D View, Legend, Schedule, Drafting View. The last three started <b>unticked</b> on every open, so legends, schedules and drafting views were not listed, not drawn in the preview and not placed by Run. Area plans, ceiling plans, renderings, walkthroughs and panel schedules had no row at all.</span></div>
+      <div><b>31.1.0</b><span class="muted">The viewports on the sheet are read and the list is built from the types found, with a count each — <i>Sections (3)</i>, <i>Detail Views (3)</i>, <i>Legends (1)</i>. Every detected type is ticked. All and None sit in the popover, and the button reads <i>Types (2/4) ▾</i> while some are off.</span></div>
+      <div><b>Stays with you</b><span class="muted">Untick a type and it stays unticked for this sheet and the next session; a type first seen on another sheet still starts ticked. The list is rebuilt on every load and Refresh, so types no longer on the sheet drop off.</span></div>
+      <div><b>Untick the type, not the view</b><span class="muted">An unticked <i>view</i> is removed from the sheet on Run. To leave a view where it is, untick its <i>type</i> under Types — the log then warns which types were left out.</span></div>
     </div>
   </section>
 
@@ -262,12 +303,12 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
     <h2>Ribbon: Rearrange dropdown</h2>
     <div class="menu">
       <div class="head"><i></i> Rearrange ▾</div>
-      <div class="hl"><i></i> Rearrange V031 <span class="tag">NEW</span></div>
+      <div class="hl"><i></i> Rearrange V031 <span class="tag">31.1.0</span></div>
       <div><i></i> Rearrange V030</div>
       <div><i></i> Rearrange V029</div>
       <div><i></i> Rearrange V028</div>
     </div>
-    <p class="muted" style="margin-top:6px">Tooltip: "V030 plus an Order tab: drag groups and views into order, keep your order or best fit, place groups in a new row, beside, in a side strip or a corner, and save presets."</p>
+    <p class="muted" style="margin-top:6px">Tooltip: "V030 plus an Order tab: drag groups and views into order, keep your order or best fit, place groups in a new row, beside, in a side strip or a corner, and save presets. Types are read from the sheet and all start ticked." <span class="tag">CHANGED</span></p>
   </section>
 </div>
 

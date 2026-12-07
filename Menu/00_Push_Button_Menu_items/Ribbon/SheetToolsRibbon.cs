@@ -129,7 +129,7 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
             var rearrangeV031 = new PushButtonData("Btn_SheetAutoRearrange.V031", "Rearrange V031", assemblyPath, "Revit26_Plugin_Revised.SheetAutoRearrange.V031.Commands.SheetAutoRearrangeCommand")
             {
                 Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.SheetAutoRearrange_V026_16.png"),
-                ToolTip = ToolCatalog.SheetAutoRearrangeV031.Tip("V030 plus an Order tab: drag groups and views into order, keep your order or best fit, place groups in a new row, beside, in a side strip or a corner, and save presets.")
+                ToolTip = ToolCatalog.SheetAutoRearrangeV031.Tip("V030 plus an Order tab: drag groups and views into order, keep your order or best fit, place groups in a new row, beside, in a side strip or a corner, and save presets. Types are read from the sheet and all start ticked.")
             };
             var rearrangePulldownData = RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_SheetAutoRearrange", "Rearrange", rearrangeV031);
 

@@ -61,13 +61,51 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V031.UI.ViewModels
         [ObservableProperty] private string filterText = string.Empty;
 
         // ── View Type filter popover state (not persisted — resets per session) ──
-        [ObservableProperty] private bool showFloorPlan = true;
-        [ObservableProperty] private bool showSection = true;
-        [ObservableProperty] private bool showElevation = true;
-        [ObservableProperty] private bool show3D = true;
-        [ObservableProperty] private bool showLegend;
-        [ObservableProperty] private bool showSchedule;
-        [ObservableProperty] private bool showDrafting;
+        // ── V031.1: the Types popover is built from the sheet ──
+        // Was seven hardcoded checkboxes, three of them unticked (Legend,
+        // Schedule, Drafting View), so those views were left out of a Run
+        // unless the person went looking for the popover; a type outside the
+        // seven (area plan, rendering, panel schedule…) had no checkbox at
+        // all and fell through TypeIsVisible's `_ => true` default. Now the
+        // rows are the view types the active sheet actually holds, rebuilt on
+        // every load, and each detected type starts ticked.
+
+        /// <summary>V031.1 NEW — one row per view type found on the active sheet, each ticked by default. Rebuilt by <see cref="RebuildViewTypeFilters"/> on every load.</summary>
+        [ObservableProperty] private ObservableCollection<ViewTypeFilterRow> viewTypeFilters = new();
+
+        /// <summary>V031.1 NEW — bumped whenever a type row is ticked or unticked, so the window can redraw the live preview off one property name.</summary>
+        [ObservableProperty] private int viewTypeFilterVersion;
+
+        /// <summary>V031.1 NEW — label for the Types button: "Types ▾" with every detected type on, "Types (2/5) ▾" otherwise.</summary>
+        public string ViewTypesButtonText
+        {
+            get
+            {
+                int total = ViewTypeFilters.Count;
+                if (total == 0)
+                    return "Types ▾";
+                int on = ViewTypeFilters.Count(t => t.IsSelected);
+                return on == total ? "Types ▾" : $"Types ({on}/{total}) ▾";
+            }
+        }
+
+        /// <summary>V031.1 NEW — the line under the type rows: how many types the sheet holds and how many are listed.</summary>
+        public string ViewTypesSummary
+        {
+            get
+            {
+                int total = ViewTypeFilters.Count;
+                if (total == 0)
+                    return "No views on this sheet yet.";
+                int on = ViewTypeFilters.Count(t => t.IsSelected);
+                return on == total
+                    ? $"{total} view type(s) found on this sheet, all listed."
+                    : $"{on} of {total} view type(s) found on this sheet are listed.";
+            }
+        }
+
+        /// <summary>Hidden types read from settings, held until the first load so <see cref="RebuildViewTypeFilters"/> can apply them to the types actually present. Null once consumed.</summary>
+        private List<ViewType>? _pendingHiddenViewTypes;
 
         // ── Layout Settings (Row Tolerance, Within-Row Align, Shelf
         // Sub-Row, + V012 NEW: Column Tolerance, Within-Column Align, Shelf
@@ -488,6 +526,11 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V031.UI.ViewModels
             // consumed the first time OnHandlerCompleted's Load case runs.
             _pendingSavedPriorityOrder = saved.PriorityOrder;
 
+            // V031.1: same shape as the priority order above — Views hasn't
+            // loaded yet, so the saved hidden types wait for the first
+            // RebuildViewTypeFilters. Any type not named here starts ticked.
+            _pendingHiddenViewTypes = saved.HiddenViewTypes;
+
             LoadOrderSettings(saved);
         }
 
@@ -513,6 +556,7 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V031.UI.ViewModels
                 OverflowHandlingMode = OverflowHandlingMode,
                 EnablePriorityGroups = EnablePriorityGroups,
                 PriorityOrder = PriorityGroups.Select(g => g.ViewType).ToList(),
+                HiddenViewTypes = ViewTypeFilters.Where(t => !t.IsSelected).Select(t => t.ViewType).ToList(),
                 AlignDistribute = BuildAlignDistribute(),
                 SchemaVersion = SheetAutoRearrangeSettings.CurrentSchemaVersion
             };
@@ -768,27 +812,93 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V031.UI.ViewModels
         }
 
         partial void OnFilterTextChanged(string value) => FilteredViewsSource.Refresh();
-        partial void OnShowFloorPlanChanged(bool value) { FilteredViewsSource.Refresh(); RebuildOrderLists(); }
-        partial void OnShowSectionChanged(bool value) { FilteredViewsSource.Refresh(); RebuildOrderLists(); }
-        partial void OnShowElevationChanged(bool value) { FilteredViewsSource.Refresh(); RebuildOrderLists(); }
-        partial void OnShow3DChanged(bool value) { FilteredViewsSource.Refresh(); RebuildOrderLists(); }
-        partial void OnShowLegendChanged(bool value) { FilteredViewsSource.Refresh(); RebuildOrderLists(); }
-        partial void OnShowScheduleChanged(bool value) { FilteredViewsSource.Refresh(); RebuildOrderLists(); }
-        partial void OnShowDraftingChanged(bool value) { FilteredViewsSource.Refresh(); RebuildOrderLists(); }
+        /// <summary>
+        /// V031.1 CHANGE: was a switch over the seven Show* booleans, with
+        /// every other view type falling through to `true`. Now it asks the
+        /// row for that exact type. A type with no row — which only happens
+        /// between a load and the rebuild — counts as listed, so nothing is
+        /// ever hidden by accident.
+        /// </summary>
+        private bool TypeIsVisible(ViewType viewType) =>
+            !_typeFilterByType.TryGetValue(viewType, out var row) || row.IsSelected;
 
-        private bool TypeIsVisible(Autodesk.Revit.DB.ViewType viewType)
+        /// <summary>Lookup behind <see cref="TypeIsVisible"/>, kept in step with <see cref="ViewTypeFilters"/>.</summary>
+        private Dictionary<ViewType, ViewTypeFilterRow> _typeFilterByType = new();
+
+        partial void OnViewTypeFiltersChanged(
+            ObservableCollection<ViewTypeFilterRow> oldValue,
+            ObservableCollection<ViewTypeFilterRow> newValue)
         {
-            return viewType switch
-            {
-                Autodesk.Revit.DB.ViewType.FloorPlan or Autodesk.Revit.DB.ViewType.CeilingPlan or Autodesk.Revit.DB.ViewType.AreaPlan => ShowFloorPlan,
-                Autodesk.Revit.DB.ViewType.Section => ShowSection,
-                Autodesk.Revit.DB.ViewType.Elevation => ShowElevation,
-                Autodesk.Revit.DB.ViewType.ThreeD => Show3D,
-                Autodesk.Revit.DB.ViewType.Legend => ShowLegend,
-                Autodesk.Revit.DB.ViewType.Schedule or Autodesk.Revit.DB.ViewType.PanelSchedule => ShowSchedule,
-                Autodesk.Revit.DB.ViewType.DraftingView or Autodesk.Revit.DB.ViewType.Detail => ShowDrafting,
-                _ => true
-            };
+            if (oldValue != null)
+                foreach (var row in oldValue)
+                    row.PropertyChanged -= OnViewTypeFilterRowChanged;
+
+            if (newValue != null)
+                foreach (var row in newValue)
+                    row.PropertyChanged += OnViewTypeFilterRowChanged;
+
+            _typeFilterByType = (newValue ?? new ObservableCollection<ViewTypeFilterRow>())
+                .GroupBy(r => r.ViewType)
+                .ToDictionary(g => g.Key, g => g.First());
+
+            OnPropertyChanged(nameof(ViewTypesButtonText));
+            OnPropertyChanged(nameof(ViewTypesSummary));
+            FilteredViewsSource.Refresh();
+            RebuildOrderLists();
+        }
+
+        private void OnViewTypeFilterRowChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(ViewTypeFilterRow.IsSelected))
+                return;
+
+            _lastRunText = string.Empty;
+            OnPropertyChanged(nameof(ViewTypesButtonText));
+            OnPropertyChanged(nameof(ViewTypesSummary));
+            FilteredViewsSource.Refresh();
+            RebuildOrderLists();
+            ViewTypeFilterVersion++; // the window redraws the live preview off this
+        }
+
+        /// <summary>
+        /// V031.1 NEW: rebuilds <see cref="ViewTypeFilters"/> from the view
+        /// types in the just-loaded Views, one row per type with its count,
+        /// sorted by label. A type already in the list keeps the person's
+        /// tick; a newly detected type starts ticked — including on the very
+        /// first load, where the only ticks that carry over are the ones
+        /// saved in settings. A type no longer on the sheet drops out of the
+        /// list, so unticking it on one sheet does not hide it on the next.
+        /// </summary>
+        private void RebuildViewTypeFilters()
+        {
+            var counts = Views
+                .GroupBy(v => v.ViewType)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            var hidden = _pendingHiddenViewTypes != null
+                ? new HashSet<ViewType>(_pendingHiddenViewTypes)
+                : new HashSet<ViewType>(ViewTypeFilters.Where(r => !r.IsSelected).Select(r => r.ViewType));
+            _pendingHiddenViewTypes = null;
+
+            ViewTypeFilters = new ObservableCollection<ViewTypeFilterRow>(
+                counts.Select(kv => new ViewTypeFilterRow(kv.Key, FriendlyViewTypeName(kv.Key), kv.Value, !hidden.Contains(kv.Key)))
+                      .OrderBy(r => r.DisplayName, System.StringComparer.CurrentCulture));
+        }
+
+        /// <summary>Ticks every detected view type.</summary>
+        [RelayCommand]
+        private void ShowAllTypes()
+        {
+            foreach (var row in ViewTypeFilters)
+                row.IsSelected = true;
+        }
+
+        /// <summary>Unticks every detected view type — the grid then lists nothing and Run has nothing to place.</summary>
+        [RelayCommand]
+        private void ShowNoTypes()
+        {
+            foreach (var row in ViewTypeFilters)
+                row.IsSelected = false;
         }
 
         [RelayCommand]
@@ -868,9 +978,19 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V031.UI.ViewModels
                     case SheetAutoRearrangeAction.LoadViewsOnSheet:
                         Views = new ObservableCollection<ViewOnSheetItem>(_handler.LoadedItems ?? new());
                         ApplyDetectionResultToState();
+                        RebuildViewTypeFilters(); // V031.1: the type rows come from this sheet
                         RebuildPriorityGroups();
                         UpdateMetrics();
                         Log.Add(new LogEntry(LogLevel.Info, $"Loaded {Views.Count} view(s) from sheet."));
+                        if (ViewTypeFilters.Count > 0)
+                        {
+                            // V031.1: say which view types the sheet holds, and which of them are listed.
+                            string detected = string.Join(", ", ViewTypeFilters.Select(t => $"{t.DisplayName} ({t.Count})"));
+                            Log.Add(new LogEntry(LogLevel.Info, $"View types on this sheet: {detected}."));
+                            var off = ViewTypeFilters.Where(t => !t.IsSelected).Select(t => t.DisplayName).ToList();
+                            if (off.Count > 0)
+                                Log.Add(new LogEntry(LogLevel.Warning, $"Not listed, so left out of this Run: {string.Join(", ", off)}. Tick them under Types."));
+                        }
                         break;
 
                     case SheetAutoRearrangeAction.RunRearrange:

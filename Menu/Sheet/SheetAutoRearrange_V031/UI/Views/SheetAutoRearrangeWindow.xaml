@@ -241,23 +241,39 @@ Changes vs V029 (V030):
                             <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="12,0,12,8">
                                 <Button Content="All" Style="{StaticResource SmallSecondaryButton}" Command="{Binding SelectAllCommand}" Margin="0,0,5,0" ToolTip="Tick every listed view"/>
                                 <Button Content="None" Style="{StaticResource SmallSecondaryButton}" Command="{Binding ClearAllCommand}" Margin="0,0,5,0" ToolTip="Untick every listed view"/>
-                                <Button Content="Types ▾" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,5,0" Click="ViewTypesButton_Click" ToolTip="Choose which view types are listed"/>
+                                <Button Content="{Binding ViewTypesButtonText}" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,5,0" Click="ViewTypesButton_Click"
+                                        ToolTip="The view types found on this sheet — untick one to leave its views out of this Run"/>
                                 <Button Content="Refresh" Style="{StaticResource SmallSecondaryButton}" Command="{Binding RefreshCommand}" ToolTip="Reload the views from the sheet"/>
 
-                                <Popup x:Name="ViewTypesPopup" StaysOpen="False" Width="200">
+                                <!-- V031.1: the rows are the view types detected on the active sheet, each ticked by default. -->
+                                <Popup x:Name="ViewTypesPopup" StaysOpen="False" Width="236">
                                     <Border Background="{StaticResource BrushSurfaceCard}" BorderBrush="{StaticResource BrushBorderDefault}"
                                             BorderThickness="1" CornerRadius="8" Padding="8">
                                         <Border.Effect>
                                             <DropShadowEffect ShadowDepth="2" BlurRadius="10" Opacity="0.2"/>
                                         </Border.Effect>
                                         <StackPanel>
-                                            <CheckBox Content="Floor Plan" IsChecked="{Binding ShowFloorPlan}" Margin="4,3"/>
-                                            <CheckBox Content="Section" IsChecked="{Binding ShowSection}" Margin="4,3"/>
-                                            <CheckBox Content="Elevation" IsChecked="{Binding ShowElevation}" Margin="4,3"/>
-                                            <CheckBox Content="3D View" IsChecked="{Binding Show3D}" Margin="4,3"/>
-                                            <CheckBox Content="Legend" IsChecked="{Binding ShowLegend}" Margin="4,3"/>
-                                            <CheckBox Content="Schedule" IsChecked="{Binding ShowSchedule}" Margin="4,3"/>
-                                            <CheckBox Content="Drafting View" IsChecked="{Binding ShowDrafting}" Margin="4,3"/>
+                                            <Grid Margin="4,0,4,6">
+                                                <TextBlock Text="VIEW TYPES ON THIS SHEET" Style="{StaticResource GroupCaption}" VerticalAlignment="Center"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                    <Button Content="All" Style="{StaticResource SmallSecondaryButton}" Height="20" Margin="0,0,4,0"
+                                                            Command="{Binding ShowAllTypesCommand}" ToolTip="List every type found on this sheet"/>
+                                                    <Button Content="None" Style="{StaticResource SmallSecondaryButton}" Height="20"
+                                                            Command="{Binding ShowNoTypesCommand}" ToolTip="List no type"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <ItemsControl ItemsSource="{Binding ViewTypeFilters}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox IsChecked="{Binding IsSelected}" Margin="4,3">
+                                                            <TextBlock>
+                                                                <Run Text="{Binding DisplayName, Mode=OneWay}"/><Run Text="{Binding Count, Mode=OneWay, StringFormat=' ({0})'}" Foreground="{StaticResource BrushTextSecondary}"/>
+                                                            </TextBlock>
+                                                        </CheckBox>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Text="{Binding ViewTypesSummary}" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="4,6,4,0"/>
                                         </StackPanel>
                                     </Border>
                                 </Popup>

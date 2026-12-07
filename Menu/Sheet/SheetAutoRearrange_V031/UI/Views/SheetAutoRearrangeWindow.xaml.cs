@@ -121,17 +121,13 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V031.UI.Views
                     UpdatePreview();
                     break;
 
-                // View Type filter popover: PreviewPack() now excludes any
-                // type toggled off here (see ViewModel.PreviewPack), so the
-                // Live Sheet Preview must redraw the moment a checkbox
-                // changes — not just the grid's FilteredViewsSource.
-                case nameof(SheetAutoRearrangeViewModel.ShowFloorPlan):
-                case nameof(SheetAutoRearrangeViewModel.ShowSection):
-                case nameof(SheetAutoRearrangeViewModel.ShowElevation):
-                case nameof(SheetAutoRearrangeViewModel.Show3D):
-                case nameof(SheetAutoRearrangeViewModel.ShowLegend):
-                case nameof(SheetAutoRearrangeViewModel.ShowSchedule):
-                case nameof(SheetAutoRearrangeViewModel.ShowDrafting):
+                // Types popover: PreviewPack() excludes any type unticked
+                // there (see ViewModel.PreviewPack), so the Live Sheet
+                // Preview must redraw the moment a row changes — not just
+                // the grid's FilteredViewsSource. V031.1: the rows are built
+                // from the sheet, so one counter stands in for what used to
+                // be seven fixed Show* properties.
+                case nameof(SheetAutoRearrangeViewModel.ViewTypeFilterVersion):
                     UpdatePreview();
                     break;
 
