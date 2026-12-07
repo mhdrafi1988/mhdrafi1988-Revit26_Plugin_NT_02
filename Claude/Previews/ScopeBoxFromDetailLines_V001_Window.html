@@ -1,6 +1,12 @@
 <title>Scope Box From Detail Lines</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Scope Box From Detail Lines 1.0.0 (V001). Plugin 8.6.0.
+<!-- UI preview (CLAUDE.md "UI previews"): Scope Box From Detail Lines 1.0.1 (V001). Plugin 8.9.1.
+     Rev 2 (built as 1.0.1, 2026-12-07): bug fix — the window would not open at all. The view name in the
+     "Picked In" header card asked for DetailValueText as its Style, and DetailValueText is a <Color> in
+     Shared/SharedStyles.xaml, not a <Style>, so WPF threw "Set property
+     'System.Windows.FrameworkElement.Style' threw an exception" while loading the XAML. The card now uses
+     the FieldValue TextBlock style (13.5px, normal weight, BrushTextPrimary), which this page mirrors.
+     Nothing else about the tool changed.
      Rev 1 (built as 1.0.0, 2026-12-04): first release. Shown: the new ribbon button and tooltip in the
      Sheet Create panel's existing slide-out (third item, after Rearrange and Arrange Views), the tool
      window with a closed loop picked, the grid as it looks with "One box per line" on, the empty state
@@ -93,7 +99,7 @@ code{font-family:var(--mono);font-size:11px;background:var(--bg2);border:1px sol
 .mc b{font-size:19px;font-variant-numeric:tabular-nums;line-height:1.15}
 .mc u{display:block;font-size:10px;color:var(--text3);text-decoration:none}
 .mc.ok b{color:var(--ok)} .mc.dn b{color:var(--err)}
-.mc.view b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mc.view b{font-size:13.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 
 .split{display:grid;grid-template-columns:430px 1fr;gap:10px;align-items:start}
 .sec{background:var(--card);border:1px solid var(--border);border-radius:8px}
@@ -174,11 +180,23 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
 <div class="page">
 
   <header>
-    <h1>Scope Box From Detail Lines <span class="tag">NEW 1.0.0</span></h1>
-    <p class="muted">Static mock-up of the shipped window, plugin 8.6.0. Labels, tooltip and version come from the
+    <h1>Scope Box From Detail Lines <span class="tag">FIXED 1.0.1</span></h1>
+    <p class="muted">Static mock-up of the shipped window, plugin 8.9.1. Labels, tooltip and version come from the
       XAML, the view model and <code>ToolCatalog.cs</code>.</p>
     <p style="margin-top:8px"><span class="sample">Every name, size and number on this page is sample data.</span></p>
   </header>
+
+  <section class="note good">
+    <h2 style="margin:0">What changed in 1.0.1 <span class="tag">FIXED</span></h2>
+    <p><strong>The window would not open.</strong> Pressing <em>Scope Box From Lines</em> on the ribbon failed
+      with <em>Set property 'System.Windows.FrameworkElement.Style' threw an exception</em>, and no window
+      appeared. The view name in the <em>Picked In</em> header card asked for <code>DetailValueText</code> as its
+      style, and <code>DetailValueText</code> is a colour in <code>SharedStyles.xaml</code>, not a style — so WPF
+      failed while loading the XAML, before anything could be shown.</p>
+    <p>The card now uses the shared <code>FieldValue</code> text style. The window opens again. Picking lines,
+      planning and creating boxes are untouched; the only visible difference is the view name in the
+      <em>Picked In</em> card, marked below, which now reads at the standard field-value size and colour.</p>
+  </section>
 
   <section class="note warn">
     <h2 style="margin:0">What the Revit API allows, and what it does not</h2>
@@ -220,7 +238,7 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
         <div class="sm hl"><i style="background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACgElEQVR42pWTS2iVZxCGn/n+a/7k95LLMUYiiCJ6RNSFILiQlm6KdCW2BYs3dCeCoGIbbYTWhboQvOBCumoXlhYKBaG0QjfNolRRi+hKQUQlaBI9x3Py375vXERqTjfqC7N8h5ln3oFOyVtrdNSAwCFNGWkP8/4StoLHEfsXx7TpD2/Y/mkQJyeq7OUlNdUPUeWZwmI7TW00iqRKav7yq2cbV3aP7ZMes1HbrukLkqqzyzDBAZF4Sx6oL6HoG7NDtcuI4OLnD1u3Pru8Lh9Yky7450zLNJ8c9nsa7e9bc3VNmQwWjR0nTxXXHtZEkpkJPFV1xhN1lVe1m1laO6/d8b2Bv8/c7n70+8S8G799Z+7c+anAuUzE2NZG8nJOLS/m9eVFV19epP2uTHqfF35/Nj1/8WX1wiVs4KOw+eBe0bWovA6lAVDBUxAeY8hzQ47BEVHwAlhIwp8okzSmPmEthQu6U3G5AJjXi2oHM0dAyTjKegx/YPmFSXYRaA83CcH9B9l0GFsIZeUjPCZmGx4/4hihxTf0UYMIYtxsi//mvMYwhJJNPaW79zjidlG6zyn8MSIWkucVnpr/hW6mgZpAjStzVtOib8nPGFZQmA+IzSMCBqjIiSKwwBBOQEVnsuLX6/UwyyairGsw5lt+FS17gxeNzWKmrSvSBSK2xErENKi2vXBsOFJ1HsaE9frWUIY+PLhTwuTC+Kr9STz5b9Z/++JNF6ai4kWCtbMxqaoIUqF2sef7g7Yo9ghf2XFJTM0fv39607mlJ+5u2pOa0jnJpxSSDsahh5f71onzv/Djnr1l1h6Bo/qML3VMQV5zeS8ZLCt5OfGxIMro1+adXnqWXgEQFw+UPlgG7AAAAABJRU5ErkJggg==)"></i>Scope Box From Lines</div>
       </div>
       <div class="tip">
-        <b>Scope Box From Detail Lines — v1.0.0 <span class="vn">(build V001)</span></b>
+        <b>Scope Box From Detail Lines — v1.0.1 <span class="vn">(build V001)</span></b>
         Pick the detail line that sets out a plan area and get a scope box on it: centred on the line, turned to its
         angle, named from a pattern. A closed loop of lines gives one box covering the loop. Revit's API cannot
         create or resize a scope box, so the new box is a copy of a template box in the model and carries its width
@@ -234,13 +252,13 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
     <h2>The window — a closed loop picked, one box planned</h2>
     <div class="frame">
       <div class="win">
-        <div class="tbar">Scope Box From Detail Lines — v1.0.0</div>
+        <div class="tbar">Scope Box From Detail Lines — v1.0.1</div>
         <div class="hdr">
           <div>
             <b>Scope Box From Detail Lines</b>
             <span class="s">Place a scope box on the line that sets it out</span>
           </div>
-          <span class="badge">v1.0.0</span>
+          <span class="badge">v1.0.1</span>
         </div>
 
         <div class="body">
@@ -249,7 +267,7 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
             <div class="mc"><span>Planned</span><b>1</b><u>boxes</u></div>
             <div class="mc ok"><span>Template Fits</span><b>1</b><u>of planned</u></div>
             <div class="mc"><span>Blocked</span><b>0</b><u>rows</u></div>
-            <div class="mc view"><span>Picked In</span><b>L01 — Setting Out Plan</b><u>level L01</u></div>
+            <div class="mc view"><span>Picked In <span class="tag">FIXED</span></span><b>L01 — Setting Out Plan</b><u>level L01</u></div>
           </div>
 
           <div class="split">
@@ -500,8 +518,8 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
       The first run in Revit logs whether the scope box <code>Height</code> parameter is writable, which decides
       whether a later version can set the vertical extent as well.</p>
     <dl class="kv">
-      <dt>Tool version</dt><dd>1.0.0 (V001), <code>Shared/Services/ToolCatalog.cs</code></dd>
-      <dt>Plugin version</dt><dd>8.6.0</dd>
+      <dt>Tool version</dt><dd>1.0.1 (V001), <code>Shared/Services/ToolCatalog.cs</code></dd>
+      <dt>Plugin version</dt><dd>8.9.1</dd>
       <dt>Window</dt><dd><code>Menu/Sheet/ScopeBoxFromDetailLines_V001/UI/Views/ScopeBoxFromDetailLinesWindow.xaml</code></dd>
       <dt>Settings</dt><dd><code>%AppData%\Revit26_Plugin_Revised\ScopeBoxFromDetailLines\settings.json</code></dd>
     </dl>
