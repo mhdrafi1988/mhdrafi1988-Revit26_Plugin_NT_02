@@ -9,6 +9,56 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.9.0] — 2026-12-07
+
+### Added
+- **Sheet Text Replace 1.5.0 (V001)** — the preview grid is an advanced grid. Nothing about finding and
+  replacing changed: same matching, same prefix / suffix / trim, same formatting kept, same skip reasons,
+  one undoable transaction. Everything below only changes what the grid shows.
+  - **A row filter box and status chips** above the grid. The box keeps the rows whose view name, current
+    text, new text or status badge contains what you type. One chip at a time, each with its count: before
+    Apply *All*, *Will change*, *Excluded*, *Cannot change*; after Apply *All*, *Changed*, *Skipped*,
+    *Failed*. The ✕ beside the box clears both.
+  - **Group by view** — a collapsible header per view with its match count and a *Tick / untick all* button
+    for that view's rows alone.
+  - **Sortable headings.** *View*, *Matches*, *Current text*, *New text*, *Size*, *Status* and *Note id*
+    sort A→Z, then Z→A, then back to the order the notes were read. The line above the grid says what it is
+    sorted by, how many rows are shown and how many rows are picked.
+  - **Three extra columns**, off by default, from a **Columns ▾** chooser: *Matches* (how many times the
+    found text occurs in the note), *Size* (lines · characters) and *Note id* (for Revit's Select by ID).
+    The chooser also holds *Reset the grid*.
+  - **Several rows at once.** Ctrl-click and Shift-click pick rows; **Space** ticks or unticks them,
+    **Enter** shows one in Revit, **Ctrl+C** copies them as a table. The right-click menu adds *Tick /
+    Untick picked rows*, *Tick these rows only*, *Swap ticks on the shown rows*, *Show this note in Revit*,
+    *Copy picked rows as a table* and *Copy the whole table*; *Copy full text* is unchanged.
+  - **Copy table** and **Export CSV…** write the shown rows with ten columns: ticked, view, view type,
+    matches, lines, characters, current text, new text, status, note id. The CSV is UTF-8 with a BOM.
+  - **Compact** puts every row on one line, for scanning many matches.
+  - The grid set-up — grouping, compact, the extra columns, the chip and the sorted column — is saved in the
+    tool's existing `settings.json` (format version 2) beside the search.
+
+### Fixed
+- **Sheet Text Replace** — a note of several lines was cut off after the first line in the preview grid,
+  because the shared DataGrid style fixes the row height at 30px. A row now grows to fit the note (use the
+  new **Compact** tick box for the old one-line rows). The row tooltip also shows the note's whole text.
+
+### Changed
+- **Sheet Text Replace** — the header tick box and **Copy all found** work on the rows the grid *shows*.
+  Rows a filter hides keep their ticks, so filtering never changes what Apply will do; with no filter on,
+  both behave exactly as before.
+
+### User notes
+- **Your searches and your settings carry over.** A `settings.json` written by 1.3.0 or 1.4.0 loads as it
+  always did and the grid opens at its old plain look — no filter, no grouping, no extra columns, rows in
+  the order they were read. The first time you change the grid, the new section is written.
+- **The grid starts as it always did**, so if you change nothing you will not notice a difference except
+  that multi-line notes are no longer cut off.
+- **Not tried on a live model** — this container has no Revit, so the grid was checked by building the
+  plugin (0 errors), by the tool's unit tests (15 passed) and by the HTML preview, not by opening the
+  window in Revit.
+- UI preview: `Claude/Previews/SheetTextReplace_V001_Window.html` —
+  https://claude.ai/artifact/LxxGnNzqsiadFD8vc2Htrc
+
 ## [8.8.0] — 2026-12-05
 
 ### Added
