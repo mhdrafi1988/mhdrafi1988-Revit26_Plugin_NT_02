@@ -194,6 +194,12 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.UI.ViewModels
         [ObservableProperty] private bool hasWarnings;
         [ObservableProperty] private string statusText = string.Empty;
         [ObservableProperty] private bool isBusy;
+
+        /// <summary>
+        /// True while a request with no item count runs (Refresh, Pick): the status bar then animates.
+        /// Measuring and placing report "view N of M" and fill the bar instead.
+        /// </summary>
+        [ObservableProperty] private bool isProgressIndeterminate = true;
         [ObservableProperty] private bool isPicking;
         [ObservableProperty] private bool canCreate;
 
@@ -427,7 +433,7 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.UI.ViewModels
             _measurePending = false;
             Run(done => _session.Measure(tb, vp, missing, done),
                 "Measuring the views on a temporary sheet (nothing in the model changes)…",
-                missing);
+                missing, counted: true);
         }
 
         // ── Rows ────────────────────────────────────────────────────────
@@ -752,13 +758,18 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.UI.ViewModels
                 OpenSheet = OpenSheetWhenDone,
                 Signature = Plan.Signature
             };
-            Run(done => _session.Apply(request, done), "Creating the sheet and placing the views…", ticked);
+            Run(done => _session.Apply(request, done), "Creating the sheet and placing the views…", ticked, counted: true);
         }
 
-        /// <summary>Sends one request to Revit and shows the busy state until it comes back.</summary>
-        private void Run(Func<Action<SessionResult>, bool> request, string busyText, IReadOnlyCollection<long> measuredKeys)
+        /// <summary>
+        /// Sends one request to Revit and shows the busy state until it comes back. With
+        /// <paramref name="counted"/> the status bar fills from the work's own "N of M" reports.
+        /// </summary>
+        private void Run(Func<Action<SessionResult>, bool> request, string busyText, IReadOnlyCollection<long> measuredKeys,
+            bool counted = false)
         {
             _busyText = busyText;
+            IsProgressIndeterminate = !counted;
             IsBusy = true;
             bool accepted = request(result =>
             {

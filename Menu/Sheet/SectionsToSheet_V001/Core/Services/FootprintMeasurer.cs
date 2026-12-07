@@ -20,7 +20,13 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.Core.Services
         /// Measures <paramref name="sections"/> (locked ones are skipped). Must run in Revit's API
         /// context with no transaction open.
         /// </summary>
-        public static MeasureResult Measure(Document doc, long titleBlockKey, long viewportTypeKey, IEnumerable<SectionCandidate> sections)
+        /// <param name="doc">Project document.</param>
+        /// <param name="titleBlockKey">Title block type id (0 = none chosen).</param>
+        /// <param name="viewportTypeKey">Viewport type id (0 = Revit's default).</param>
+        /// <param name="sections">Sections to measure.</param>
+        /// <param name="stepPrefix">Optional text put before the status-bar progress line, for example "Step 1 of 2 ·".</param>
+        public static MeasureResult Measure(Document doc, long titleBlockKey, long viewportTypeKey, IEnumerable<SectionCandidate> sections,
+            string stepPrefix = null)
         {
             if (doc == null) throw new ArgumentNullException(nameof(doc));
             var list = (sections ?? Array.Empty<SectionCandidate>()).Where(s => s.LockReason == null).ToList();
@@ -59,9 +65,15 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.Core.Services
                 if (titleBlock != null)
                     (frame, frameProblem) = ReadFrame(doc, sheet);
 
+                string prefix = string.IsNullOrEmpty(stepPrefix) ? string.Empty : stepPrefix + " ";
+                var onSheet = list.Where(s => s.IsOnSheet).ToList();
+                int total = onSheet.Count + list.Count;
+                int step = 0;
+
                 // Views on a sheet now are measured as they will be after the move: off their old sheet first.
-                foreach (var section in list.Where(s => s.IsOnSheet))
+                foreach (var section in onSheet)
                 {
+                    ToolCancellation.ReportCurrent(step++, total, $"{prefix}Preparing view {step} of {onSheet.Count} for measuring…");
                     ToolCancellation.CheckCurrent();
                     try
                     {
@@ -75,8 +87,13 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.Core.Services
                 doc.Regenerate();
 
                 var created = new List<(SectionCandidate Section, Viewport Viewport)>();
-                foreach (var section in list.Where(s => !problems.ContainsKey(s.Key)))
+                int measureNo = 0;
+                foreach (var section in list)
                 {
+                    ToolCancellation.ReportCurrent(step++, total, $"{prefix}Measuring view {++measureNo} of {list.Count}…");
+                    ToolCancellation.CheckCurrent();
+                    if (problems.ContainsKey(section.Key))
+                        continue;
                     try
                     {
                         var viewId = new ElementId(section.Key);
