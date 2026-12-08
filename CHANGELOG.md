@@ -9,6 +9,17 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.10.1] — 2026-12-08
+
+### Fixed
+- **Scope Box From Detail Lines 1.0.1 (V001)** — the tool window would not open. Pressing the ribbon
+  button failed with *Set property 'System.Windows.FrameworkElement.Style' threw an exception*, because
+  the view name in the *Picked In* header card asked for `DetailValueText` as its style, and
+  `DetailValueText` is a colour in `Shared/SharedStyles.xaml`, not a style. The card now uses the
+  `FieldValue` text style.
+  - **User note:** the window opens again. Nothing about picking lines, planning or creating boxes
+    changed; the only visible difference is the view name in the *Picked In* card, which now reads in the
+    standard field-value size and colour instead of not rendering at all.
 ## [8.10.0] — 2026-12-07
 
 ### Changed
