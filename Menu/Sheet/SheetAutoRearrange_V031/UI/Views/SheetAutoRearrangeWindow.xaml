@@ -8,6 +8,11 @@ Layout (mock-up: Claude/Previews/SheetAutoRearrange_V031_Window.html):
           Spacing / Advanced). Under them the activity log, collapsed to one line; it
           opens by itself on a warning or error.
   FOOTER: shell status strip + Export log, Run, Close.
+Changes within V031:
+  - 31.1.0: the Types popover beside the views is built from the view types
+    found on the sheet — one row per type with its count, all ticked.
+  - 31.2.0: the same types as chips at the top of the Order tab (VIEW TYPES),
+    bound to the same rows, so either place ticks them.
 Changes vs V030 (V031):
   - New Order tab: presets, view order (Best fit / Keep my order), Group by
     view type, groups with a placement rule each and their views, all
@@ -120,6 +125,39 @@ Changes vs V029 (V030):
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter TargetName="Bg" Property="Opacity" Value="0.45"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource BrushSystemAccent}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- V031.2: one view type in the Order tab's VIEW TYPES row. Ticked = navy, unticked = outline. -->
+            <Style x:Key="TypeChip" TargetType="ToggleButton">
+                <Setter Property="Height" Value="22"/>
+                <Setter Property="FontSize" Value="11"/>
+                <Setter Property="Margin" Value="0,0,4,4"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="Bg" Background="{StaticResource BrushSurfaceCard}" CornerRadius="11"
+                                    BorderBrush="{StaticResource BrushBorderInput}" BorderThickness="1" Padding="8,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource BrushNavyLight}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{StaticResource BrushNavyPrimary}"/>
+                                    <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource BrushNavyPrimary}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource BrushTextOnDark}"/>
                                 </Trigger>
                                 <Trigger Property="IsKeyboardFocused" Value="True">
                                     <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource BrushSystemAccent}"/>
@@ -539,6 +577,38 @@ Changes vs V029 (V030):
                                                          IsChecked="{Binding ViewOrderMode, Converter={StaticResource ValueEquals}, ConverterParameter=KeepMyOrder}"/>
                                         </UniformGrid>
                                         <TextBlock Text="Keep my order places views left to right in your order, wrapping to the next row."
+                                                   Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                        <!-- V031.2 NEW: the view types found on the sheet, as chips. Same rows as the
+                                             Types popover in the views panel — tick here or there, it is one list. -->
+                                        <Grid Margin="0,0,0,4">
+                                            <TextBlock Text="VIEW TYPES" Style="{StaticResource GroupCaption}" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Content="All" Style="{StaticResource SmallSecondaryButton}" Height="22" Margin="0,0,4,0"
+                                                        Command="{Binding ShowAllTypesCommand}" ToolTip="List every type found on this sheet"/>
+                                                <Button Content="None" Style="{StaticResource SmallSecondaryButton}" Height="22"
+                                                        Command="{Binding ShowNoTypesCommand}" ToolTip="List no type"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding ViewTypeFilters}" Margin="0,0,0,2">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <ToggleButton Style="{StaticResource TypeChip}" IsChecked="{Binding IsSelected}"
+                                                                  ToolTip="Tick to order and place this type, untick to leave its views alone">
+                                                        <TextBlock>
+                                                            <Run Text="{Binding DisplayName, Mode=OneWay}"/><Run Text="{Binding Count, Mode=OneWay, StringFormat=' {0}'}"/>
+                                                        </TextBlock>
+                                                    </ToggleButton>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{Binding ViewTypesSummary}" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,0,2"/>
+                                        <TextBlock Text="An unticked type is left off the list below and out of the Run — its views stay where they are. The same list as Types beside the views."
                                                    Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
                                         <Grid Margin="0,0,0,4">

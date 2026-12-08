@@ -9,6 +9,19 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.10.0] — 2026-12-08
+
+### Added
+- **Sheet Auto Rearrange 31.2.0 (V031)** — the view-type filter is in the **Order** tab as well.
+  - A **VIEW TYPES** row of chips sits at the top of the Order tab, above *Groups and views*: one chip per
+    view type found on the sheet with its count, e.g. *Sections 3*, *Detail Views 3*, *Legends 1*, plus
+    **ALL** and **NONE**. A ticked chip is navy, an unticked one an outline.
+  - It is the same list as **Types** beside the views, not a second filter — the chips and the popover rows
+    are bound to the same rows, so ticking in either place changes the grid, the groups in the Order tab,
+    the live preview and what Run places, all at once.
+  - An unticked type has no group in the Order list and no view in the Run; those views stay where they
+    are on the sheet and are not removed.
+
 ## [8.9.0] — 2026-12-07
 
 ### Changed

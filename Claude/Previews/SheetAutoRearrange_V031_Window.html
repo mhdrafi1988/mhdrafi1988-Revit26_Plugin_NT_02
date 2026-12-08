@@ -1,10 +1,13 @@
 <title>Sheet Auto Rearrange V031</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Sheet Auto Rearrange 31.1.0 (V031). Plugin 8.9.0.
+<!-- UI preview (CLAUDE.md "UI previews"): Sheet Auto Rearrange 31.2.0 (V031). Plugin 8.10.0.
      31.1.0 (green TYPES tags): the Types popover is built from the view types found on the active sheet —
      one row per type with its count, every detected type ticked, All / None, and a button that reads
      "Types (n/total) ▾" when some are off. It replaces seven fixed checkboxes whose Legend, Schedule and
      Drafting View boxes were unticked on every open.
+     31.2.0: the same types as chips at the top of the Order tab (VIEW TYPES), bound to the same rows, so
+     ticking in either place does the same thing. Chips are live on this page: click one and the views
+     panel, the groups below and the sheet preview all follow.
      Also shown, unchanged from 31.0.0: the Order tab (presets, view order, Group by view type, groups with a
      placement rule each and their views; drag the handle or use the arrows), the live preview reacting to it,
      and the Rearrange dropdown (V031, V030, V029, V028). The preview's packing is a simplified illustration.
@@ -73,6 +76,13 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
 .pop .tr{display:flex;align-items:center;gap:7px;padding:3px 2px;font-size:11.5px}
 .pop .tr span.n{color:var(--text2)}
 .pop .ps{color:var(--text2);font-size:11px;margin-top:6px;line-height:1.45}
+/* Order tab: VIEW TYPES chips */
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.chip{border:1px solid var(--input);background:var(--card);color:var(--text2);border-radius:11px;
+  padding:2px 9px;font-size:11px;cursor:pointer;font-family:inherit;line-height:16px}
+.chip:hover{border-color:var(--navy-light)}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#FFFFFF}
+.vi.hid{display:none}
 .vi{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--sep)}
 .vi small{display:block;color:var(--text2);font-size:11px;font-variant-numeric:tabular-nums}
 .cb{width:12px;height:12px;border:1px solid var(--navy);background:var(--navy);border-radius:2px}
@@ -170,9 +180,9 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
 
 <div class="page">
   <header>
-    <h1>Sheet Auto Rearrange 31.1.0 <span class="tag">TYPES FROM THE SHEET</span></h1>
-    <p class="muted"><b>31.1.0:</b> the <b>Types</b> list is read from the active sheet — one row per view type found, with how many views of it are there, and <b>every detected type ticked</b>. It replaces seven fixed checkboxes, three of which (Legend, Schedule, Drafting View) were unticked on every open, so those views were left out of a Run. Green marks what is new in 31.1.0.</p>
-    <p class="muted" style="margin-top:6px">The <b>Order</b> tab is unchanged from 31.0.0: drag a group or a view by its ⠿ handle (or use ▲ ▼), change a group's placement, or switch Best fit / Keep my order — the preview follows.</p>
+    <h1>Sheet Auto Rearrange 31.2.0 <span class="tag">TYPES FROM THE SHEET</span></h1>
+    <p class="muted"><b>31.1.0:</b> the <b>Types</b> list is read from the active sheet — one row per view type found, with how many views of it are there, and <b>every detected type ticked</b>. It replaces seven fixed checkboxes, three of which (Legend, Schedule, Drafting View) were unticked on every open, so those views were left out of a Run.</p>
+    <p class="muted" style="margin-top:6px"><b>31.2.0:</b> the same types are now <b>chips at the top of the Order tab</b>, bound to the same rows — tick in either place, it is one list. Green marks what is new. <b>Click a chip</b> (or drag a group or a view by its ⠿ handle, use ▲ ▼, change a placement, switch Best fit / Keep my order): the views panel, the groups and the sheet preview all follow.</p>
     <span class="sample">Sample data. Sheet, view names and sizes are made up. The preview packing here is simplified.</span>
   </header>
 
@@ -180,22 +190,19 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
     <h2>Tool window</h2>
     <div class="frame">
       <div class="win">
-        <div class="tb"><span>Sheet Auto Rearrange — v31.1.0</span><span>—  ☐  ✕</span></div>
-        <div class="hdr"><span class="t">Sheet Auto Rearrange</span><span class="chip">Active Sheet: A-501 — Wall Sections</span><span class="v">v31.1.0</span></div>
+        <div class="tb"><span>Sheet Auto Rearrange — v31.2.0</span><span>—  ☐  ✕</span></div>
+        <div class="hdr"><span class="t">Sheet Auto Rearrange</span><span class="chip">Active Sheet: A-501 — Wall Sections</span><span class="v">v31.2.0</span></div>
 
         <div class="body">
           <div class="col">
             <h3>Views on sheet <span>7 of 8 ticked</span></h3>
             <div class="inp">&nbsp;</div>
-            <div class="minis"><span class="mini">All</span><span class="mini">None</span><span class="mini">Types ▾<span class="tag">NEW</span></span><span class="mini">Refresh</span></div>
+            <div class="minis"><span class="mini">All</span><span class="mini">None</span><span class="mini" id="tbtn">Types ▾</span><span class="mini">Refresh</span></div>
             <div class="popwrap">
               <div class="pop">
-                <div class="ph"><b>VIEW TYPES ON THIS SHEET</b><span class="mini">All</span><span class="mini">None</span></div>
-                <div class="tr"><span class="cb"></span>Detail Views <span class="n">(3)</span></div>
-                <div class="tr"><span class="cb"></span>Floor Plans <span class="n">(1)</span></div>
-                <div class="tr"><span class="cb"></span>Legends <span class="n">(1)</span></div>
-                <div class="tr"><span class="cb"></span>Sections <span class="n">(3)</span></div>
-                <div class="ps">4 view type(s) found on this sheet, all listed.</div>
+                <div class="ph"><b>VIEW TYPES ON THIS SHEET</b><span class="mini" id="pall">All</span><span class="mini" id="pnone">None</span></div>
+                <div id="poprows"></div>
+                <div class="ps" id="psum"></div>
               </div>
             </div>
             <div class="list" id="left"></div>
@@ -245,7 +252,13 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
                 <div class="hint">Keep my order places views left to right in your order, wrapping to the next row.</div>
               </div>
               <div>
-                <div class="fl" style="display:flex;align-items:center">Groups and views <span class="tag">NEW</span><span class="mini" style="margin-left:auto;text-transform:none;font-weight:400;letter-spacing:0" id="reset">Reset to sheet order</span></div>
+                <div class="fl" style="display:flex;align-items:center">View types <span class="tag">NEW</span><span style="margin-left:auto;display:flex;gap:4px"><span class="mini" id="tall">All</span><span class="mini" id="tnone">None</span></span></div>
+                <div class="chips" id="chips"></div>
+                <div class="hint" id="tsum"></div>
+                <div class="hint">An unticked type is left off the list below and out of the Run — its views stay where they are. The same list as Types beside the views.</div>
+              </div>
+              <div>
+                <div class="fl" style="display:flex;align-items:center">Groups and views<span class="mini" style="margin-left:auto;text-transform:none;font-weight:400;letter-spacing:0" id="reset">Reset to sheet order</span></div>
                 <label class="chk"><input type="checkbox" id="grp" checked> Group by view type</label>
                 <div id="groups" style="display:grid;gap:6px;margin-top:6px"></div>
                 <div class="hint">Only ticked views are listed. Drag ⠿ onto a group or view to move it there. Strips and corners are placed first; the other groups fill what is left.</div>
@@ -280,12 +293,13 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
   </section>
 
   <section>
-    <h2>Types: before and after <span class="tag">31.1.0</span></h2>
+    <h2>Types: before and after <span class="tag">31.1.0 / 31.2.0</span></h2>
     <div class="cmp">
       <div><b>Up to 31.0.0</b><span class="muted">Seven fixed checkboxes: Floor Plan, Section, Elevation, 3D View, Legend, Schedule, Drafting View. The last three started <b>unticked</b> on every open, so legends, schedules and drafting views were not listed, not drawn in the preview and not placed by Run. Area plans, ceiling plans, renderings, walkthroughs and panel schedules had no row at all.</span></div>
       <div><b>31.1.0</b><span class="muted">The viewports on the sheet are read and the list is built from the types found, with a count each — <i>Sections (3)</i>, <i>Detail Views (3)</i>, <i>Legends (1)</i>. Every detected type is ticked. All and None sit in the popover, and the button reads <i>Types (2/4) ▾</i> while some are off.</span></div>
       <div><b>Stays with you</b><span class="muted">Untick a type and it stays unticked for this sheet and the next session; a type first seen on another sheet still starts ticked. The list is rebuilt on every load and Refresh, so types no longer on the sheet drop off.</span></div>
       <div><b>Untick the type, not the view</b><span class="muted">An unticked <i>view</i> is removed from the sheet on Run. To leave a view where it is, untick its <i>type</i> under Types — the log then warns which types were left out.</span></div>
+      <div><b>In the Order tab too <span class="tag">31.2.0</span></b><span class="muted">The same types sit as chips under <b>VIEW TYPES</b> at the top of the Order tab, with All and None. It is one list, not a second filter: tick a chip and the Types popover, the views panel, the groups below and the preview all change together. An unticked type has no group in the list and no view in the Run.</span></div>
     </div>
   </section>
 
@@ -303,7 +317,7 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
     <h2>Ribbon: Rearrange dropdown</h2>
     <div class="menu">
       <div class="head"><i></i> Rearrange ▾</div>
-      <div class="hl"><i></i> Rearrange V031 <span class="tag">31.1.0</span></div>
+      <div class="hl"><i></i> Rearrange V031 <span class="tag">31.2.0</span></div>
       <div><i></i> Rearrange V030</div>
       <div><i></i> Rearrange V029</div>
       <div><i></i> Rearrange V028</div>
@@ -318,8 +332,18 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
   var V={s1:['Section 1','Section',150,100],s2:['Section 2','Section',120,90],s3:['Section 3','Section',130,95],
          d1:['Parapet Detail','Detail',160,110],d2:['Sill Detail','Detail',150,80],d3:['Head Detail','Detail',120,100],
          l1:['Wall Types Legend','Legend',110,80]};
+  // Every view on the sheet, the unticked one included — the type counts come from here, as in the tool.
+  var ALL=Object.assign({p1:['Old Key Plan','Floor Plan',90,60]},V);
   var groups=[{n:'Sections',ids:['s1','s2','s3'],r:'NewRow',open:true},{n:'Detail Views',ids:['d1','d3','d2'],r:'NewRow',open:true},{n:'Legends',ids:['l1'],r:'BottomRight',open:true}];
   var mode='keep', grouped=true, drag=null;
+  // 31.1.0 / 31.2.0: the view types found on the sheet. One list behind the Types popover
+  // (views panel) and the VIEW TYPES chips (Order tab); unticking one hides its views.
+  var PLURAL={'Section':'Sections','Detail':'Detail Views','Legend':'Legends','Floor Plan':'Floor Plans'};
+  var TYPES=['Detail Views','Floor Plans','Legends','Sections']; // alphabetical, as the tool sorts them
+  var off={};
+  function typeOf(id){return PLURAL[V[id][1]];}
+  function typeOn(id){return !off[typeOf(id)];}
+  function countOf(t){var n=0; Object.keys(ALL).forEach(function(id){if(PLURAL[ALL[id][1]]===t)n++;}); return n;}
   var RULES=[['NewRow','New row'],['Continue','Continue'],['LeftStrip','Left strip'],['RightStrip','Right strip'],['TopLeft','Top left'],['TopRight','Top right'],['BottomLeft','Bottom left'],['BottomRight','Bottom right']];
   function el(t,c,txt){var e=document.createElement(t); if(c)e.className=c; if(txt!=null)e.textContent=txt; return e;}
 
@@ -336,7 +360,9 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
                           y0:Math.min.apply(0,p.map(function(q){return q.y;})),y1:Math.max.apply(0,p.map(function(q){return q.y+q.h;}))};}
   function layout(){
     var keep=mode==='keep', main={x:0,y:0,w:W,h:H}, res=[], flow=[], notes=[];
-    var gs=grouped?groups:[{n:'All views',ids:[].concat.apply([],groups.map(function(g){return g.ids;})),r:'NewRow'}];
+    var vis=groups.map(function(g){return {n:g.n,ids:g.ids.filter(typeOn),r:g.r};}).filter(function(g){return g.ids.length;});
+    var gs=grouped?vis:[{n:'All views',ids:[].concat.apply([],vis.map(function(g){return g.ids;})),r:'NewRow'}];
+    if(!gs.length||!gs[0].ids.length) return {res:[],flow:[],notes:['No view type is listed — Run has nothing to place.']};
     gs.filter(function(g){return /Strip/.test(g.r);}).forEach(function(g){
       var w=Math.max.apply(0,g.ids.map(function(i){return V[i][2];})), right=g.r==='RightStrip';
       var box={x:right?main.x+main.w-w:main.x,y:main.y,w:w,h:main.h};
@@ -383,7 +409,8 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
     h.addEventListener('dragend',function(){drag=null;}); return h;}
   function render(){
     var box=document.getElementById('groups'); box.textContent='';
-    var shown=grouped?groups:[{n:'All views',ids:[].concat.apply([],groups.map(function(g){return g.ids;})),r:'NewRow',open:true,all:true}];
+    var vis=groups.filter(function(g){return g.ids.some(typeOn);});
+    var shown=grouped?vis:[{n:'All views',ids:[].concat.apply([],vis.map(function(g){return g.ids;})),r:'NewRow',open:true,all:true}];
     shown.forEach(function(g,gi){
       var card=el('div','og'), head=el('div','ogh');
       if(grouped){ head.appendChild(handle('g',{src:g})); dnd(card,'g',{},function(d){ if(move(groups,d.src,g)){render();draw();} }); } else head.appendChild(el('span'));
@@ -396,7 +423,7 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
           b.onclick=function(){var j=gi+a[1]; if(j>=0&&j<groups.length&&move(groups,g,groups[j])){render();draw();}}; ab.appendChild(b);}); head.appendChild(ab);
       } else { head.appendChild(el('span')); head.appendChild(el('span')); }
       card.appendChild(head);
-      if(g.open) g.ids.forEach(function(id,vi){
+      if(g.open) g.ids.filter(typeOn).forEach(function(id,vi){
         var row=el('div','ov'); var owner=g.all?null:g;
         row.appendChild(handle('v',{id:id,g:owner}));
         dnd(row,'v',{g:owner},function(d){ var list=g.all?null:g.ids;
@@ -410,9 +437,42 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
         row.appendChild(ab); card.appendChild(row);});
       box.appendChild(card);});
     var left=document.getElementById('left'); left.textContent='';
-    Object.keys(V).forEach(function(id){var r=el('div','vi'); r.appendChild(el('span','cb')); var d=el('div',null,V[id][0]); d.appendChild(el('small',null,V[id][1]+' · '+V[id][2]+' × '+V[id][3]+' mm')); r.appendChild(d); r.appendChild(el('span','pill','Fits')); left.appendChild(r);});
-    var off=el('div','vi off'); off.appendChild(el('span','cb off')); var d=el('div',null,'Old Key Plan'); d.appendChild(el('small',null,'Floor Plan · 90 × 60 mm')); off.appendChild(d); off.appendChild(el('span','pill rm','Remove')); left.appendChild(off);
+    Object.keys(ALL).forEach(function(id){
+      if(off[PLURAL[ALL[id][1]]]) return;              // an unticked type is not listed at all
+      var gone=(id==='p1');                             // the one view unticked in this sample
+      var r=el('div','vi'+(gone?' off':'')); r.appendChild(el('span','cb'+(gone?' off':'')));
+      var d=el('div',null,ALL[id][0]); d.appendChild(el('small',null,ALL[id][1]+' · '+ALL[id][2]+' × '+ALL[id][3]+' mm'));
+      r.appendChild(d); r.appendChild(el('span','pill'+(gone?' rm':''),gone?'Remove':'Fits')); left.appendChild(r);});
+    renderTypes();
   }
+  // The popover rows, the Order tab's chips, the Types button label and the summary line.
+  function renderTypes(){
+    var on=TYPES.filter(function(t){return !off[t];}).length;
+    document.getElementById('tbtn').textContent = on===TYPES.length ? 'Types ▾' : 'Types ('+on+'/'+TYPES.length+') ▾';
+    var sum = on===TYPES.length
+      ? TYPES.length+' view type(s) found on this sheet, all listed.'
+      : on+' of '+TYPES.length+' view type(s) found on this sheet are listed.';
+    document.getElementById('psum').textContent=sum;
+    document.getElementById('tsum').textContent=sum;
+
+    var rows=document.getElementById('poprows'); rows.textContent='';
+    var chips=document.getElementById('chips'); chips.textContent='';
+    TYPES.forEach(function(t){
+      var n=countOf(t);
+      var r=el('div','tr'); r.appendChild(el('span','cb'+(off[t]?' off':'')));
+      r.appendChild(document.createTextNode(t+' ')); r.appendChild(el('span','n','('+n+')'));
+      r.style.cursor='pointer'; r.onclick=function(){toggleType(t);}; rows.appendChild(r);
+
+      var c=el('button','chip',t+' '+n); c.type='button';
+      c.setAttribute('aria-pressed',String(!off[t]));
+      c.title='Tick to order and place this type, untick to leave its views alone';
+      c.onclick=function(){toggleType(t);}; chips.appendChild(c);});
+  }
+  function toggleType(t){ if(off[t]) delete off[t]; else off[t]=true; render(); draw(); }
+  function setAllTypes(on){ off={}; if(!on) TYPES.forEach(function(t){off[t]=true;}); render(); draw(); }
+  ['tall','pall'].forEach(function(id){document.getElementById(id).onclick=function(){setAllTypes(true);};});
+  ['tnone','pnone'].forEach(function(id){document.getElementById(id).onclick=function(){setAllTypes(false);};});
+
   document.getElementById('mode').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return; mode=b.dataset.m;
     Array.prototype.forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b);}); draw();});
   document.getElementById('grp').addEventListener('change',function(){grouped=this.checked; render(); draw();});
