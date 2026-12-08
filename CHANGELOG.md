@@ -9,7 +9,7 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
-## [8.9.1] — 2026-12-07
+## [8.10.1] — 2026-12-08
 
 ### Fixed
 - **Scope Box From Detail Lines 1.0.1 (V001)** — the tool window would not open. Pressing the ribbon
@@ -20,6 +20,17 @@ Each release lists every tool whose version changed, under the plugin version.
   - **User note:** the window opens again. Nothing about picking lines, planning or creating boxes
     changed; the only visible difference is the view name in the *Picked In* card, which now reads in the
     standard field-value size and colour instead of not rendering at all.
+## [8.10.0] — 2026-12-07
+
+### Changed
+- **Sections To Sheet 1.2.0 (V001)** — the status bar at the bottom of the window now shows how far a run
+  has got. While the views are measured and placed, the bar fills and the text names the step and the
+  view, for example *Step 1 of 2 · Measuring view 6 of 8…* and *Step 2 of 2 · Placing view 5 of 8 on
+  sheet A-302…*. Before, the bar only moved back and forth. Cancel (or Esc) can now also stop the run
+  while views are being taken off their old sheets, while empty sheets are checked and just before the
+  change is saved. It still asks *Cancel the process?* first and undoes everything the run did.
+  Refresh and Pick keep the moving bar.
+  - *User note:* nothing else changed: same layout, same sheets, one Undo step.
 
 ## [8.9.0] — 2026-12-07
 
