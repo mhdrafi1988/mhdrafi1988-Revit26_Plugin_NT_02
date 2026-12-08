@@ -9,6 +9,24 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.10.2] — 2026-12-08
+
+### Fixed
+- **Outer Curve Divider 6.1.1 (V006, and the V005 / V004 builds)** and **Floor Outer Curve Divider 1.1.1
+  (V001)** — a point added along a curved edge no longer arrives with an elevation of its own. The tool
+  reads the curved edges off the host's top face and passed each point straight to
+  `SlabShapeEditor.AddPoint`, which places a vertex at the absolute Z it is given; Revit then stored the
+  gap between that Z and the host's unmodified top surface as the point's elevation. On a roof or floor
+  that already had slope — from Auto Slope, a drain, or an earlier run of this tool — every new point
+  therefore inherited whatever height the surface had at that spot. Each point this tool adds is now set
+  to elevation 0 before the transaction commits; shape points placed earlier keep their elevations, and
+  the activity log reports how many were set to 0. Combined Roof Tools' *Outer Curve Divider* tab runs
+  the same code and is fixed with it.
+  - *User note:* new points come in at elevation 0, so on a sloped roof or floor they now sit at the
+    host's own datum instead of following the surface — a dip at each new point until you give it a
+    height (Modify Sub Elements or a slope tool). This is the elevation value you would get by adding the
+    point by hand in Revit at the host's base. On a flat, unedited roof nothing changes: those points
+    were already at 0.
 ## [8.10.1] — 2026-12-08
 
 ### Fixed

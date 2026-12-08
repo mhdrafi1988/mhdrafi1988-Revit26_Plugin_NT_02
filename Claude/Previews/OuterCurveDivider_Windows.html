@@ -1,0 +1,356 @@
+<title>Outer Curve Divider — new points at elevation 0</title>
+<meta name="claude:search" content="UI preview for the SloperPro Revit add-in: the Outer Curve Divider and Floor Outer Curve Divider tool windows, shown after a run where the points added along a curved roof or floor edge are set to elevation 0. A static mock-up with sample data: window title bars, metric cards, the edge-type rules grid, the edges grid, the activity log and the ribbon tooltips. Looks like a light Revit add-in dialog.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- UI preview (CLAUDE.md "UI previews"). One grouped page for the two tools fixed together:
+       Outer Curve Divider 6.1.1 (V006, shared by the V005 and V004 builds and by the
+                                  Combined Roof Tools "Outer Curve Divider" tab)
+                                          — Menu/RoofTools/Points/OuterCurveDivider_V006
+       Floor Outer Curve Divider 1.1.1 (V001)
+                                          — Menu/FloorTools/Points/FloorOuterCurveDivider_V001
+     Plugin 8.10.2.
+     Shows: both windows after a run, with the new activity-log line that reports the points set to
+     elevation 0, and the two ribbon tooltips carrying the new versions. No control was added or moved.
+     Mirrors: Menu/RoofTools/Points/OuterCurveDivider_V006/UI/Views/CurveDividerWindow.xaml
+              Menu/FloorTools/Points/FloorOuterCurveDivider_V001/UI/Views/CurveDividerWindow.xaml
+              (+ UI/ViewModels/CurveDividerViewModel.cs for labels and bindings,
+                 Core/Services/CurveDivisionService.cs for the log lines),
+              Menu/00_Push_Button_Menu_items/Ribbon/RoofToolsRibbon.cs, .../FloorRibbon.cs;
+              versions from Shared/Services/ToolCatalog.cs.
+     Artifact: https://claude.ai/artifact/57SnEKZbhSd2tjQxkVP3y2 (republish to this URL on every update)
+     Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF windows). -->
+<style>
+:root{
+  color-scheme:light;
+  --page:#E9EDF1; --window:#F3F5F7; --card:#FFFFFF; --border:#D6DCE3; --input:#B5C2CF; --sep:#E6EAEF;
+  --navy:#1E3A5F; --navy-dark:#14283F; --navy-light:#2C4A6E; --on-dark:#EAF1F8;
+  --text:#1A2B3C; --text2:#5B7185; --text3:#8FA3B8; --bg2:#ECEFF3; --bg3:#E1E6EC;
+  --ok:#2E7D4F; --ok-soft:#E6F4EC; --ok-border:#9FCFB2;
+  --warn:#9A5B00; --warn-soft:#FDF1E1; --warn-border:#E8B66B;
+  --info:#1F5FBF; --info-soft:#E6EEFB; --info-border:#A9C3EE;
+  --new:#2E7D4F;
+  --log-bg:#14283F; --log-text:#EAF1F8; --log-dim:#7E94AA; --log-ok:#4CC18A; --log-warn:#E8B66B;
+  --ui:'Segoe UI',system-ui,-apple-system,sans-serif; --mono:Consolas,'Cascadia Mono',Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--ui);font-size:12.5px;
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:1240px;margin:0 auto;display:grid;gap:22px}
+.page>*,section>*{min-width:0}
+h1{font-size:20px;margin:0 0 4px;font-weight:600;text-wrap:balance}
+h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin:0 0 8px}
+p{margin:0;line-height:1.5;max-width:78ch}
+.muted{color:var(--text2)}
+.tag{display:inline-block;background:var(--new);color:#FFFFFF;font-size:10px;font-weight:600;letter-spacing:.04em;
+  padding:1px 6px;border-radius:3px;vertical-align:middle;margin-left:6px}
+.sample{display:inline-block;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-border);
+  border-radius:3px;padding:2px 8px;font-size:11.5px;margin-top:6px}
+.frame{overflow-x:auto;padding-bottom:4px;min-width:0}
+.notes{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px 14px}
+.notes ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.notes li{line-height:1.45}
+/* ── window chrome ───────────────────────────────────────────── */
+.win{width:860px;background:var(--window);border:1px solid var(--input);box-shadow:0 6px 20px rgba(16,32,48,.18)}
+.tbar{background:var(--card);border-bottom:1px solid var(--border);padding:7px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.tbar .ctrls{display:flex;gap:2px}
+.tbar .ctrls span{display:inline-block;width:12px;height:12px;border:1px solid var(--border);font-size:9px;text-align:center;line-height:10px;color:var(--text3)}
+.hdr{background:var(--navy);color:var(--on-dark);padding:10px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.hdr b{font-size:15px;font-weight:600}
+.hdr .s{font-size:11px;opacity:.8;display:block;margin-top:3px;line-height:1.4;max-width:600px}
+.badge{background:var(--navy-light);border-radius:10px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap}
+.body{padding:12px;display:grid;gap:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mc{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:8px 10px;min-width:0}
+.mc span{display:block;font-size:10.5px;color:var(--text2);font-weight:600;margin-bottom:4px}
+.mc b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--navy)}
+.mc.accent{background:var(--info-soft);border-color:var(--info-border)}
+.mc.accent span,.mc.accent b{color:var(--info)}
+.sect{font-size:11.5px;font-weight:600;color:var(--navy);margin:2px 0 0}
+.tools{display:flex;align-items:center;gap:6px}
+.sbtn{border:1px solid var(--border);background:var(--bg2);border-radius:4px;height:26px;padding:0 10px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;white-space:nowrap;color:var(--text)}
+/* ── grids ───────────────────────────────────────────────────── */
+.grid-wrap{background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.grid-scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:11.5px;table-layout:fixed;width:830px}
+th{background:var(--navy);color:var(--on-dark);text-align:left;font-weight:600;font-size:11px;padding:5px 6px;
+  border-right:1px solid var(--navy-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+th:last-child{border-right:0}
+td{padding:4px 6px;border-bottom:1px solid var(--sep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:34px}
+tbody tr:nth-child(even) td{background:var(--bg2)}
+td.num{font-variant-numeric:tabular-nums}
+.rad,.cb{width:13px;height:13px;flex:none;border:1px solid var(--navy);background:var(--card);position:relative;display:inline-block}
+.rad{border-radius:50%}
+.rad.on::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--navy)}
+.cb{border-color:var(--input)}
+.cb.on{background:var(--navy);border-color:var(--navy)}
+.cb.on::after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid #FFFFFF;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.opt{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;margin-right:12px}
+.opt.off{color:var(--text3)}
+.cellin{border:1px solid var(--input);background:var(--card);border-radius:3px;height:22px;width:58px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums}
+.cellin.off{color:var(--text3);background:var(--bg2)}
+.unit{color:var(--text2);font-size:11px;margin-left:5px}
+.combo{border:1px solid var(--input);background:var(--card);border-radius:3px;height:22px;width:96px;
+  display:inline-flex;align-items:center;justify-content:space-between;padding:0 6px;font-size:11.5px}
+.combo.off{color:var(--text3);background:var(--bg2)}
+.combo i{font-style:normal;font-size:8px;color:var(--text2)}
+/* ── log ─────────────────────────────────────────────────────── */
+.log{background:var(--log-bg);border-radius:8px;padding:8px 12px;color:var(--log-text)}
+.log .hd{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600}
+.log .hd .acts{margin-left:auto;display:flex;gap:6px}
+.log .hd .ghost{border:1px solid var(--log-dim);border-radius:4px;padding:1px 8px;font-size:10.5px;font-weight:400;color:var(--log-text)}
+.log .lines{font-family:var(--mono);font-size:11px;display:grid;gap:3px;margin-top:8px}
+.log .t{color:var(--log-dim);margin-right:10px}
+.log .ok{color:var(--log-ok)} .log .w{color:var(--log-warn)} .log .i{color:var(--on-dark)}
+.log .hi{background:rgba(76,193,138,.14);border-radius:3px;padding:1px 4px;margin:-1px -4px}
+/* ── footer ──────────────────────────────────────────────────── */
+.foot{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--border);background:var(--card)}
+.foot .status{flex:1;font-size:11.5px;color:var(--text2)}
+.pbtn{background:var(--navy);color:#FFFFFF;border-radius:4px;height:30px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;width:150px}
+.obtn{background:var(--card);border:1px solid var(--input);border-radius:4px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;width:90px}
+/* ── tooltip mock ────────────────────────────────────────────── */
+.tip{width:430px;background:#FFFFF4;border:1px solid #B8B8A0;padding:8px 10px;font-size:12px;
+  box-shadow:0 2px 6px rgba(0,0,0,.2);line-height:1.45}
+.tip b{display:block}
+.pair{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+</style>
+
+<div class="page">
+
+  <header>
+    <h1>Outer Curve Divider — new points come in at elevation 0</h1>
+    <p class="muted">
+      Plugin <b>8.10.2</b>. <b>Outer Curve Divider 6.1.1</b> (V006; the V005 and V004 builds and the
+      <i>Outer Curve Divider</i> tab of Combined Roof Tools share the same code) and
+      <b>Floor Outer Curve Divider 1.1.1</b> (V001).
+      No control was added, moved or renamed. The fix is in what the points carry: a point added along a
+      curved edge used to inherit the host's current surface height as its elevation, because the Z came
+      off the top face. Each new point is now set to <b>elevation 0</b> before the transaction commits,
+      and the activity log says how many. Points placed earlier keep their elevations.
+    </p>
+    <span class="sample">Sample data — the edges, counts and log lines on this page are made up.</span>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>1 · Outer Curve Divider — roof<span class="tag">FIXED</span></h2>
+    <div class="frame">
+      <div class="win">
+        <div class="tbar">
+          <span>Outer Curve Divider — v6.1.1</span>
+          <span class="ctrls"><span>–</span><span>□</span><span>×</span></span>
+        </div>
+        <div class="hdr">
+          <div><b>Curve Point Divider</b><span class="s">Each edge's point count is seeded from its length
+            (4 / 8 / 12 / L÷2) and is editable per row. Type rules and per-edge overrides still apply.
+            Straight (Line) edges are filtered out; interior points only.</span></div>
+          <span class="badge">v6.1.1</span>
+        </div>
+
+        <div class="body">
+          <div class="tiles">
+            <div class="mc"><span>Curved Edges</span><b>3</b></div>
+            <div class="mc accent"><span>Edge Types</span><b>3</b></div>
+            <div class="mc"><span>Log Entries</span><b>6</b></div>
+          </div>
+
+          <div class="sect">Default Rule By Edge Type</div>
+          <div class="grid-wrap">
+            <div class="grid-scroll">
+              <table>
+                <colgroup><col style="width:150px"><col style="width:220px"><col style="width:130px"><col style="width:330px"></colgroup>
+                <thead><tr><th>Edge Type</th><th>Mode</th><th>Target (m)</th><th>Count (pts)</th></tr></thead>
+                <tbody>
+                  <tr><td>Arc</td>
+                      <td><span class="opt off"><i class="rad"></i>Distance</span><span class="opt"><i class="rad on"></i>Count</span></td>
+                      <td><span class="cellin off">1.00</span><span class="unit">m</span></td>
+                      <td><span class="cellin">6</span></td></tr>
+                  <tr><td>Ellipse</td>
+                      <td><span class="opt off"><i class="rad"></i>Distance</span><span class="opt"><i class="rad on"></i>Count</span></td>
+                      <td><span class="cellin off">1.00</span><span class="unit">m</span></td>
+                      <td><span class="cellin">8</span></td></tr>
+                  <tr><td>NurbSpline</td>
+                      <td><span class="opt"><i class="rad on"></i>Distance</span><span class="opt off"><i class="rad"></i>Count</span></td>
+                      <td><span class="cellin">1.20</span><span class="unit">m</span></td>
+                      <td><span class="cellin off">10</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tools">
+            <span class="sect" style="margin-right:4px">Edges</span>
+            <span class="sbtn" style="width:86px">Select All</span>
+            <span class="sbtn" style="width:86px">Select None</span>
+          </div>
+          <div class="grid-wrap">
+            <div class="grid-scroll">
+              <table>
+                <colgroup><col style="width:40px"><col style="width:40px"><col style="width:115px"><col style="width:85px">
+                  <col style="width:78px"><col style="width:112px"><col style="width:100px"><col style="width:164px"></colgroup>
+                <thead><tr><th>✓</th><th>#</th><th>Type</th><th>Len (m)</th><th>Override</th><th>Mode</th><th>Target (m)</th><th>Points</th></tr></thead>
+                <tbody>
+                  <tr><td><i class="cb on"></i></td><td class="num">1</td><td>Arc</td><td class="num">6.284</td>
+                      <td><i class="cb"></i></td><td><span class="combo off">Count<i>▾</i></span></td>
+                      <td><span class="cellin off">1.00</span><span class="unit">m</span></td><td><span class="cellin">6</span></td></tr>
+                  <tr><td><i class="cb on"></i></td><td class="num">2</td><td>Ellipse</td><td class="num">9.142</td>
+                      <td><i class="cb"></i></td><td><span class="combo off">Count<i>▾</i></span></td>
+                      <td><span class="cellin off">1.00</span><span class="unit">m</span></td><td><span class="cellin">8</span></td></tr>
+                  <tr><td><i class="cb on"></i></td><td class="num">3</td><td>NurbSpline</td><td class="num">12.760</td>
+                      <td><i class="cb on"></i></td><td><span class="combo">Count<i>▾</i></span></td>
+                      <td><span class="cellin off">1.20</span><span class="unit">m</span></td><td><span class="cellin">10</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="log">
+            <div class="hd">Activity Log
+              <span class="acts"><span class="ghost">Copy All</span><span class="ghost">Copy Selected</span></span>
+            </div>
+            <div class="lines">
+              <div><span class="t">09:41:02</span><span class="i">Applying to 3 edge(s): 24 point(s) (1 override, 0 manual)...</span></div>
+              <div><span class="t">09:41:03</span><span class="ok">Edge 1 (Arc, count 6 · type/length): 6 point(s) @ 0.898 m equalized spacing.</span></div>
+              <div><span class="t">09:41:03</span><span class="ok">Edge 2 (Ellipse, count 8 · type/length): 8 point(s) @ 1.016 m equalized spacing.</span></div>
+              <div><span class="t">09:41:04</span><span class="ok">Edge 3 (NurbSpline, count 10 · override): 10 point(s) @ 1.160 m equalized spacing.</span></div>
+              <div><span class="t">09:41:04</span><span class="i hi">24 new point(s) set to elevation 0.</span><span class="tag">NEW</span></div>
+              <div><span class="t">09:41:04</span><span class="i">Done. 24 point(s) placed across 3 edge(s).</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="status"></span>
+          <span class="pbtn">Apply Points</span>
+          <span class="obtn">Close</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>2 · Floor Outer Curve Divider — floor<span class="tag">FIXED</span></h2>
+    <div class="frame">
+      <div class="win">
+        <div class="tbar">
+          <span>Floor Outer Curve Divider — v1.1.1</span>
+          <span class="ctrls"><span>–</span><span>□</span><span>×</span></span>
+        </div>
+        <div class="hdr">
+          <div><b>Floor Outer Curve Divider</b><span class="s">Each edge's point count is seeded from its length
+            (4 / 8 / 12 / L÷2) and is editable per row. Type rules and per-edge overrides still apply.
+            Straight (Line) edges are filtered out; interior points only.</span></div>
+          <span class="badge">v1.1.1</span>
+        </div>
+
+        <div class="body">
+          <div class="tiles">
+            <div class="mc"><span>Curved Edges</span><b>2</b></div>
+            <div class="mc accent"><span>Edge Types</span><b>1</b></div>
+            <div class="mc"><span>Log Entries</span><b>5</b></div>
+          </div>
+
+          <div class="sect">Default Rule By Edge Type</div>
+          <div class="grid-wrap">
+            <div class="grid-scroll">
+              <table>
+                <colgroup><col style="width:150px"><col style="width:220px"><col style="width:130px"><col style="width:330px"></colgroup>
+                <thead><tr><th>Edge Type</th><th>Mode</th><th>Target (m)</th><th>Count (pts)</th></tr></thead>
+                <tbody>
+                  <tr><td>Arc</td>
+                      <td><span class="opt"><i class="rad on"></i>Distance</span><span class="opt off"><i class="rad"></i>Count</span></td>
+                      <td><span class="cellin">0.80</span><span class="unit">m</span></td>
+                      <td><span class="cellin off">8</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tools">
+            <span class="sect" style="margin-right:4px">Edges</span>
+            <span class="sbtn" style="width:86px">Select All</span>
+            <span class="sbtn" style="width:86px">Select None</span>
+          </div>
+          <div class="grid-wrap">
+            <div class="grid-scroll">
+              <table>
+                <colgroup><col style="width:40px"><col style="width:40px"><col style="width:115px"><col style="width:85px">
+                  <col style="width:78px"><col style="width:112px"><col style="width:100px"><col style="width:164px"></colgroup>
+                <thead><tr><th>✓</th><th>#</th><th>Type</th><th>Len (m)</th><th>Override</th><th>Mode</th><th>Target (m)</th><th>Points</th></tr></thead>
+                <tbody>
+                  <tr><td><i class="cb on"></i></td><td class="num">1</td><td>Arc</td><td class="num">4.712</td>
+                      <td><i class="cb"></i></td><td><span class="combo off">Distance<i>▾</i></span></td>
+                      <td><span class="cellin off">0.80</span><span class="unit">m</span></td><td><span class="cellin off">5</span></td></tr>
+                  <tr><td><i class="cb on"></i></td><td class="num">2</td><td>Arc</td><td class="num">3.141</td>
+                      <td><i class="cb"></i></td><td><span class="combo off">Distance<i>▾</i></span></td>
+                      <td><span class="cellin off">0.80</span><span class="unit">m</span></td><td><span class="cellin off">3</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="log">
+            <div class="hd">Activity Log
+              <span class="acts"><span class="ghost">Copy All</span><span class="ghost">Copy Selected</span></span>
+            </div>
+            <div class="lines">
+              <div><span class="t">10:12:48</span><span class="i">Applying to 2 edge(s): 8 point(s) (0 override, 0 manual)...</span></div>
+              <div><span class="t">10:12:49</span><span class="ok">Edge 1 (Arc, 0.80 m → 5 pt): 5 point(s) @ 0.785 m equalized spacing.</span></div>
+              <div><span class="t">10:12:49</span><span class="ok">Edge 2 (Arc, 0.80 m → 3 pt): 3 point(s) @ 0.785 m equalized spacing.</span></div>
+              <div><span class="t">10:12:49</span><span class="i hi">8 new point(s) set to elevation 0.</span><span class="tag">NEW</span></div>
+              <div><span class="t">10:12:49</span><span class="i">Done. 8 point(s) placed across 2 edge(s).</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="status"></span>
+          <span class="pbtn">Apply Points</span>
+          <span class="obtn">Close</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>3 · Ribbon tooltips — version only<span class="tag">UPDATED</span></h2>
+    <div class="pair">
+      <div class="tip">
+        <b>Outer Curve Divider — v6.1.1 (build V006)</b>
+        V005 on the shared ToolWindowShell (log in body, capped grids).
+      </div>
+      <div class="tip">
+        <b>Floor Outer Curve Divider — v1.1.1 (build V001)</b>
+        Pick a floor: divides its curved boundary edges with shape points.
+      </div>
+    </div>
+    <p class="muted" style="margin-top:8px">
+      Buttons, labels and panels are unchanged — <i>Outer Curve</i> stays where it is on
+      <b>Roof Tools ▸ Shape Points</b> and <b>Floor Tools ▸ Points</b>. Only the version in the tooltip
+      title line and the window title bar moves.
+    </p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>4 · What changed</h2>
+    <div class="notes">
+      <ul>
+        <li><b>One new log line per run</b> — <i>“N new point(s) set to elevation 0.”</i>, written just
+          before the transaction commits, after the per-edge lines and before <i>Done.</i></li>
+        <li><b>New points are at elevation 0.</b> Before, each point took the Z of the host's top face at
+          that spot, and Revit stored the gap to the unmodified surface as the point's elevation — so on a
+          roof or floor that already had slope, every new point arrived with a height of its own.</li>
+        <li><b>Existing shape points are untouched.</b> Only the points this run adds are reset; nothing
+          else on the host is read or written.</li>
+        <li><b>On a sloped host this leaves a dip</b> at each new point until you give it a height (Modify
+          Sub Elements, or one of the slope tools). On a flat, unedited host nothing changes — those points
+          were already at 0. A point that cannot be set to 0 is logged as a warning and the rest continue.</li>
+      </ul>
+    </div>
+  </section>
+
+</div>

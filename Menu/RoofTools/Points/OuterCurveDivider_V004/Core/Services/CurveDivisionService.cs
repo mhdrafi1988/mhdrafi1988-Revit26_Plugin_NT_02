@@ -5,6 +5,9 @@
 // Called from CurveDividerEngine, inside the TransactionGroup opened by
 // CurveDividerHandler for Apply — this service's own inner Transaction
 // nests inside it (standard nested Transaction/TransactionGroup pattern).
+// Every point this tool adds is set to elevation 0 before the transaction
+// commits (ResetAddedPointsToDatum) — AddPoint takes the Z straight off the
+// roof's top face, which would otherwise become the new point's elevation.
 // =======================================================
 
 using Autodesk.Revit.DB;
@@ -20,13 +23,17 @@ namespace Revit26_Plugin_Revised.OuterCurveDivider.V004.Core.Services
     /// Extracts non-linear edges from a roof's top face and places exactly
     /// <c>FinalPointCount</c> equally-spaced interior points along each, written into the
     /// roof's <see cref="SlabShapeEditor"/>. N points → N+1 segments; equalization is exact
-    /// for arcs and arc-length-accurate for ellipses/splines.
+    /// for arcs and arc-length-accurate for ellipses/splines. Each new point is set to
+    /// elevation 0; points placed earlier keep theirs.
     ///
     /// Logging uses the shared <see cref="LogEntry"/> / <see cref="LogLevel"/> model.
     /// </summary>
     public class CurveDivisionService
     {
         private const int ArcLengthSamples = 512;
+
+        /// <summary>Plan tolerance for matching a placed point to its SlabShapeVertex: 0.5 mm, in feet.</summary>
+        private const double PlanTolerance = 0.5 / 304.8;
 
         /// <summary>Length-bucket default number of POINTS: ≤4→4, ≤8→8, ≤12→12, else round(L/2).</summary>
         public static int LengthDefaultPoints(double lengthMeters)
@@ -96,6 +103,7 @@ namespace Revit26_Plugin_Revised.OuterCurveDivider.V004.Core.Services
             if (!selected.Any()) { Add(LogLevel.Warning, "No edges selected for division."); return log; }
 
             int grandTotal = 0;
+            var addedPoints = new List<XYZ>();
 
             using (Transaction tx = new Transaction(doc, "Divide Curved Edges"))
             {
@@ -127,7 +135,7 @@ namespace Revit26_Plugin_Revised.OuterCurveDivider.V004.Core.Services
                         foreach (double t in normalizedParams)
                         {
                             XYZ pt = edge.Geometry.Evaluate(t, true);
-                            added += TryAddPoint(editor, pt, edge.Index, log);
+                            added += TryAddPoint(editor, pt, edge.Index, log, addedPoints);
                         }
                         grandTotal += added;
 
@@ -143,6 +151,10 @@ namespace Revit26_Plugin_Revised.OuterCurveDivider.V004.Core.Services
                         Add(LogLevel.Error, $"Edge {edge.Index} ({edge.CurveTypeName}): {ex.Message}");
                     }
                 }
+
+                int zeroed = ResetAddedPointsToDatum(doc, roof, addedPoints, log);
+                if (zeroed > 0)
+                    Add(LogLevel.Info, $"{zeroed} new point(s) set to elevation 0.");
 
                 tx.Commit();
             }
@@ -197,9 +209,55 @@ namespace Revit26_Plugin_Revised.OuterCurveDivider.V004.Core.Services
             return t0 + frac * (t1 - t0);
         }
 
-        private int TryAddPoint(SlabShapeEditor editor, XYZ pt, int edgeIdx, List<LogEntry> log)
+        /// <summary>
+        /// Sets every point this run added to elevation 0 — the roof's unmodified
+        /// top-surface datum. <see cref="SlabShapeEditor.AddPoint(XYZ)"/> places a vertex at the
+        /// absolute Z it is given, and Revit stores the gap between that Z and the datum as the
+        /// vertex elevation; since the Z comes off the roof's current top face, new points would
+        /// otherwise inherit whatever height the surface already has there. Points placed earlier
+        /// keep their elevations — only the ones in <paramref name="addedPoints"/> are reset.
+        /// </summary>
+        /// <returns>How many new points were set to 0.</returns>
+        private int ResetAddedPointsToDatum(Document doc, RoofBase roof, List<XYZ> addedPoints, List<LogEntry> log)
         {
-            try { editor.AddPoint(pt); return 1; }
+            if (addedPoints == null || addedPoints.Count == 0) return 0;
+
+            // New vertices only appear in SlabShapeVertices once the document is regenerated
+            // (see the AddPoint API remarks: regenerate when adding in the same transaction).
+            doc.Regenerate();
+
+            SlabShapeEditor editor = roof.GetSlabShapeEditor();
+            if (editor == null) return 0;
+
+            var vertices = editor.SlabShapeVertices.Cast<SlabShapeVertex>().ToList();
+            int reset = 0;
+
+            foreach (SlabShapeVertex v in vertices)
+            {
+                XYZ p = v?.Position;
+                if (p == null) continue;
+                if (!addedPoints.Any(a => Math.Abs(a.X - p.X) <= PlanTolerance &&
+                                          Math.Abs(a.Y - p.Y) <= PlanTolerance)) continue;
+
+                try
+                {
+                    editor.ModifySubElement(v, 0.0);
+                    reset++;
+                }
+                catch (Exception ex)
+                {
+                    log.Add(new LogEntry(LogLevel.Warning,
+                        $"A new point could not be set to elevation 0 — {ex.Message}"));
+                }
+            }
+
+            return reset;
+        }
+
+        private int TryAddPoint(SlabShapeEditor editor, XYZ pt, int edgeIdx, List<LogEntry> log,
+                               List<XYZ> addedPoints)
+        {
+            try { editor.AddPoint(pt); addedPoints.Add(pt); return 1; }
             catch (Autodesk.Revit.Exceptions.ArgumentException)
             {
                 log.Add(new LogEntry(LogLevel.Warning, $"Edge {edgeIdx}: point coincides with an existing vertex — skipped."));
