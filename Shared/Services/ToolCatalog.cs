@@ -134,6 +134,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo SheetAutoRearrangeV029 = Add("Sheet Auto Rearrange", "29.0.2", "V029", "Revit26_Plugin_Revised.SheetAutoRearrange.V029");
         public static readonly ToolInfo SheetAutoRearrangeV030 = Add("Sheet Auto Rearrange", "30.0.1", "V030", "Revit26_Plugin_Revised.SheetAutoRearrange.V030");
         public static readonly ToolInfo SheetAutoRearrangeV031 = Add("Sheet Auto Rearrange", "31.0.0", "V031", "Revit26_Plugin_Revised.SheetAutoRearrange.V031");
+        public static readonly ToolInfo SheetAutoRearrangeV032 = Add("Sheet Auto Rearrange", "32.0.0", "V032", "Revit26_Plugin_Revised.SheetAutoRearrange.V032");
         public static readonly ToolInfo SheetViewArrange = Add("Sheet View Arrange", "1.5.0", "V001", "Revit26_Plugin_Revised.SheetViewArrange.V001");
         public static readonly ToolInfo SheetAlignDistribute = Add("Sheet Align and Distribute", "1.2.0", "V001", "Revit26_Plugin_Revised.SheetAlignDistribute.V001");
         public static readonly ToolInfo SectionsToSheet = Add("Sections To Sheet", "1.3.0", "V001", "Revit26_Plugin_Revised.SectionsToSheet.V001");
