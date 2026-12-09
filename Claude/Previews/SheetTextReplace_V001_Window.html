@@ -1,12 +1,20 @@
 <title>Sheet Text Replace</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Sheet Text Replace 1.3.0 (V001). Plugin 7.25.0.
-     Change shown (1.3.0): Find / Replace / Prefix / Suffix and options are saved and restored (settings.json), plus the Recent ▾ list.
-     Earlier (1.2.0): "Found text" area under the preview grid (whole note text + Copy text / Copy new text / Copy all found)
-     and "Copy full text" on the row right-click menu.
+<!-- UI preview (CLAUDE.md "UI previews"): Sheet Text Replace 1.5.0 (V001). Plugin 8.9.0.
+     Change shown (1.5.0): the preview grid is an advanced grid — a toolbar above it with a row filter box and
+     status chips, Group by view, Compact rows, a Columns ▾ chooser (Matches / Size / Note id), Copy table and
+     Export CSV…; sortable column headings (A→Z, Z→A, read order); Ctrl/Shift multi-row picking with Space,
+     Enter and Ctrl+C and a fuller right-click menu; rows now grow to fit the whole note instead of being
+     clipped to one line. The grid set-up is saved in settings.json (format version 2).
+     Earlier (1.4.0): the tool works on a single view as well as on a sheet.
+     Earlier (1.3.0): Find / Replace / Prefix / Suffix and options are saved and restored, plus the Recent ▾ list.
+     Earlier (1.2.0): "Found text" area under the preview grid and "Copy full text" on the row right-click menu.
      Mirrors: Menu/Sheet/SheetTextReplace_V001/UI/Views/SheetTextReplaceWindow.xaml
-              (labels from it and UI/ViewModels/SheetTextReplaceViewModel.cs; version from Shared/Services/ToolCatalog.cs).
-     Artifact: https://claude.ai/artifact/YG54xny7e4NPvNbwUr7Uf4 (republish to this URL on every update)
+              (labels from it, UI/ViewModels/SheetTextReplaceViewModel.Grid.cs for the toolbar, chips and
+              exports, UI/ViewModels/SheetTextReplaceViewModel.cs for the hints; version from
+              Shared/Services/ToolCatalog.cs).
+     Artifact: https://claude.ai/artifact/LxxGnNzqsiadFD8vc2Htrc (republish to this URL on every update)
+     (the 1.3.0 link, https://claude.ai/artifact/YG54xny7e4NPvNbwUr7Uf4, could no longer be opened, so 1.4.0 got a new one)
      Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
 <style>
 /* Layout: one column; the fixed-width WPF window scrolls inside its own frame, notes sit under it. */
@@ -18,7 +26,7 @@
   --info:#1F5FBF; --info-soft:#E6EEFB; --info-border:#A9C3EE;
   --ok:#2E7D4F; --ok-soft:#E6F4EC; --ok-border:#9FCFB2;
   --warn:#9A5B00; --warn-soft:#FDF1E1; --warn-border:#E8B66B;
-  --err:#B23A35; --err-soft:#FBE8E7;
+  --err:#B23A35; --err-soft:#FBE8E7; --err-border:#E3A9A6;
   --log-text:#EAF1F8; --log-dim:#7E94AA; --log-ok:#4CC18A;
   --new:#2E7D4F;
   --ui:'Segoe UI',system-ui,-apple-system,sans-serif; --mono:Consolas,'Cascadia Mono',Menlo,monospace;
@@ -27,14 +35,19 @@
 body{margin:0;background:var(--page);color:var(--text);font-family:var(--ui);font-size:12.5px;
   padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .page{max-width:1000px;margin:0 auto;display:grid;gap:18px}
+/* Grid and flex children default to min-width:auto, which would let a 940px window
+   widen the whole page instead of scrolling inside its own .frame. */
+.page>*,.page *{min-width:0}
 h1{font-size:20px;margin:0 0 4px;font-weight:600;text-wrap:balance}
 h2{font-size:14px;margin:0 0 8px;font-weight:600}
 p{margin:0;line-height:1.5;max-width:75ch}
+/* A long unbreakable token (a settings.json path) would otherwise widen the page at phone width. */
+p,li,h1,h2{overflow-wrap:break-word}
 .muted{color:var(--text2)}
 .tag{display:inline-block;background:var(--new);color:#FFFFFF;font-size:10px;font-weight:600;letter-spacing:.04em;
   padding:1px 6px;border-radius:3px;vertical-align:middle;margin-left:6px}
 .sample{display:inline-block;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-border);border-radius:3px;padding:2px 8px;font-size:11.5px}
-.frame{overflow-x:auto;padding-bottom:4px}
+.frame{overflow-x:auto;overflow-y:hidden;padding-bottom:4px;max-width:100%}
 .win{width:940px;background:var(--window);border:1px solid var(--input);box-shadow:0 6px 20px rgba(16,32,48,.18)}
 .tbar{background:var(--card);border-bottom:1px solid var(--border);padding:7px 10px}
 .hdr{background:var(--navy);color:var(--on-dark);padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
@@ -60,25 +73,58 @@ p{margin:0;line-height:1.5;max-width:75ch}
 .sbtn.on{outline:2px solid var(--new);outline-offset:1px}
 .chips{display:flex;gap:4px;flex-wrap:wrap}
 .chip{background:var(--info-soft);border:1px solid var(--info-border);color:var(--info);border-radius:9px;padding:0 7px;font-size:11px}
+
+/* ── Grid toolbar (1.5.0) ─────────────────────────────────────────────── */
+.gtool{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 8px}
+.gtool .rule{width:1px;align-self:stretch;background:var(--sep);margin:2px 3px}
+.gtool .spacer{flex:1 1 auto}
+.fchip{border:1px solid var(--border);background:var(--bg3);color:var(--text2);border-radius:9px;
+  padding:2px 8px;font-size:11px;white-space:nowrap}
+.fchip.sel{background:var(--navy);border-color:var(--navy);color:var(--on-dark);font-weight:600}
+.cbx{font-size:11.5px;color:var(--text);white-space:nowrap}
+.shown{font-size:11px;font-weight:600;color:var(--text2)}
+.sorted{font-size:11px;color:var(--text3)}
+.picked{font-size:11px;color:var(--info)}
+
 table.g{width:calc(100% - 24px);margin:0 12px 8px;border-collapse:collapse;font-size:12px}
-.g th{background:var(--bg2);text-align:left;font-weight:600;padding:5px 8px;border-bottom:1px solid var(--border)}
+.g th{background:var(--navy);color:var(--on-dark);text-align:left;font-weight:600;font-size:11.5px;
+  padding:5px 8px;border-right:1px solid var(--navy-light);white-space:nowrap}
+.g th.num{text-align:right}
+.g th .ar{opacity:.95;margin-left:4px}
 .g td{padding:6px 8px;border-bottom:1px solid var(--sep);vertical-align:top}
+.g td.num{text-align:right;color:var(--text2);font-variant-numeric:tabular-nums}
 .g tr.sel td{background:var(--info-soft)}
+.g tr.pick td{background:#D9E6FA}
+.g tr.off td{opacity:.55}
+.g tr.grp td{background:var(--bg3);border-bottom:1px solid var(--border);padding:4px 8px}
+.g tr.grp b{color:var(--navy);font-size:12.5px}
+.g tr.grp .cnt{color:var(--text2);font-size:11.5px;margin-left:8px}
 .mono{font-family:var(--mono)}
 .rm{color:var(--err);text-decoration:line-through;background:var(--err-soft)}
 .add{color:var(--ok);background:var(--ok-soft)}
+.br{color:var(--text3);font-size:10.5px}
 .vt{font-size:11px;color:var(--text3)}
 .sb{display:inline-block;border-radius:8px;padding:1px 7px;border:1px solid var(--ok-border);background:var(--ok-soft);color:var(--ok);font-size:11px;font-weight:600}
-.found{margin:0 12px 12px;padding:8px;border:2px solid var(--new);border-radius:6px;background:var(--bg2);display:grid;gap:6px;position:relative}
+.sb.i{border-color:var(--info-border);background:var(--info-soft);color:var(--info)}
+.sb.w{border-color:var(--warn-border);background:var(--warn-soft);color:var(--warn)}
+.sb.n{border-color:var(--border);background:var(--bg3);color:var(--text2)}
+.sb.e{border-color:var(--err-border);background:var(--err-soft);color:var(--err)}
+.fmt{display:inline-block;border:1px solid var(--input);border-radius:3px;padding:0 5px;font-size:10.5px;color:var(--text2);margin-top:3px}
+.found{margin:0 12px 12px;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);display:grid;gap:6px;position:relative}
 .found .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .found .t{font-size:12px;font-weight:600}
 .found .c{font-size:10.5px;color:var(--text3)}
 .box{background:var(--card);border:1px solid var(--input);border-radius:4px;padding:4px 6px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;min-height:54px;line-height:1.45}
 .box .hl{background:var(--info-soft)}
 .btns{display:flex;gap:6px}
-.ctx{position:absolute;right:220px;top:-58px;background:var(--card);border:1px solid var(--input);box-shadow:0 4px 12px rgba(16,32,48,.2);padding:3px 0;font-size:12px}
-.ctx div{padding:4px 22px 4px 12px}
-.ctx div:hover{background:var(--info-soft)}
+.menu{width:300px;max-width:100%;background:var(--card);border:1px solid var(--input);box-shadow:0 4px 12px rgba(16,32,48,.2);padding:3px 0;font-size:12px}
+.menu div{padding:4px 12px;display:flex;justify-content:space-between;gap:24px}
+.menu div.new{background:var(--ok-soft)}
+.menu .k{color:var(--text3);font-size:11px}
+.menu hr{border:0;border-top:1px solid var(--sep);margin:3px 0}
+.pop{width:260px;max-width:100%;background:var(--card);border:1px solid var(--input);border-radius:8px;padding:8px;
+  box-shadow:0 4px 12px rgba(16,32,48,.2);display:grid;gap:5px}
+.pop .ph{font-size:11.5px;font-weight:600;color:var(--text2)}
 .log{background:var(--navy-dark);border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--log-text);display:grid;gap:3px}
 .log .h{font-family:var(--ui);font-weight:600;font-size:11.5px;margin-bottom:3px}
 .log .d{color:var(--log-dim)}
@@ -86,120 +132,295 @@ table.g{width:calc(100% - 24px);margin:0 12px 8px;border-collapse:collapse;font-
 .foot{border-top:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pbtn{background:var(--navy);color:#FFFFFF;padding:7px 18px;border-radius:4px}
 .obtn{border:1px solid var(--navy);color:var(--navy);padding:6px 16px;border-radius:4px;margin-right:8px}
-.sec .st{position:relative}
-.recent{margin:0 12px 8px auto;width:360px;background:var(--card);border:2px solid var(--new);border-radius:8px;padding:6px;box-shadow:0 4px 12px rgba(16,32,48,.2);display:grid;gap:2px}
-.rh{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:var(--text2);margin-bottom:4px}
-.ri{font-family:var(--mono);font-size:12px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ri.sel{background:var(--info-soft)}
 .hint{font-size:10.5px;color:var(--text3);line-height:1.4}
 ul{margin:0;padding-left:18px;line-height:1.6;max-width:80ch}
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
 </style>
 
 <div class="page">
   <header>
-    <h1>Sheet Text Replace <span class="muted" style="font-weight:400;font-size:14px">v1.3.0 · plugin 7.25.0</span></h1>
-    <p class="muted">Your last search (Find, Replace with, Prefix, Suffix and options) is now kept, even after Revit closes, and the last 10 can be picked again from <b>Recent</b>. <span class="sample">Sample data: sheets, views and notes are made up.</span></p>
+    <h1>Sheet Text Replace <span class="muted" style="font-weight:400;font-size:14px">v1.5.0 · plugin 8.9.0</span></h1>
+    <p class="muted">The <b>preview grid is an advanced grid</b> now. Above it sits a toolbar: a filter box, status chips with counts, <b>Group by view</b>, <b>Compact</b>, a <b>Columns ▾</b> chooser and the two exports. Every heading sorts, several rows can be picked at once and ticked with the space bar, and a row grows to fit the whole note instead of being cut off after one line. Finding and replacing itself is unchanged. <span class="sample">Sample data: sheets, views and notes are made up.</span></p>
   </header>
 
   <section>
-    <h2>Tool window <span class="tag">NEW: search kept + Recent</span></h2>
+    <h2>The new toolbar, above the grid <span class="tag">NEW</span></h2>
+    <p class="muted" style="margin-bottom:8px">Everything on it only changes <em>what the grid shows</em> — no note is touched. The ticks of rows a filter hides are kept, so hiding rows never changes what Apply will do.</p>
+    <div class="frame">
+      <div class="win" style="width:916px">
+        <div class="st" style="padding:10px 12px 4px">Preview <small>7 matching note(s) · only ticked rows are applied · double-click a row to show it in Revit</small>
+          <span class="spacer" style="flex:1"></span>
+          <span class="shown">7 rows</span><span class="sorted">sorted by Matches ↓</span>
+        </div>
+        <div class="gtool">
+          <div class="in" style="width:190px;font-family:var(--ui);color:var(--text3)">filter the rows…</div>
+          <div class="rule"></div>
+          <span class="fchip sel">All&nbsp; 7</span>
+          <span class="fchip">Will change&nbsp; 5</span>
+          <span class="fchip">Excluded&nbsp; 1</span>
+          <span class="fchip">Cannot change&nbsp; 1</span>
+          <span class="spacer"></span>
+          <span class="cbx">☐ Group by view</span>
+          <span class="cbx">☐ Compact</span>
+          <span class="sbtn">Columns (2) ▾</span>
+          <div class="rule"></div>
+          <span class="sbtn">Copy table</span>
+          <span class="sbtn">Export CSV…</span>
+        </div>
+      </div>
+    </div>
+    <ul style="margin-top:10px">
+      <li><b>Filter box</b> — keeps only the rows whose view name, current text, new text or status badge contains what you type.</li>
+      <li><b>Status chips</b> — one at a time, each with its count. Before Apply: <i>All</i>, <i>Will change</i>, <i>Excluded</i>, <i>Cannot change</i>. After Apply the chips become <i>All</i>, <i>Changed</i>, <i>Skipped</i>, <i>Failed</i>.</li>
+      <li><b>Group by view</b> — a collapsible header per view, each with its own <i>Tick / untick all</i>.</li>
+      <li><b>Compact</b> — every row one line high, for scanning many matches. Off, a row is as tall as the note needs.</li>
+      <li><b>Columns ▾</b> — switches the <i>Matches</i>, <i>Size</i> and <i>Note id</i> columns on, and holds <i>Reset the grid</i>.</li>
+      <li><b>Copy table</b> / <b>Export CSV…</b> — the shown rows as a table: ticked, view, view type, matches, lines, characters, current text, new text, status, note id.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Tool window, all three extra columns on, sorted by Matches <span class="tag">NEW: advanced grid</span></h2>
     <div class="frame">
       <div class="win">
         <div class="tbar">Sheet Text Replace</div>
-        <div class="hdr"><div><b>Sheet Text Replace</b><span class="s">Find and replace text notes in selected views on a sheet</span></div><span class="badge">v1.3.0</span></div>
+        <div class="hdr"><div><b>Sheet Text Replace</b><span class="s">Find and replace text notes on a sheet, or in a single view</span></div><span class="badge">v1.5.0</span></div>
         <div class="body">
           <div class="lbl">SUMMARY <span class="phase">BEFORE APPLY</span></div>
           <div class="cards">
-            <div class="mc"><span>Views checked</span><b>4/5</b></div>
-            <div class="mc"><span>Text notes scanned</span><b>23</b></div>
-            <div class="mc"><span>Matches found</span><b style="color:var(--info)">3</b></div>
-            <div class="mc"><span>Will change</span><b style="color:var(--ok)">3</b></div>
-            <div class="mc"><span>Excluded by you</span><b>0</b></div>
-            <div class="mc"><span>Will skip</span><b style="color:var(--warn)">0</b></div>
+            <div class="mc"><span>Views checked</span><b>4/6</b></div>
+            <div class="mc"><span>Text notes scanned</span><b>31</b></div>
+            <div class="mc"><span>Matches found</span><b style="color:var(--info)">7</b></div>
+            <div class="mc"><span>Will change</span><b style="color:var(--ok)">5</b></div>
+            <div class="mc"><span>Excluded by you</span><b>1</b></div>
+            <div class="mc"><span>Will skip</span><b style="color:var(--warn)">1</b></div>
           </div>
 
           <div class="two">
             <div class="sec">
-              <div class="st" style="justify-content:space-between">Sheet &amp; Views <span class="sbtn">⟳ Refresh</span></div>
+              <div class="st" style="justify-content:space-between">Scope &amp; Views <span class="sbtn">⟳ Refresh</span></div>
               <div class="fld">
-                <span class="fl">Sheet</span>
-                <div class="in" style="font-family:var(--ui);justify-content:space-between">A-201 - Roof Plan Details <span>▾</span></div>
+                <span class="fl">Sheet or view</span>
+                <div class="in" style="font-family:var(--ui);justify-content:space-between">A-204 – Parapet Details <span>▾</span></div>
+                <div class="hint">Picked by you.</div>
                 <span class="fl" style="margin-top:6px">Views on this sheet</span>
-                <div><span class="sbtn">Views… (4/5) ▾</span></div>
-                <div class="chips"><span class="chip">Sheet 1/1</span><span class="chip">Floor Plan 1/1</span><span class="chip">Detail 2/2</span></div>
+                <div><span class="sbtn">Views… (4/6) ▾</span></div>
+                <div class="chips"><span class="chip">Detail 2/3</span><span class="chip">Drafting 1/1</span><span class="chip">Sheet (no view) 1/1</span></div>
               </div>
             </div>
             <div class="sec">
-              <div class="st" style="justify-content:space-between">Find &amp; Replace <span class="sbtn on">Recent (3) ▾ <span class="tag">NEW</span></span></div>
-              <div class="recent">
-                <div class="rh"><span>Recent searches (newest first)</span><span class="sbtn">Clear list</span></div>
-                <div class="ri sel">MEMBRANE  →  MEMBRANE TYPE 2</div>
-                <div class="ri">FFL  →  FINISHED FLOOR LEVEL  ·  Whole word</div>
-                <div class="ri">REF\.\s*(\d+)  →  SEE DWG $1  ·  Regex</div>
-              </div>
+              <div class="st" style="justify-content:space-between">Find &amp; Replace <span class="sbtn">Recent (3) ▾</span></div>
               <div class="fld">
                 <div class="row2"><span class="fl">Find</span><span class="fl">Replace with</span></div>
                 <div class="row2"><div class="in">MEMBRANE</div><div class="in">MEMBRANE TYPE 2</div></div>
                 <div class="row2"><span class="fl">Prefix</span><span class="fl">Suffix</span></div>
                 <div class="row2"><div class="in"></div><div class="in"></div></div>
                 <div class="muted" style="font-size:12px">☐ Match case &nbsp; ☐ Whole word &nbsp; ☐ Regex &nbsp; ☑ Trim spaces</div>
-                <div class="hint">Find, Replace with, Prefix, Suffix and the options are kept for next time, even after Revit is closed. Recent lists the last 10. <span class="tag">NEW</span></div>
+                <div class="hint">Only the found text is replaced, so bold, italic, underline and lists in the rest of the note are kept.</div>
               </div>
             </div>
           </div>
 
           <div class="sec">
-            <div class="st">Preview <small>3 matching note(s) · only ticked rows are applied · double-click a row to show it in Revit</small></div>
+            <div class="st">Preview <small>7 matching note(s) · only ticked rows are applied · double-click a row to show it in Revit</small>
+              <span style="flex:1"></span>
+              <span class="shown">7 rows</span><span class="sorted">sorted by Matches ↓</span><span class="picked">2 rows picked</span>
+            </div>
+            <div class="gtool">
+              <div class="in" style="width:190px;font-family:var(--ui);color:var(--text3)">filter the rows…</div>
+              <div class="rule"></div>
+              <span class="fchip sel">All&nbsp; 7</span>
+              <span class="fchip">Will change&nbsp; 5</span>
+              <span class="fchip">Excluded&nbsp; 1</span>
+              <span class="fchip">Cannot change&nbsp; 1</span>
+              <span class="spacer"></span>
+              <span class="cbx">☐ Group by view</span>
+              <span class="cbx">☐ Compact</span>
+              <span class="sbtn on">Columns (3) ▾</span>
+              <div class="rule"></div>
+              <span class="sbtn">Copy table</span>
+              <span class="sbtn">Export CSV…</span>
+            </div>
             <table class="g">
-              <thead><tr><th style="width:30px">☑</th><th>View</th><th>Current text</th><th>New text</th><th style="width:110px">Status</th></tr></thead>
+              <thead><tr>
+                <th style="width:30px">☑</th>
+                <th>View</th>
+                <th class="num" style="width:72px">Matches <span class="ar">↓</span></th>
+                <th>Current text</th>
+                <th>New text</th>
+                <th class="num" style="width:92px">Size</th>
+                <th style="width:150px">Status</th>
+                <th class="num" style="width:88px">Note id</th>
+              </tr></thead>
               <tbody>
-                <tr><td>☑</td><td>Roof Plan - Level 4 <span class="vt">Floor Plan</span></td><td class="mono">ROOF <span class="rm">MEMBRANE</span> ON INSULATION…</td><td class="mono">ROOF <span class="add">MEMBRANE TYPE 2</span> ON INSULATION…</td><td><span class="sb">Will change</span></td></tr>
-                <tr class="sel"><td>☑</td><td>Parapet Detail 3 <span class="vt">Detail</span></td><td class="mono">1. <span class="rm">MEMBRANE</span> TURNED UP 150 MIN…</td><td class="mono">1. <span class="add">MEMBRANE TYPE 2</span> TURNED UP 150 MIN…</td><td><span class="sb">Will change</span></td></tr>
-                <tr><td>☑</td><td>Gutter Detail 1 <span class="vt">Detail</span></td><td class="mono">LAP <span class="rm">MEMBRANE</span> INTO GUTTER</td><td class="mono">LAP <span class="add">MEMBRANE TYPE 2</span> INTO GUTTER</td><td><span class="sb">Will change</span></td></tr>
+                <tr class="pick"><td>☑</td><td>Parapet Detail 3 <span class="vt">Detail</span></td><td class="num">3</td>
+                    <td class="mono">1. <span class="rm">MEMBRANE</span> TURNED UP 150 MIN<span class="br"> ↵</span><br>2. <span class="rm">MEMBRANE</span> LAP 100<span class="br"> ↵</span><br>3. <span class="rm">MEMBRANE</span> TO SPEC J40</td>
+                    <td class="mono">1. <span class="add">MEMBRANE TYPE 2</span> TURNED UP 150 MIN<span class="br"> ↵</span><br>2. <span class="add">MEMBRANE TYPE 2</span> LAP 100<span class="br"> ↵</span><br>3. <span class="add">MEMBRANE TYPE 2</span> TO SPEC J40<div class="fmt">Bold kept</div></td>
+                    <td class="num">3 L · 86 ch</td><td><span class="sb">Will change</span></td><td class="num mono">842113</td></tr>
+                <tr class="pick"><td>☑</td><td>Parapet Detail 4 <span class="vt">Detail</span></td><td class="num">2</td>
+                    <td class="mono">LAP <span class="rm">MEMBRANE</span> INTO GUTTER,<span class="br"> ↵</span><br><span class="rm">MEMBRANE</span> DRESSED 75 UP</td>
+                    <td class="mono">LAP <span class="add">MEMBRANE TYPE 2</span> INTO GUTTER,<span class="br"> ↵</span><br><span class="add">MEMBRANE TYPE 2</span> DRESSED 75 UP</td>
+                    <td class="num">2 L · 52 ch</td><td><span class="sb">Will change</span></td><td class="num mono">842190</td></tr>
+                <tr class="sel"><td>☑</td><td>Parapet Setting Out <span class="vt">Drafting</span></td><td class="num">1</td>
+                    <td class="mono"><span class="rm">MEMBRANE</span> UPSTAND — SEE DETAIL 3</td>
+                    <td class="mono"><span class="add">MEMBRANE TYPE 2</span> UPSTAND — SEE DETAIL 3</td>
+                    <td class="num">1 L · 34 ch</td><td><span class="sb">Will change</span></td><td class="num mono">843006</td></tr>
+                <tr><td>☑</td><td>A-204 <span class="vt">Sheet (no view)</span></td><td class="num">1</td>
+                    <td class="mono">NOTE: <span class="rm">MEMBRANE</span> BY OTHERS</td>
+                    <td class="mono">NOTE: <span class="add">MEMBRANE TYPE 2</span> BY OTHERS</td>
+                    <td class="num">1 L · 28 ch</td><td><span class="sb">Will change</span></td><td class="num mono">840977</td></tr>
+                <tr><td>☑</td><td>Parapet Detail 3 <span class="vt">Detail</span></td><td class="num">1</td>
+                    <td class="mono">PRIME BEFORE <span class="rm">MEMBRANE</span></td>
+                    <td class="mono">PRIME BEFORE <span class="add">MEMBRANE TYPE 2</span></td>
+                    <td class="num">1 L · 24 ch</td><td><span class="sb">Will change</span></td><td class="num mono">842140</td></tr>
+                <tr class="off"><td>☐</td><td>Roof Key Legend <span class="vt">Legend</span> ⧉</td><td class="num">1</td>
+                    <td class="mono"><span class="rm">MEMBRANE</span> ROOF — TYPE 1</td>
+                    <td class="mono"><span class="add">MEMBRANE TYPE 2</span> ROOF — TYPE 1</td>
+                    <td class="num">1 L · 26 ch</td><td><span class="sb n">Excluded · also on A-201, A-301</span></td><td class="num mono">839551</td></tr>
+                <tr><td>☐</td><td>Parapet Detail 2 <span class="vt">Detail</span> 🔒</td><td class="num">1</td>
+                    <td class="mono">SET <span class="rm">MEMBRANE</span> IN ADHESIVE</td>
+                    <td class="mono">SET <span class="add">MEMBRANE TYPE 2</span> IN ADHESIVE</td>
+                    <td class="num">1 L · 29 ch</td><td><span class="sb w">Owned by A.KHAN</span></td><td class="num mono">841802</td></tr>
               </tbody>
             </table>
+            <p class="hint" style="margin:0 12px 8px">Click a column heading to sort (A→Z, Z→A, then the order they were read). Ctrl-click or Shift-click picks several rows; Space ticks them, Enter shows one in Revit, Ctrl+C copies them as a table. Right-click a row for the same actions. <span class="tag">NEW</span></p>
 
             <div class="found">
-              <div class="ctx" title="Right-click menu on a preview row"><div>Copy full text <span class="tag">NEW</span></div></div>
               <div class="hd">
-                <div><div class="t">Found text <span class="tag">NEW</span></div><div class="c">Parapet Detail 3 · 4 lines · 131 characters</div></div>
-                <div class="btns"><span class="sbtn on">Copy text</span><span class="sbtn on">Copy new text</span><span class="sbtn on">Copy all found</span></div>
+                <div><div class="t">Found text</div><div class="c">Parapet Setting Out · 1 line · 34 characters</div></div>
+                <div class="btns"><span class="sbtn">Copy text</span><span class="sbtn">Copy new text</span><span class="sbtn">Copy all found</span></div>
               </div>
-<div class="box">1. <span class="hl">MEMBRANE</span> TURNED UP 150 MIN ABOVE FINISHED ROOF LEVEL
-2. METAL CAPPING FIXED AT 450 CTRS
-3. 100 THK INSULATION, FALL 1:80
-4. SEE SPEC SECTION J40</div>
+<div class="box"><span class="hl">MEMBRANE</span> UPSTAND — SEE DETAIL 3</div>
             </div>
           </div>
 
           <div class="log">
             <div class="h">Activity Log</div>
-            <div class="n"><span class="d">10:42:04</span> Info     Last search restored: MEMBRANE  →  MEMBRANE TYPE 2</div>
-            <div><span class="d">10:42:05</span> Info     Sheet A-201 - Roof Plan Details: 4 view(s) in 2 type(s) plus notes placed on the sheet itself, 23 text note(s).</div>
-            <div><span class="d">10:42:31</span> Info     Copied the whole text of the note in Parapet Detail 3 (131 characters).</div>
+            <div><span class="d">09:14:02</span> Info     Sheet Text Replace opened. 48 sheet(s) and 312 view(s) that can hold text notes.</div>
+            <div><span class="d">09:14:02</span> Info     Last search restored: MEMBRANE  →  MEMBRANE TYPE 2</div>
+            <div><span class="d">09:14:08</span> Info     Sheet A-204 – Parapet Details: 5 view(s) in 3 type(s) plus notes placed on the sheet itself, 31 text note(s).</div>
+            <div><span class="d">09:14:08</span> Warning  Parapet Detail 2 is owned by A.KHAN: its notes will be skipped.</div>
+            <div><span class="d">09:14:08</span> Warning  Roof Key Legend is also on A-201, A-301: its notes start unticked.</div>
+            <div class="n"><span class="d">09:14:40</span> Info     Ticked 2 row(s).</div>
+            <div class="n"><span class="d">09:14:52</span> Info     Copied the preview table: 7 row(s), 10 columns.</div>
           </div>
         </div>
-        <div class="foot"><span class="muted">3 changes will be made in one undoable transaction</span><span><span class="obtn">Close</span><span class="pbtn">Apply</span></span></div>
+        <div class="foot"><span class="muted">5 changes will be made in one undoable transaction</span><span><span class="obtn">Close</span><span class="pbtn">Apply</span></span></div>
       </div>
     </div>
   </section>
 
   <section>
-    <h2>What changed in 1.3.0</h2>
+    <h2>Grouped by view, filtered to “Will change”, compact rows <span class="tag">NEW</span></h2>
+    <p class="muted" style="margin-bottom:8px">The same seven matches with <b>Group by view</b> and <b>Compact</b> ticked and the <i>Will change</i> chip picked. The header count is the matches in that view; <b>Tick / untick all</b> works on that view's rows alone. Two rows are hidden by the chip, and they keep their ticks.</p>
+    <div class="frame">
+      <div class="win" style="width:916px">
+        <div class="st" style="padding:10px 12px 4px">Preview <small>7 matching note(s) · only ticked rows are applied</small>
+          <span style="flex:1"></span><span class="shown">5 of 7 rows shown</span><span class="sorted">sorted by View ↑</span>
+        </div>
+        <div class="gtool">
+          <div class="in" style="width:190px;font-family:var(--ui);color:var(--text3)">filter the rows…</div>
+          <span class="sbtn" style="width:24px;justify-content:center">✕</span>
+          <div class="rule"></div>
+          <span class="fchip">All&nbsp; 7</span>
+          <span class="fchip sel">Will change&nbsp; 5</span>
+          <span class="fchip">Excluded&nbsp; 1</span>
+          <span class="fchip">Cannot change&nbsp; 1</span>
+          <span class="spacer"></span>
+          <span class="cbx">☑ Group by view</span>
+          <span class="cbx">☑ Compact</span>
+          <span class="sbtn">Columns ▾</span>
+          <div class="rule"></div>
+          <span class="sbtn">Copy table</span>
+          <span class="sbtn">Export CSV…</span>
+        </div>
+        <table class="g">
+          <thead><tr><th style="width:30px">☑</th><th>View <span class="ar">↑</span></th><th>Current text</th><th>New text</th><th style="width:150px">Status</th></tr></thead>
+          <tbody>
+            <tr class="grp"><td colspan="5">▾ <b>A-204 · Sheet (no view)</b><span class="cnt">1 match(es)</span> <span class="sbtn" style="height:20px;margin-left:10px">Tick / untick all</span></td></tr>
+            <tr><td>☑</td><td>A-204 <span class="vt">Sheet (no view)</span></td><td class="mono">NOTE: <span class="rm">MEMBRANE</span> BY OTHERS</td><td class="mono">NOTE: <span class="add">MEMBRANE TYPE 2</span> BY OTHERS</td><td><span class="sb">Will change</span></td></tr>
+
+            <tr class="grp"><td colspan="5">▾ <b>Parapet Detail 3 · Detail</b><span class="cnt">2 match(es)</span> <span class="sbtn" style="height:20px;margin-left:10px">Tick / untick all</span></td></tr>
+            <tr><td>☑</td><td>Parapet Detail 3 <span class="vt">Detail</span></td><td class="mono">1. <span class="rm">MEMBRANE</span> TURNED UP 150 MIN<span class="br"> ↵</span>…</td><td class="mono">1. <span class="add">MEMBRANE TYPE 2</span> TURNED UP 150 MIN<span class="br"> ↵</span>…</td><td><span class="sb">Will change</span></td></tr>
+            <tr><td>☑</td><td>Parapet Detail 3 <span class="vt">Detail</span></td><td class="mono">PRIME BEFORE <span class="rm">MEMBRANE</span></td><td class="mono">PRIME BEFORE <span class="add">MEMBRANE TYPE 2</span></td><td><span class="sb">Will change</span></td></tr>
+
+            <tr class="grp"><td colspan="5">▾ <b>Parapet Detail 4 · Detail</b><span class="cnt">1 match(es)</span> <span class="sbtn" style="height:20px;margin-left:10px">Tick / untick all</span></td></tr>
+            <tr><td>☑</td><td>Parapet Detail 4 <span class="vt">Detail</span></td><td class="mono">LAP <span class="rm">MEMBRANE</span> INTO GUTTER,<span class="br"> ↵</span>…</td><td class="mono">LAP <span class="add">MEMBRANE TYPE 2</span> INTO GUTTER,<span class="br"> ↵</span>…</td><td><span class="sb">Will change</span></td></tr>
+
+            <tr class="grp"><td colspan="5">▸ <b>Parapet Setting Out · Drafting</b><span class="cnt">1 match(es)</span> <span class="sbtn" style="height:20px;margin-left:10px">Tick / untick all</span></td></tr>
+          </tbody>
+        </table>
+        <p class="hint" style="margin:0 12px 10px">The last group is drawn collapsed: a header can be folded away with its arrow.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="side">
+    <div>
+      <h2>Columns ▾ <span class="tag">NEW</span></h2>
+      <div class="frame">
+        <div class="pop">
+          <div class="ph">Extra columns</div>
+          <div>☑ Matches</div>
+          <div>☑ Size (lines · characters)</div>
+          <div>☑ Note id</div>
+          <hr style="border:0;border-top:1px solid var(--sep);margin:2px 0">
+          <div class="hint">Click a column heading to sort: A→Z, Z→A, then back to the order they were read.</div>
+          <div><span class="sbtn">Reset the grid</span></div>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:6px"><b>Reset the grid</b> puts it back to no filter, no grouping, no extra columns and the order the notes were read.</p>
+    </div>
+    <div>
+      <h2>Right-click a row <span class="tag">NEW: more actions</span></h2>
+      <div class="frame">
+        <div class="menu">
+          <div class="new"><span>Tick picked rows</span><span class="k">Space</span></div>
+          <div class="new"><span>Untick picked rows</span><span class="k"></span></div>
+          <div class="new"><span>Tick these rows only</span><span class="k"></span></div>
+          <div class="new"><span>Swap ticks on the shown rows</span><span class="k"></span></div>
+          <hr>
+          <div class="new"><span>Show this note in Revit</span><span class="k">Enter</span></div>
+          <hr>
+          <div><span>Copy full text</span><span class="k"></span></div>
+          <div class="new"><span>Copy picked rows as a table</span><span class="k">Ctrl+C</span></div>
+          <div class="new"><span>Copy the whole table</span><span class="k"></span></div>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:6px">Green rows are new in 1.5.0; <b>Copy full text</b> was already there.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What changed in 1.5.0</h2>
     <ul>
-      <li><b>Search kept for next time</b>: Find, Replace with, Prefix, Suffix and the four options are saved when the window closes and after Apply, and filled in again when the tool opens, even after Revit is restarted.</li>
-      <li><b>Recent ▾</b> on the Find &amp; Replace card lists the last 10 searches. Click one to reuse it; <b>Clear list</b> forgets them.</li>
-      <li>Saved in %AppData%\Revit26_Plugin_Revised\SheetTextReplace\settings.json.</li>
-      <li><b>Fixed:</b> a second request sent before Revit ran the first (for example a quick double-click while a sheet was loading) no longer replaces the first one and leaves the window busy; it is refused with a message in the log. <span class="tag">FIX</span></li>
+      <li><b>A row filter box and status chips.</b> The box matches the view name, the current text, the new text and the status badge. One chip at a time, each showing its count: before Apply <i>All</i> / <i>Will change</i> / <i>Excluded</i> / <i>Cannot change</i>, after Apply <i>All</i> / <i>Changed</i> / <i>Skipped</i> / <i>Failed</i>. The ✕ button next to the box clears both.</li>
+      <li><b>Group by view.</b> A collapsible header per view with its match count and a <i>Tick / untick all</i> button for that view's rows.</li>
+      <li><b>Sortable headings.</b> Click <i>View</i>, <i>Matches</i>, <i>Current text</i>, <i>New text</i>, <i>Size</i>, <i>Status</i> or <i>Note id</i>: A→Z, then Z→A, then back to the order the notes were read. The line above the grid says what it is sorted by.</li>
+      <li><b>Three extra columns</b>, off by default, from <b>Columns ▾</b>: <i>Matches</i> (how many times the found text occurs in the note), <i>Size</i> (lines · characters) and <i>Note id</i> (paste it into Revit's Select by ID).</li>
+      <li><b>Several rows at once.</b> Ctrl-click and Shift-click pick rows; <b>Space</b> ticks or unticks them, <b>Enter</b> shows one in Revit, <b>Ctrl+C</b> copies them as a table. The right-click menu adds <i>Tick / Untick picked rows</i>, <i>Tick these rows only</i>, <i>Swap ticks on the shown rows</i>, <i>Show this note in Revit</i>, <i>Copy picked rows as a table</i> and <i>Copy the whole table</i>.</li>
+      <li><b>Copy table</b> and <b>Export CSV…</b> write the shown rows with ten columns: ticked, view, view type, matches, lines, characters, current text, new text, status, note id. The CSV is UTF-8 with a BOM, so Excel reads the ↵ and · characters.</li>
+      <li><b>Compact</b> puts every row on one line. With it off, a row is now as tall as the note needs — a note of several lines used to be cut off after the first.</li>
+      <li><b>The header tick box and <i>Copy all found</i> work on the rows that are shown.</b> Rows a filter hides keep their ticks, so filtering never changes what Apply will do. With no filter on, both behave exactly as before.</li>
+      <li><b>The grid set-up is kept for next time</b> — grouping, compact, the extra columns, the chip and the sorted column — in the same settings.json as the search (format version 2; a version-1 file opens with the grid at its old plain look).</li>
+      <li><b>Nothing about finding and replacing changed.</b> Same matching, same prefix and suffix, same trim, same formatting kept, same skip reasons, one undoable transaction.</li>
     </ul>
   </section>
+
   <section>
-    <h2>Earlier, in 1.2.0</h2>
+    <h2>Earlier, in 1.4.0</h2>
     <ul>
-      <li><b>Found text</b> area under the preview grid: click a row and every line of that note shows, with its view, line count and character count. Select part of it and press Ctrl+C, or use the buttons.</li>
-      <li><b>Copy text</b>: the whole current text of the picked note. <b>Copy new text</b>: the whole text after Apply. <b>Copy all found</b>: every note in the preview, separated by a blank line.</li>
-      <li><b>Copy full text</b> on the right-click menu of each preview row.</li>
-      <li>Each copy is written to the Activity Log. Copying only reads; the model does not change.</li>
+      <li><b>A single view is a scope of its own.</b> Started from a plan, section, elevation, detail, drafting view or legend, the tool asks <i>"Work on the active view alone?"</i> — <b>Yes</b> loads that view, <b>No</b> opens the window with nothing picked, <b>Cancel</b> closes it. Started on a sheet, nothing changes.</li>
+      <li><b>The picker lists sheets and views</b>, so the scope can be changed without reopening the tool. Its label is <b>Sheet or view</b>, and the card is <b>Scope &amp; Views</b>.</li>
+      <li>A model with no sheets can be used; only a model with neither sheets nor text-capable views is refused.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Earlier, in 1.3.0 and 1.2.0</h2>
+    <ul>
+      <li><b>1.3.0 — Search kept for next time</b>: Find, Replace with, Prefix, Suffix and the four options are saved and filled in again, even after Revit is restarted, and <b>Recent ▾</b> lists the last 10 searches. Saved in %AppData%\Revit26_Plugin_Revised\SheetTextReplace\settings.json.</li>
+      <li><b>1.2.0 — Found text</b> area under the grid: click a row and every line of that note shows, with its view, line count and character count, plus <b>Copy text</b>, <b>Copy new text</b>, <b>Copy all found</b> and <b>Copy full text</b> on the row's right-click menu.</li>
     </ul>
   </section>
 </div>

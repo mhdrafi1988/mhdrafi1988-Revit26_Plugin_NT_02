@@ -1,0 +1,384 @@
+<title>Sheet Auto Rearrange V031</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- UI preview (CLAUDE.md "UI previews"): Sheet Auto Rearrange 31.0.0 (V031) — new version next to V030. Plugin 8.1.0.
+     Shown: the V031 window with the new Order tab open (presets, view order, Group by view type, groups with a
+     placement rule each and their views; drag the handle or use the arrows), the live preview reacting to it,
+     and the Rearrange dropdown (V031, V030, V029, V028). The preview's packing is a simplified illustration.
+     Mirrors: Menu/Sheet/SheetAutoRearrange_V031/UI/Views/SheetAutoRearrangeWindow.xaml
+              (+ UI/ViewModels/SheetAutoRearrangeViewModel.Order.cs, Core/Services/SheetOrderPackingService.cs,
+              Menu/00_Push_Button_Menu_items/Ribbon/SheetToolsRibbon.cs; version from Shared/Services/ToolCatalog.cs).
+     Artifact: https://claude.ai/artifact/97qsDqTRjGs7rJ4NViLwU8 (republish to this URL on every update)
+     Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
+<style>
+/* Layout: one column page; the fixed-width WPF window scrolls inside its own frame. */
+:root{
+  color-scheme:light;
+  --page:#E9EDF1; --window:#F3F5F7; --card:#FFFFFF; --border:#D6DCE3; --input:#B5C2CF; --sep:#E6EAEF;
+  --navy:#1E3A5F; --navy-dark:#14283F; --navy-light:#2C4A6E; --on-dark:#EAF1F8;
+  --text:#1A2B3C; --text2:#5B7185; --text3:#8FA3B8; --bg2:#ECEFF3; --bg3:#E1E6EC;
+  --blue:#2D6CDF; --info:#1F5FBF; --info-soft:#E6EEFB; --info-border:#A9C3EE;
+  --ok:#2E7D4F; --ok-soft:#E6F4EC; --ok-border:#9FCFB2;
+  --warn:#9A5B00; --warn-soft:#FDF1E1; --warn-border:#E8B66B;
+  --err:#B23A35; --log-dim:#7E94AA; --log-ok:#4CC18A;
+  --view-fill:#EAF1F8; --sheet:#FFFFFF;
+  --ui:'Segoe UI',system-ui,-apple-system,sans-serif; --mono:Consolas,'Cascadia Mono',Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--ui);font-size:12.5px;
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:1192px;margin:0 auto;display:grid;gap:22px}
+.page>*{min-width:0}
+h1{font-size:20px;margin:0 0 4px;font-weight:600;text-wrap:balance}
+h2{font-size:14px;margin:0 0 8px;font-weight:600;text-wrap:balance}
+p{margin:0;line-height:1.5;max-width:78ch}
+ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
+.muted{color:var(--text2)}
+.tag{display:inline-block;background:var(--ok);color:#FFFFFF;font-size:10px;font-weight:600;letter-spacing:.04em;
+  padding:1px 6px;border-radius:3px;vertical-align:middle;margin-left:6px}
+.tag.p{background:var(--warn)}
+.sample{display:inline-block;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-border);border-radius:3px;padding:2px 8px;font-size:11.5px;margin-top:6px}
+.frame{overflow-x:auto;padding-bottom:4px}
+
+/* Window */
+.win{width:1160px;background:var(--window);border:1px solid var(--navy-dark);box-shadow:0 8px 24px rgba(16,32,48,.22)}
+.tb{background:var(--card);border-bottom:1px solid var(--border);padding:6px 10px;display:flex;justify-content:space-between;font-size:12px}
+.hdr{background:var(--navy);color:var(--on-dark);padding:10px 16px;display:flex;align-items:center;gap:12px}
+.hdr .t{font-size:15px;font-weight:600}
+.hdr .chip{background:var(--navy-light);border-radius:10px;padding:2px 10px;font-size:11.5px}
+.hdr .v{margin-left:auto;font-size:11.5px;color:var(--log-dim)}
+.body{display:grid;grid-template-columns:270px 1fr 330px;gap:10px;padding:10px;height:560px}
+.col{background:var(--card);border:1px solid var(--border);border-radius:6px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.col h3{margin:0;padding:9px 12px 6px;font-size:12.5px;font-weight:600;display:flex;align-items:center}
+.col h3 span{margin-left:auto;font-weight:400;color:var(--text2);font-size:11.5px}
+.inp{margin:0 12px 6px;border:1px solid var(--input);border-radius:4px;padding:4px 8px;font-size:11.5px;color:var(--text3)}
+.minis{display:flex;gap:5px;padding:0 12px 8px}
+.mini{border:1px solid var(--input);background:var(--card);border-radius:4px;padding:2px 8px;font-size:11px}
+.list{border-top:1px solid var(--sep);overflow:auto;flex:1}
+.vi{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--sep)}
+.vi small{display:block;color:var(--text2);font-size:11px;font-variant-numeric:tabular-nums}
+.cb{width:12px;height:12px;border:1px solid var(--navy);background:var(--navy);border-radius:2px}
+.cb.off{background:var(--card);border-color:var(--input)}
+.vi.off{color:var(--text3)}
+.pill{background:var(--ok-soft);color:var(--ok);border-radius:9px;padding:1px 8px;font-size:10.5px;font-weight:600}
+.pill.rm{background:var(--bg2);color:var(--text2)}
+.lf{padding:7px 12px;color:var(--text2);font-size:11px;border-top:1px solid var(--sep)}
+
+/* Preview */
+.stage{flex:1;margin:0 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;display:grid;place-items:center;min-height:0;padding:10px}
+.stage svg{max-width:100%;max-height:100%;display:block}
+.vw{fill:var(--view-fill);stroke:var(--blue);stroke-width:1.5}
+.vl{font:600 15px var(--ui);fill:var(--navy);text-anchor:middle;dominant-baseline:middle}
+.area{fill:var(--sheet);stroke:var(--input);stroke-width:1}
+.tbk{fill:var(--bg3);stroke:var(--input);stroke-width:1}
+.tbt{font:13px var(--ui);fill:var(--text2);text-anchor:middle;dominant-baseline:middle}
+.use{fill:none;stroke:var(--ok);stroke-width:1.2;stroke-dasharray:6 4}
+.stat{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px 10px;font-size:11.5px}
+.stat b{font-variant-numeric:tabular-nums}
+.note{border-radius:10px;padding:2px 10px;background:var(--info-soft);border:1px solid var(--info-border);color:var(--navy)}
+.legend{margin-left:auto;color:var(--text2);font-size:11px}
+
+/* Settings */
+.tabs{display:flex;border-bottom:1px solid var(--border);padding:0 8px}
+.tab{appearance:none;border:0;background:none;font:inherit;font-weight:600;color:var(--text2);padding:9px 10px 7px;border-bottom:2px solid transparent;cursor:pointer}
+.tab[aria-selected=true]{color:var(--navy);border-bottom-color:var(--navy)}
+.tab:focus-visible,.seg button:focus-visible,.ql button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.pane{padding:10px 12px;display:grid;gap:10px;overflow:auto;align-content:start;flex:1}
+.fl{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.ql{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ql button{appearance:none;font:inherit;font-size:11px;border:1px solid var(--input);background:var(--card);border-radius:5px;padding:5px 2px 4px;cursor:pointer;display:grid;gap:3px;justify-items:center;color:var(--text)}
+.ql button[aria-pressed=true]{border-color:var(--navy);background:var(--info-soft);font-weight:600}
+.ql svg{width:38px;height:26px}
+.ql rect{fill:var(--view-fill);stroke:var(--blue)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--input);border-radius:5px;overflow:hidden}
+.seg button{appearance:none;font:inherit;font-size:11.5px;border:0;border-left:1px solid var(--input);background:var(--card);padding:4px 2px;color:var(--text);cursor:default}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--navy);color:#FFFFFF;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pos{display:grid;grid-template-columns:repeat(3,22px);gap:3px}
+.pos i{height:16px;border:1px solid var(--input);border-radius:3px;background:var(--card)}
+.pos i.on{background:var(--navy);border-color:var(--navy)}
+.posrow{display:flex;gap:12px;align-items:center}
+.combo{border:1px solid var(--input);border-radius:4px;padding:4px 8px;display:flex;justify-content:space-between;background:var(--card)}
+.combo::after{content:"▾";color:var(--text2)}
+.hint{color:var(--text3);font-size:10.5px;line-height:1.4;margin-top:3px}
+.num{display:grid;grid-template-columns:1fr 64px;align-items:center;gap:6px}
+.num span{border:1px solid var(--input);border-radius:4px;padding:3px 7px;text-align:right;font-variant-numeric:tabular-nums}
+.box{border:1px solid var(--sep);border-radius:5px;padding:8px;display:grid;gap:6px}
+.pg{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center}
+
+.logbar{margin:0 10px 10px;background:var(--navy-dark);color:var(--on-dark);border-radius:6px;font-size:11.5px}
+.logbar summary{padding:7px 10px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.logbar summary span{color:var(--log-dim);margin-left:auto}
+.logbar pre{margin:0;padding:0 10px 8px;font-family:var(--mono);font-size:11.5px;line-height:1.55;white-space:pre-wrap}
+.logbar .d{color:var(--log-dim)} .logbar .ok{color:var(--log-ok)}
+.foot{border-top:1px solid var(--border);background:var(--card);padding:8px 12px;display:flex;align-items:center;gap:8px}
+.foot .st{color:var(--text2);font-size:11.5px;margin-right:auto}
+.btn{border:1px solid var(--input);background:var(--card);border-radius:4px;padding:5px 14px;font-size:12px}
+.pri{background:var(--navy);color:#FFFFFF;border-color:var(--navy);padding:5px 22px;font-weight:600}
+
+.menu{width:230px;background:var(--card);border:1px solid var(--input);box-shadow:0 4px 12px rgba(16,32,48,.18);font-size:12px}
+.menu div{padding:5px 8px;display:flex;align-items:center;gap:7px}
+.menu .head{background:var(--bg2);border-bottom:1px solid var(--border)}
+.menu i{width:14px;height:14px;border-radius:2px;background:var(--bg3);border:1px solid var(--input);flex:none}
+.menu .hl{background:var(--ok-soft);outline:2px solid var(--ok);outline-offset:-2px}
+.menu .gone{color:var(--text3);text-decoration:line-through}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cmp>div{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
+.cmp b{display:block;margin-bottom:4px}
+
+/* V031: Order tab */
+.pane[hidden]{display:none}
+.og{border:1px solid var(--border);border-radius:6px;background:var(--card);border-top:2px solid transparent}
+.og.drop,.ov.drop{border-top-color:var(--blue)}
+.ogh{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:5px;align-items:center;padding:4px 6px}
+.ogh b{font-weight:600}
+.h{cursor:grab;color:var(--text3);font-size:13px;user-select:none;touch-action:none}
+.ov{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;margin:0 6px 0 22px;height:24px;border-top:2px solid transparent;font-size:11.5px}
+.ar{appearance:none;font:inherit;font-size:9px;border:1px solid var(--input);background:var(--bg2);border-radius:3px;padding:1px 5px;cursor:pointer;color:var(--text)}
+.ar:focus-visible,.og select:focus-visible,.tg:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.og select{font:inherit;font-size:11px;border:1px solid var(--input);border-radius:4px;padding:1px 2px;background:var(--card);color:var(--text);width:104px}
+.tg{appearance:none;border:0;background:none;color:var(--text2);font-size:11px;cursor:pointer;padding:0 2px}
+.prow{display:grid;grid-template-columns:1fr auto auto;gap:5px;align-items:center}
+.prow+.prow{margin-top:4px}
+.prow .mini{white-space:nowrap}
+.chk{display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer}
+.chk input{margin:0;accent-color:var(--navy)}
+.seg.live button{cursor:pointer}
+.vw.res{fill:var(--ok-soft);stroke:var(--ok)}
+.vw.of{fill:#FBE8E7;stroke:var(--err)}
+.resbox{fill:none;stroke:var(--ok);stroke-width:1;stroke-dasharray:3 3}
+</style>
+
+<div class="page">
+  <header>
+    <h1>Sheet Auto Rearrange 31.0.0 <span class="tag">NEW VERSION</span></h1>
+    <p class="muted">V031 is V030 plus an <b>Order</b> tab. Green marks what is new. Drag a group or a view by its ⠿ handle (or use ▲ ▼), change a group's placement, or switch Best fit / Keep my order: the preview follows.</p>
+    <span class="sample">Sample data. Sheet, view names and sizes are made up. The preview packing here is simplified.</span>
+  </header>
+
+  <section>
+    <h2>Tool window</h2>
+    <div class="frame">
+      <div class="win">
+        <div class="tb"><span>Sheet Auto Rearrange — v31.0.0</span><span>—  ☐  ✕</span></div>
+        <div class="hdr"><span class="t">Sheet Auto Rearrange</span><span class="chip">Active Sheet: A-501 — Wall Sections</span><span class="v">v31.0.0</span></div>
+
+        <div class="body">
+          <div class="col">
+            <h3>Views on sheet <span>7 of 8 ticked</span></h3>
+            <div class="inp">&nbsp;</div>
+            <div class="minis"><span class="mini">All</span><span class="mini">None</span><span class="mini">Types ▾</span><span class="mini">Refresh</span></div>
+            <div class="list" id="left"></div>
+            <div class="lf">Unticked views are removed from the sheet on Run.</div>
+          </div>
+
+          <div class="col">
+            <h3>Live sheet preview <span>updates as you change options</span></h3>
+            <div class="stage">
+              <svg viewBox="0 0 841 594" role="img" aria-label="Sheet preview of the sample layout">
+                <rect class="area" x="0" y="0" width="841" height="594"/>
+                <rect class="tbk" x="651" y="10" width="180" height="574"/><text class="tbt" x="741" y="297">Title block</text>
+                <rect class="use" x="30" y="30" width="611" height="414"/>
+                <g id="views"></g>
+              </svg>
+            </div>
+            <div class="stat"><span><b id="nfit">7</b> fit</span><span>·</span><span><b id="nov">0</b> overflow</span><span>·</span><span><b>1</b> to remove</span>
+              <span class="note" id="note"></span></div>
+          </div>
+
+          <div class="col">
+            <div class="tabs" role="tablist">
+              <button class="tab" role="tab" aria-selected="false" data-tab="layout">Layout</button>
+              <button class="tab" role="tab" aria-selected="true" data-tab="order">Order <span class="tag" style="margin-left:2px">NEW</span></button>
+              <button class="tab" role="tab" aria-selected="false" data-tab="spacing">Spacing</button>
+              <button class="tab" role="tab" aria-selected="false" data-tab="advanced">Advanced</button>
+            </div>
+
+            <div class="pane" data-pane="layout" hidden>
+              <div><div class="fl">Quick layout</div><div class="seg"><button aria-pressed="true">Pack</button><button>Rows</button><button>Table</button><button>Spread</button></div></div>
+              <div><div class="fl">Align rows</div><div class="seg"><button aria-pressed="true">Off</button><button>Top</button><button>Center</button><button>Bottom</button></div></div>
+              <div><div class="fl">Align columns</div><div class="seg"><button aria-pressed="true">Off</button><button>Left</button><button>Center</button><button>Right</button></div></div>
+              <div><div class="fl">Sheet position</div><div class="posrow"><div class="pos"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="muted">Where the block of views sits in the usable area when it is not distributed.</span></div></div>
+              <div><div class="fl">Fill strategy</div><div class="combo">Max Fill</div><div class="hint">How views are packed before they are aligned.</div></div>
+            </div>
+
+            <div class="pane" data-pane="order">
+              <div>
+                <div class="fl">Preset <span class="tag">NEW</span></div>
+                <div class="prow"><div class="combo">Wall sections A1</div><span class="mini">Apply</span><span class="mini">Delete</span></div>
+                <div class="prow" style="grid-template-columns:1fr auto"><div class="inp" style="margin:0;color:var(--text3)">Name for a new preset</div><span class="mini">Save as preset</span></div>
+                <div class="hint">Saves the grouping, rules, group order and view order. Views are matched by name on other sheets.</div>
+              </div>
+              <div>
+                <div class="fl">View order <span class="tag">NEW</span></div>
+                <div class="seg live" id="mode"><button data-m="best" aria-pressed="false">Best fit</button><button data-m="keep" aria-pressed="true">Keep my order</button></div>
+                <div class="hint">Keep my order places views left to right in your order, wrapping to the next row.</div>
+              </div>
+              <div>
+                <div class="fl" style="display:flex;align-items:center">Groups and views <span class="tag">NEW</span><span class="mini" style="margin-left:auto;text-transform:none;font-weight:400;letter-spacing:0" id="reset">Reset to sheet order</span></div>
+                <label class="chk"><input type="checkbox" id="grp" checked> Group by view type</label>
+                <div id="groups" style="display:grid;gap:6px;margin-top:6px"></div>
+                <div class="hint">Only ticked views are listed. Drag ⠿ onto a group or view to move it there. Strips and corners are placed first; the other groups fill what is left.</div>
+              </div>
+            </div>
+
+            <div class="pane" data-pane="spacing" hidden>
+              <div><div class="fl">Margins from title block edge (mm)</div><div class="two"><div class="num">Top<span>30</span></div><div class="num">Bottom<span>150</span></div><div class="num">Left<span>30</span></div><div class="num">Right<span>200</span></div></div></div>
+              <div><div class="fl">Gap between views (mm)</div><div class="two"><div class="num">Horizontal<span>20</span></div><div class="num">Vertical<span>20</span></div></div></div>
+            </div>
+
+            <div class="pane" data-pane="advanced" hidden>
+              <div><div class="fl">Same row / column range (mm)</div><div class="two"><div class="num">Row<span>50</span></div><div class="num">Column<span>50</span></div></div></div>
+              <div><div class="fl">Views the strategy could not place</div><div class="seg"><button aria-pressed="true">Group by row</button><button>Group by column</button></div></div>
+              <div class="muted">Priority groups moved to the Order tab. <span class="tag">CHANGED</span></div>
+              <div><div class="fl">Views that do not fit</div><div class="muted">Placed just below the sheet and flagged Overflow.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="logbar">
+          <summary>Activity log <span>Last: Loaded 8 view(s) from sheet.</span></summary>
+<pre><span class="d">10:42:01</span>  Info  Settings carried over from an earlier version (format 2).
+<span class="d">10:42:01</span>  Info  Loaded 8 view(s) from sheet.
+<span class="d">10:43:15</span>  Info  Preset 'Wall sections A1' applied — 7 of 8 view(s) matched by name.</pre>
+        </details>
+
+        <div class="foot"><span class="st">7 view(s) will move, 1 will be removed</span><span class="btn">Export Log</span><span class="btn pri">Run</span><span class="btn">Close</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Placement rules (one per group)</h2>
+    <div class="cmp">
+      <div><b>New row</b><span class="muted">Default, as in V030: the group starts below the groups before it.</span></div>
+      <div><b>Continue</b><span class="muted">Carries on beside the group before it. Keep my order: the same row flow. Best fit: the space to its right, or a new row when the group does not fit there.</span></div>
+      <div><b>Left / Right strip</b><span class="muted">A full-height column as wide as the group's widest view, e.g. legends or schedules down the right edge.</span></div>
+      <div><b>Corner pins</b><span class="muted">Top left, top right, bottom left, bottom right. The rest of the area becomes the larger rectangle beside or above the block, so packing there is a little less tight.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ribbon: Rearrange dropdown</h2>
+    <div class="menu">
+      <div class="head"><i></i> Rearrange ▾</div>
+      <div class="hl"><i></i> Rearrange V031 <span class="tag">NEW</span></div>
+      <div><i></i> Rearrange V030</div>
+      <div><i></i> Rearrange V029</div>
+      <div><i></i> Rearrange V028</div>
+    </div>
+    <p class="muted" style="margin-top:6px">Tooltip: "V030 plus an Order tab: drag groups and views into order, keep your order or best fit, place groups in a new row, beside, in a side strip or a corner, and save presets."</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var W=611,H=414,G=20, NS='http://www.w3.org/2000/svg';
+  var V={s1:['Section 1','Section',150,100],s2:['Section 2','Section',120,90],s3:['Section 3','Section',130,95],
+         d1:['Parapet Detail','Detail',160,110],d2:['Sill Detail','Detail',150,80],d3:['Head Detail','Detail',120,100],
+         l1:['Wall Types Legend','Legend',110,80]};
+  var groups=[{n:'Sections',ids:['s1','s2','s3'],r:'NewRow',open:true},{n:'Detail Views',ids:['d1','d3','d2'],r:'NewRow',open:true},{n:'Legends',ids:['l1'],r:'BottomRight',open:true}];
+  var mode='keep', grouped=true, drag=null;
+  var RULES=[['NewRow','New row'],['Continue','Continue'],['LeftStrip','Left strip'],['RightStrip','Right strip'],['TopLeft','Top left'],['TopRight','Top right'],['BottomLeft','Bottom left'],['BottomRight','Bottom right']];
+  function el(t,c,txt){var e=document.createElement(t); if(c)e.className=c; if(txt!=null)e.textContent=txt; return e;}
+
+  // Simplified packer: rows (in order, or tallest first for Best fit) inside a box {x,y,w,h}.
+  function rows(ids,box,keep){
+    var list=keep?ids.slice():ids.slice().sort(function(a,b){return V[b][3]-V[a][3];});
+    var out=[],x=0,y=0,rh=0;
+    list.forEach(function(id){var w=V[id][2],h=V[id][3];
+      if(x>0&&x+w>box.w){y+=rh+G;x=0;rh=0;}
+      out.push({id:id,x:box.x+x,y:box.y+y,w:w,h:h}); x+=w+G; rh=Math.max(rh,h);});
+    return out;
+  }
+  function ext(p){return {x0:Math.min.apply(0,p.map(function(q){return q.x;})),x1:Math.max.apply(0,p.map(function(q){return q.x+q.w;})),
+                          y0:Math.min.apply(0,p.map(function(q){return q.y;})),y1:Math.max.apply(0,p.map(function(q){return q.y+q.h;}))};}
+  function layout(){
+    var keep=mode==='keep', main={x:0,y:0,w:W,h:H}, res=[], flow=[], notes=[];
+    var gs=grouped?groups:[{n:'All views',ids:[].concat.apply([],groups.map(function(g){return g.ids;})),r:'NewRow'}];
+    gs.filter(function(g){return /Strip/.test(g.r);}).forEach(function(g){
+      var w=Math.max.apply(0,g.ids.map(function(i){return V[i][2];})), right=g.r==='RightStrip';
+      var box={x:right?main.x+main.w-w:main.x,y:main.y,w:w,h:main.h};
+      res=res.concat(rows(g.ids,box,true)); main=right?{x:main.x,y:main.y,w:main.w-w-G,h:main.h}:{x:main.x+w+G,y:main.y,w:main.w-w-G,h:main.h};
+      notes.push(g.n+': '+(right?'right':'left')+' strip');});
+    gs.filter(function(g){return /^(Top|Bottom)(Left|Right)$/.test(g.r);}).forEach(function(g){
+      var w=Math.max.apply(0,g.ids.map(function(i){return V[i][2];})), p=rows(g.ids,{x:0,y:0,w:w,h:main.h},true), e=ext(p), bw=e.x1-e.x0, bh=e.y1-e.y0;
+      var top=/^Top/.test(g.r), right=/Right$/.test(g.r), bx=right?main.x+main.w-bw:main.x, by=top?main.y:main.y+main.h-bh;
+      p.forEach(function(q){q.x+=bx;q.y+=by;}); res=res.concat(p);
+      var band=top?{x:main.x,y:by+bh+G,w:main.w,h:main.h-bh-G}:{x:main.x,y:main.y,w:main.w,h:main.h-bh-G};
+      var col=right?{x:main.x,y:main.y,w:main.w-bw-G,h:main.h}:{x:bx+bw+G,y:main.y,w:main.w-bw-G,h:main.h};
+      main=col.w*col.h>band.w*band.h?col:band; notes.push(g.n+': pinned '+g.r.replace(/([a-z])([A-Z])/,'$1 $2').toLowerCase());});
+    var fs=gs.filter(function(g){return g.r==='NewRow'||g.r==='Continue';}), merged=[];
+    fs.forEach(function(g){ if(keep&&g.r==='Continue'&&merged.length) merged[merged.length-1]={n:merged[merged.length-1].n,ids:merged[merged.length-1].ids.concat(g.ids),r:'NewRow'}; else merged.push({n:g.n,ids:g.ids,r:g.r}); });
+    var cy=main.y, band=null;
+    merged.forEach(function(g){
+      var p=null;
+      if(g.r==='Continue'&&band){var side={x:band.right+G,y:band.top,w:main.x+main.w-band.right-G,h:main.y+main.h-band.top};
+        if(side.w>0){var t=rows(g.ids,side,keep),e=ext(t); if(e.x1<=side.x+side.w+0.1&&e.y1<=main.y+main.h+0.1){p=t;band.right=e.x1;} else notes.push(g.n+': no room beside the group before it — started a new row.');}}
+      if(!p){p=rows(g.ids,{x:main.x,y:cy,w:main.w,h:main.y+main.h-cy},keep); band={top:cy,right:ext(p).x1};}
+      flow=flow.concat(p); cy=Math.max(cy,ext(p).y1+G);});
+    return {res:res,flow:flow,notes:notes};
+  }
+  function draw(){
+    var L=layout(), g=document.getElementById('views'); g.textContent='';
+    var fit=0,ov=0;
+    L.res.map(function(q){q.r=1;return q;}).concat(L.flow).forEach(function(q){
+      var over=q.x<-0.1||q.y<-0.1||q.x+q.w>W+0.1||q.y+q.h>H+0.1; over?ov++:fit++;
+      var r=document.createElementNS(NS,'rect'); r.setAttribute('class','vw'+(over?' of':q.r?' res':''));
+      r.setAttribute('x',30+q.x); r.setAttribute('y',30+q.y); r.setAttribute('width',q.w); r.setAttribute('height',q.h); r.setAttribute('rx',3);
+      var t=document.createElementNS(NS,'text'); t.setAttribute('class','vl'); t.setAttribute('x',30+q.x+q.w/2); t.setAttribute('y',30+q.y+q.h/2); t.textContent=V[q.id][0];
+      g.appendChild(r); g.appendChild(t);});
+    document.getElementById('nfit').textContent=fit; document.getElementById('nov').textContent=ov;
+    var n=document.getElementById('note'); n.textContent=L.notes.join(' · '); n.hidden=!L.notes.length;
+  }
+  function move(arr,a,b){var i=arr.indexOf(a),j=arr.indexOf(b); if(i<0||j<0||i===j)return false; arr.splice(i,1); arr.splice(j,0,a); return true;}
+  function dnd(node,kind,item,onDrop){
+    node.addEventListener('dragover',function(e){ if(drag&&drag.k===kind&&drag.g===(item.g||drag.g)){e.preventDefault(); node.classList.add('drop');}});
+    node.addEventListener('dragleave',function(){node.classList.remove('drop');});
+    node.addEventListener('drop',function(e){e.preventDefault(); e.stopPropagation(); node.classList.remove('drop'); if(drag&&drag.k===kind) onDrop(drag);});
+  }
+  function handle(kind,payload){var h=el('span','h','⠿'); h.draggable=true; h.title='Drag to reorder';
+    h.addEventListener('dragstart',function(e){drag=Object.assign({k:kind},payload); e.dataTransfer.effectAllowed='move'; try{e.dataTransfer.setData('text/plain',kind);}catch(x){}});
+    h.addEventListener('dragend',function(){drag=null;}); return h;}
+  function render(){
+    var box=document.getElementById('groups'); box.textContent='';
+    var shown=grouped?groups:[{n:'All views',ids:[].concat.apply([],groups.map(function(g){return g.ids;})),r:'NewRow',open:true,all:true}];
+    shown.forEach(function(g,gi){
+      var card=el('div','og'), head=el('div','ogh');
+      if(grouped){ head.appendChild(handle('g',{src:g})); dnd(card,'g',{},function(d){ if(move(groups,d.src,g)){render();draw();} }); } else head.appendChild(el('span'));
+      var tg=el('button','tg',g.open?'▾':'▸'); tg.setAttribute('aria-label','Show or hide the views'); tg.onclick=function(){g.open=!g.open;render();}; head.appendChild(tg);
+      var nm=el('span'); nm.appendChild(el('span','muted',(gi+1)+'. ')); nm.appendChild(el('b',null,g.n)); nm.appendChild(el('span','muted',' ('+g.ids.length+')')); head.appendChild(nm);
+      if(grouped){ var s=el('select'); s.setAttribute('aria-label','Placement of '+g.n);
+        RULES.forEach(function(r){var o=el('option',null,r[1]); o.value=r[0]; if(r[0]===g.r)o.selected=true; s.appendChild(o);});
+        s.onchange=function(){g.r=s.value; draw();}; head.appendChild(s);
+        var ab=el('span'); [['▲',-1],['▼',1]].forEach(function(a){var b=el('button','ar',a[0]); b.setAttribute('aria-label',(a[1]<0?'Move up ':'Move down ')+g.n);
+          b.onclick=function(){var j=gi+a[1]; if(j>=0&&j<groups.length&&move(groups,g,groups[j])){render();draw();}}; ab.appendChild(b);}); head.appendChild(ab);
+      } else { head.appendChild(el('span')); head.appendChild(el('span')); }
+      card.appendChild(head);
+      if(g.open) g.ids.forEach(function(id,vi){
+        var row=el('div','ov'); var owner=g.all?null:g;
+        row.appendChild(handle('v',{id:id,g:owner}));
+        dnd(row,'v',{g:owner},function(d){ var list=g.all?null:g.ids;
+          if(g.all){ // ungrouped: move across the flattened order, keeping groups' internal lists in step
+            var src=groups.filter(function(x){return x.ids.indexOf(d.id)>=0;})[0], dst=groups.filter(function(x){return x.ids.indexOf(id)>=0;})[0];
+            if(src===dst&&move(src.ids,d.id,id)){render();draw();} return; }
+          if(d.g===g&&move(list,d.id,id)){render();draw();} });
+        row.appendChild(el('span',null,V[id][0]));
+        var ab=el('span'); [['▲',-1],['▼',1]].forEach(function(a){var b=el('button','ar',a[0]); b.setAttribute('aria-label',(a[1]<0?'Move up ':'Move down ')+V[id][0]);
+          b.onclick=function(){var src=groups.filter(function(x){return x.ids.indexOf(id)>=0;})[0], k=src.ids.indexOf(id)+a[1]; if(k>=0&&k<src.ids.length&&move(src.ids,id,src.ids[k])){render();draw();}}; ab.appendChild(b);});
+        row.appendChild(ab); card.appendChild(row);});
+      box.appendChild(card);});
+    var left=document.getElementById('left'); left.textContent='';
+    Object.keys(V).forEach(function(id){var r=el('div','vi'); r.appendChild(el('span','cb')); var d=el('div',null,V[id][0]); d.appendChild(el('small',null,V[id][1]+' · '+V[id][2]+' × '+V[id][3]+' mm')); r.appendChild(d); r.appendChild(el('span','pill','Fits')); left.appendChild(r);});
+    var off=el('div','vi off'); off.appendChild(el('span','cb off')); var d=el('div',null,'Old Key Plan'); d.appendChild(el('small',null,'Floor Plan · 90 × 60 mm')); off.appendChild(d); off.appendChild(el('span','pill rm','Remove')); left.appendChild(off);
+  }
+  document.getElementById('mode').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return; mode=b.dataset.m;
+    Array.prototype.forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b);}); draw();});
+  document.getElementById('grp').addEventListener('change',function(){grouped=this.checked; render(); draw();});
+  document.getElementById('reset').addEventListener('click',function(){groups[0].ids=['s1','s2','s3']; groups[1].ids=['d1','d2','d3']; render(); draw();});
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){ t.addEventListener('click',function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.setAttribute('aria-selected',x===t);});
+    Array.prototype.forEach.call(document.querySelectorAll('.pane'),function(p){p.hidden=p.dataset.pane!==t.dataset.tab;});});});
+  render(); draw();
+})();
+</script>

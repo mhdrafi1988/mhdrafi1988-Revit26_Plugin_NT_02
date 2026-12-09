@@ -69,9 +69,12 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
             // Approximate interior direction reference for inward-nudge retries
             XYZ centroid = ComputeCentroid(outerSegments);
 
-            // 2. Base Z — computed before opening the transaction (read-only)
-            double baseZ = GetBaseZ(doc, roof);
-            log(new LogEntry(LogLevel.Info, $"Base Z = {baseZ * 0.3048:F3} m"));
+            // 2. Point height: each point is placed ON the roof's current top
+            //    surface at its plan X/Y (14.2.1). Placing every point at one
+            //    shared height (the lowest vertex, or the level elevation) bent
+            //    the roof down and raised "Slab Shape Edit failed. The Floor or
+            //    Roof or Toposolid is too thin for its given type."
+            log(new LogEntry(LogLevel.Info, "Point height: current roof top surface at each point."));
 
             // 3. Open one transaction for all point placements
             using var tx = new Transaction(doc, "RoofDetailLineIntersect — Place Shape Points");
@@ -102,7 +105,7 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
                     try
                     {
                         ProcessDetailLine(t.Index, t.Dl, t.Segments, outerSegments, innerSegments,
-                                          allSegments, baseZ, sse, placedXYs, centroid, doc, log,
+                                          allSegments, roof, sse, placedXYs, centroid, doc, log,
                                           ref intersectionsFound, ref pointsPlaced, ref skippedCount);
                     }
                     catch (OperationCanceledException)
@@ -120,7 +123,7 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
                 {
                     try
                     {
-                        ProcessLineToLineIntersections(tessellated, baseZ, sse, placedXYs, centroid,
+                        ProcessLineToLineIntersections(tessellated, roof, sse, placedXYs, centroid,
                             doc, log, ref lineToLineFound, ref pointsPlaced, ref skippedCount);
                     }
                     catch (OperationCanceledException)
@@ -179,7 +182,7 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
             List<Line>       outerSegments,
             List<Line>       innerSegments,
             List<Line>       allSegments,
-            double           baseZ,
+            FootPrintRoof    roof,
             SlabShapeEditor  sse,
             List<XYZ>        placedXYs,
             XYZ              centroid,
@@ -239,9 +242,9 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
                     continue;
                 }
 
-                var pt3D = new XYZ(hit.X, hit.Y, baseZ);
+                var pt3D = new XYZ(hit.X, hit.Y, 0);
 
-                if (TryAddPointWithNudge(sse, doc, pt3D, baseZ, centroid,
+                if (TryAddPointWithNudge(sse, doc, roof, pt3D, centroid,
                         out double nudgeMm, out XYZ actualXY, out string failReason))
                 {
                     placedXYs.Add(actualXY); // dedup tracks the REAL placed position, not the pre-nudge hit
@@ -270,7 +273,7 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
         /// </summary>
         private static void ProcessLineToLineIntersections(
             List<(int Index, DetailLine Dl, List<Line> Segments)> tessellated,
-            double           baseZ,
+            FootPrintRoof    roof,
             SlabShapeEditor  sse,
             List<XYZ>        placedXYs,
             XYZ              centroid,
@@ -313,9 +316,9 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
                     continue;
                 }
 
-                var pt3D = new XYZ(hit.Pt.X, hit.Pt.Y, baseZ);
+                var pt3D = new XYZ(hit.Pt.X, hit.Pt.Y, 0);
 
-                if (TryAddPointWithNudge(sse, doc, pt3D, baseZ, centroid,
+                if (TryAddPointWithNudge(sse, doc, roof, pt3D, centroid,
                         out double nudgeMm, out XYZ actualXY, out string failReason))
                 {
                     placedXYs.Add(actualXY);
@@ -583,27 +586,64 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
             return true;
         }
 
-        // ── Base Z ────────────────────────────────────────────────────────────
+        // ── Top surface height ────────────────────────────────────────────────
+        /// <summary>Plan distance (ft) within which a face point counts as "under" X/Y (~15 mm).</summary>
+        private const double OnSurfaceXYToleranceFt = 0.05;
+
         /// <summary>
-        /// Returns the lowest existing SlabShapeVertex Z, or the roof level
-        /// elevation if no vertices exist yet. Called before tx.Start() — read only.
+        /// Height of the roof's current top surface at plan point (x, y), by
+        /// vertical projection onto the roof's top faces. Returns false when the
+        /// point is not over any top face (for example inside an opening).
         /// </summary>
-        private static double GetBaseZ(Document doc, FootPrintRoof roof)
+        private static bool TryGetTopSurfaceZ(FootPrintRoof roof, double x, double y, out double z)
         {
-            SlabShapeEditor sse      = roof.GetSlabShapeEditor();
-            var             vertices = sse.SlabShapeVertices;
-
-            if (vertices == null || vertices.Size == 0)
+            z = 0;
+            List<Face> faces;
+            try
             {
-                Level lvl = doc.GetElement(roof.LevelId) as Level;
-                return lvl?.Elevation ?? 0.0;
+                faces = HostObjectUtils.GetTopFaces(roof)
+                    .Select(r => roof.GetGeometryObjectFromReference(r) as Face)
+                    .Where(f => f != null)
+                    .ToList();
             }
+            catch (Autodesk.Revit.Exceptions.ApplicationException)
+            {
+                return false;
+            }
+            if (faces.Count == 0) return false;
 
-            double minZ = double.MaxValue;
-            foreach (SlabShapeVertex v in vertices)
-                if (v.Position.Z < minZ) minZ = v.Position.Z;
+            // Planar faces: exact Z from the plane equation, accepted when the
+            // resulting point really lies on that face (not just its plane).
+            bool found = false;
+            double bestZ = double.MinValue;
+            foreach (Face f in faces)
+            {
+                if (f is PlanarFace pf && Math.Abs(pf.FaceNormal.Z) > 1e-6)
+                {
+                    XYZ n = pf.FaceNormal, o = pf.Origin;
+                    double pz = o.Z - ((x - o.X) * n.X + (y - o.Y) * n.Y) / n.Z;
+                    IntersectionResult hit = pf.Project(new XYZ(x, y, pz));
+                    if (hit != null && hit.Distance <= 1e-3 && pz > bestZ)
+                    {
+                        bestZ = pz;
+                        found = true;
+                    }
+                }
+            }
+            if (found) { z = bestZ; return true; }
 
-            return minZ;
+            // Non-planar faces: nearest face point whose plan position is under X/Y.
+            BoundingBoxXYZ bb = roof.get_BoundingBox(null);
+            double probeZ = bb?.Max.Z ?? 0.0;
+            double bestDxy = double.MaxValue;
+            foreach (Face f in faces)
+            {
+                IntersectionResult hit = f.Project(new XYZ(x, y, probeZ));
+                if (hit == null) continue;
+                double dxy = Math.Sqrt(Math.Pow(hit.XYZPoint.X - x, 2) + Math.Pow(hit.XYZPoint.Y - y, 2));
+                if (dxy < bestDxy) { bestDxy = dxy; z = hit.XYZPoint.Z; }
+            }
+            return bestDxy <= OnSurfaceXYToleranceFt;
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────
@@ -635,13 +675,13 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
         /// Each attempt is isolated — a failure here never aborts sibling points.
         /// </summary>
         private static bool TryAddPointWithNudge(
-            SlabShapeEditor sse, Document doc, XYZ pt, double baseZ, XYZ centroid,
+            SlabShapeEditor sse, Document doc, FootPrintRoof roof, XYZ pt, XYZ centroid,
             out double appliedNudgeMm, out XYZ actualXY, out string failureReason)
         {
             appliedNudgeMm = 0;
             actualXY        = new XYZ(pt.X, pt.Y, 0);
 
-            if (TryAdd(sse, doc, pt.X, pt.Y, baseZ, out failureReason))
+            if (TryAdd(sse, doc, roof, pt.X, pt.Y, out failureReason))
                 return true;
 
             XYZ dir = new XYZ(centroid.X - pt.X, centroid.Y - pt.Y, 0);
@@ -657,7 +697,7 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
                 double nx = pt.X + dx * offsetFt;
                 double ny = pt.Y + dy * offsetFt;
 
-                if (TryAdd(sse, doc, nx, ny, baseZ, out failureReason))
+                if (TryAdd(sse, doc, roof, nx, ny, out failureReason))
                 {
                     appliedNudgeMm = mm;
                     actualXY        = new XYZ(nx, ny, 0);
@@ -668,10 +708,19 @@ namespace Revit26_Plugin_Revised.RoofDetailLineIntersect.V014.Core.Engine
             return false;
         }
 
-        private static bool TryAdd(SlabShapeEditor sse, Document doc, double x, double y, double z, out string failureReason)
+        private static bool TryAdd(SlabShapeEditor sse, Document doc, FootPrintRoof roof, double x, double y, out string failureReason)
         {
             failureReason = string.Empty;
             SlabShapeVertex vertex;
+
+            // Height of the roof's CURRENT top surface here, so adding the point
+            // leaves the roof shape unchanged. Read fresh per point because the
+            // previous point's Regenerate may have re-triangulated the surface.
+            if (!TryGetTopSurfaceZ(roof, x, y, out double z))
+            {
+                failureReason = "point is not on the roof's top surface";
+                return false;
+            }
 
             try
             {

@@ -36,22 +36,23 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 |---|---|---|
 | Rafi_Pro_Floors | Floor Create | Floor From Rooms |
 | Rafi_Pro_Floors | Floor Slope | By Drain · By Point (By Point, Ridge, Multi Copies) · Points & Slope |
-| Rafi_Pro_Floors | Floor Points | Inner Loops · Outer Curve · Line Intersect · Loops + Perp. · Vertex Reducer · Multi Points · Shape From Link |
+| Rafi_Pro_Floors | Floor Points | Inner Loops ▾ · Outer Curve · Line Intersect · Loops + Perp. ▾ · Vertex Reducer · Multi Points · Shape From Link |
 | Rafi_Pro_Floors | Floor Lines | Crease By Openings · Crease By Points · Floor Creaser |
 | Rafi_Pro_Floors | Floor Edit | Floor Types · Name Builder · Floor Tag · Comparison · Elevation Sync · Floor EPS |
 | Rafi_Pro_Floors | Floor Views | Floor Around Edges · Floor Edge Element · Floor Focus |
-| Rafi_Pro_Floors | Waterproofing | Wet Area Waterproofing (V002, V001) |
+| Rafi_Pro_Floors | Waterproofing | Wet Area Waterproofing (V003, V002) |
 
 **Rafi_Pro_Model** (Model management)
 
 | Tab | Panel | Tools |
 |---|---|---|
-| Rafi_Pro_Model | Coordination | Void Openings · Base Level to Parameter |
+| Rafi_Pro_Model | Coordination | Void Openings · Base Level to Parameter · Base and Nearest Level |
 | Rafi_Pro_Model | Manage | Overlaps (V007, V006) · Overlap Report · ParaManager · Shared Params · Schedule I/O · Link Check ▸ slide-out: Del. Line Styles · Bulk Rename · Bulk Delete · Tracker ID |
 | Rafi_Pro_Model | Worksets | WS Browser · WS Creator · WS Renamer ▸ slide-out: WS Renamer XL · Delete Workset |
 | Rafi_Pro_Model | Memory | WS Memory · Link Memory |
 | Rafi_Pro_Model | DWG Tools | DWG To DL(P) · Export DWG · DWG Manager · DWG Statistics |
 | Rafi_Pro_Model | Family Tools | Batch Link DWG · DWG To Lines |
+| Rafi_Pro_Model | QA | Model Change Tracker |
 
 **Rafi_Pro_Docs** (Documents)
 
@@ -61,10 +62,10 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 | Rafi_Pro_Docs | View Place | Place Sections · Callout To Section · Head Placer · View Tagger |
 | Rafi_Pro_Docs | View Manage | Plan Region Manager |
 | Rafi_Pro_Docs | View Rename | Bubble Renumber *button* · Section Renamer *button* · Auto Renamer *button* |
-| Rafi_Pro_Docs | Sheet Create | Scope Box · Sheet Placer · Section Placer · Sections To Sheet · Combine Sheets ▸ slide-out: Rearrange (V030, V029, V028) · Arrange Views |
+| Rafi_Pro_Docs | Sheet Create | Scope Box · Sheet Placer · Section Placer · Sections To Sheet · Combine Sheets ▸ slide-out: Rearrange (V031, V030, V029, V028) · Arrange Views · Scope Box From Lines |
 | Rafi_Pro_Docs | Sheet Edit | Text Replace · Align & Distribute |
 | Rafi_Pro_Docs | Tagging | Tag To Text · Align Spot Elevations · Align to Detail Line · Distribute Spot Elev. · Quick Align split buttons: Vertical · Horizontal (each lists tags, ends, bends) · to Tag (ends, bends, bends horizontal, bends vertical) · Quick Distribute split buttons: Vertical · Horizontal (each lists tags, ends, bends) |
-| Rafi_Pro_Docs | Detail Lines | From Links · Closed Loop · Line Dims · Line Manager · Section Lines |
+| Rafi_Pro_Docs | Detail Lines | From Links · Closed Loop · Line Dims · Line Manager · Section Lines (V002, V001) |
 
 ## Features
 
@@ -99,6 +100,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 - The **Floor Points** panel has floor versions of every Shape Points tool: Inner Loops, Outer Curve, Line
   Intersect, Loops + Perpendicular, Vertex Reducer, Multi Points and Shape From Link. Same windows and options as
   the roof tools; they refuse floors that are in a group, borrowed by another user or can't be shape-edited.
+  Inner Loops and Loops + Perpendicular are dropdowns (8.8.0): V002 with the redesigned window on top, V001 below.
 - **Floor Shape From Link** sets each shape point from the linked floors' top surface. Because a floor's level +
   offset is its top, "Subtract host floor thickness" is off by default.
 
@@ -160,11 +162,19 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 ### Sheets
 - **Plan From Scope Box, Smart View To Sheet Placer, Automated Section Placer, Sections To Sheet**: create plans and
   place views and sections on sheets.
+- **Scope Box From Detail Lines** (new in 8.6.0, Sheet Create slide-out): pick the detail line that sets out a plan
+  area and get a scope box on it — centred on the line, turned to its angle, named from a pattern. A closed loop of
+  lines gives one box covering the loop. Revit's API cannot create or resize a scope box, so the new box is a copy of
+  a template box already in the model and carries its width and height; the Fit column says whether that covers what
+  you picked, and a template that falls short blocks the row until you tick *Place anyway*. Crop mode instead crops
+  the active view to the loop exactly, at any size or shape. Nothing is created until Create, one Undo step per box.
 - **Sheet Auto Rearrange, Sheet View Arrange**: rearrange sheet layouts.
   Sheet Auto Rearrange V029 adds Align & Distribute: views line up on shared row / column lines and spread
   across the usable area. V030 is the same engine in a redesigned window: large live preview, quick layouts
-  and settings in three tabs.
-- **Sheet Text Replace**: find and replace text notes in views on a sheet.
+  and settings in three tabs. V031 adds an Order tab: drag groups and views into order, keep your order or
+  best fit, place each view-type group in a new row, beside the one before, in a side strip or a corner, and
+  save the order as presets.
+- **Sheet Text Replace**: find and replace text notes on a sheet (in the views you tick) or in a single view; started from a view, it asks whether to work on that view alone. The preview grid filters, groups by view, sorts on any heading, shows optional Matches / Size / Note id columns, takes several rows at once (Space ticks them) and copies or exports the shown rows as a table.
 - **Sheet Views Combine** (Combine Sheets): list the views of two sheets in one grid, grouped by sheet and view type,
   and move the ticked ones onto one sheet (either sheet, another sheet or a new one) with the packing layout.
   Legends are copied to the same spot.
@@ -173,6 +183,9 @@ Where a tool has several versions, its button is a dropdown listing the newest v
   6 cuts (doors, drains, corners, fixtures), each placed as a reference section to a drafting view or as a callout
   detail view. Room grid with level buttons, column filters and multi-column sort; Excel report of every run.
   (Sheets and the print set follow.)
+  **V003 (3.0.0)** redesigns it as four steps (Find rooms · Roof · Mapping · Review & run) and adds the
+  **Mapping**: pick the categories to load from the host and the links, then map category → type → cut →
+  Section, Callout, Ref. Section or Ref. Callout → the view it points to. The choices are remembered.
 
 ### DWG and families
 - **DWG To DL(P), DWG To Lines**: convert DWGs to detail lines and hatches.
@@ -183,10 +196,14 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 - **Detail Lines From Links, Detail Line Closed Loop, Auto Dim Detail Line**: generate detail lines from linked
   elements, close open loops, and dimension detail lines.
 - **Detail Line Manager**: find, clean up and join detail lines, and rename line styles.
-- **Section Roof Detail Lines**: open a sheet, and the tool lists every element its sections show — host model and
-  each loaded link — then traces the cut profile of the roofs you tick and draws a line over the visible height of
-  the walls beside them, in the sections themselves. Pick which sides of a roof's cut to draw (top, bottom, left,
+- **Section Roof Detail Lines**: the tool lists every element a set of sections shows — host model and each
+  loaded link — then traces the cut profile of the roofs you tick and draws a line over the visible height of the
+  walls beside them, in the sections themselves. Pick which sides of a roof's cut to draw (top, bottom, left,
   right) and which face of a wall (nearer the roof, both, left or right). Up to 10 sections in one run, one Undo step.
+  V002 drops the need for the sections to be on a sheet: list them from the active sheet, from the whole model, or
+  from what is selected in the project browser, with a tick box for whether sections already placed on a sheet are
+  listed at all. Its grid sorts, filters and groups, shows each section's sheet, detail number, scale, crop and
+  status, and says per section what the last run did. V001 (*Section Lines (classic)*) is unchanged on the dropdown.
 
 ### Manage, worksets and memory
 - **Annotation Overlap Detection**: find overlapping text notes, tags, room tags and dimensions, then move them
@@ -215,6 +232,22 @@ Where a tool has several versions, its button is a dropdown listing the newest v
   target parameter first (name, data type, binding, shared parameter file, categories, ownership), and can create
   the parameter as a shared instance Text parameter. One transaction; Ctrl+Z undoes it. The value can be the level
   name only or level name + offset in one of several patterns (or a custom one); elements already up to date are not rewritten.
+- **Base and Nearest Level**: for **any level-based model element**. Reads each element's own level and offset,
+  works out its real base elevation (level elevation + offset), finds the project level nearest that elevation,
+  and writes four parameters: base level name and nearest level name as Text, base offset and nearest offset as
+  **Length**, so schedules sort and total them. The nearest level can be the closest in either direction (default),
+  the closest at or below, or the closest at or above; candidates default to building-storey levels only, and a
+  tolerance in mm treats near-zero differences as zero. Each parameter is picked from the project or created as a
+  shared instance parameter bound to the three categories. Pre-checks a–g run before anything is written.
+  A separate, opt-in **Re-host to Nearest Level** action sets each element's level and offset together, so the
+  element keeps its elevation and nothing moves; it skips shape-edited floors and roofs, grouped elements,
+  read-only reference levels and elements owned by other users, and one Ctrl+Z undoes the whole thing.
+  Elements are read in three tiers. Tier 1 has a level and an offset measured from it (walls, floors,
+  ceilings, roofs, structural columns and framing, MEP curves, stairs, families on a level): all four
+  parameters are written and it can be re-hosted. Tier 2 measures its offset from the host rather than the
+  level (doors, windows, face-hosted families) and Tier 3 has a read-only Schedule Level only; both get
+  their two level names with the offset slots left empty, and are never re-hosted. The Categories grid lists
+  whatever the model holds with per-tier counts and presets, and opens on Roofs, Floors and Walls.
 
 ## Installation
 

@@ -106,6 +106,8 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                 "InnerLoopDivider_16.png", "Divide Inner Loops", "V011", "V010 on the shared ToolWindowShell (log in body, capped grid).");
             var innerLoopsV012 = Btn(assemblyPath, "Btn_InnerLoopDivider_V012", "Inner Loops V012", "Revit26_Plugin_Revised.InnerLoopDivider.V012.Commands.InnerLoopDividerCommand",
                 "InnerLoopDivider_16.png", "Divide Inner Loops", "V012", "V011 improvements.");
+            var innerLoopsV013 = Btn(assemblyPath, "Btn_InnerLoopDivider_V013", "Inner Loops V013", "Revit26_Plugin_Revised.InnerLoopDivider.V013.Commands.InnerLoopDividerCommand",
+                "InnerLoopDivider_16.png", "Divide Inner Loops", "V013", "V012 redesigned: the openings grid at full height with fixed column widths, settings in a side panel, log collapsed.");
             var outerCurveV005 = Btn(assemblyPath, "Btn_OuterCurveDivider_V005", "Outer Curve V005", "Revit26_Plugin_Revised.OuterCurveDivider.V005.Commands.CurveDividerCommand",
                 "OuterCurveDivider_16.png", "Outer Curve Divider", "V005", "V004 with the standard three-zone window layout.");
             var outerCurveV006 = Btn(assemblyPath, "Btn_OuterCurveDivider_V006", "Outer Curve V006", "Revit26_Plugin_Revised.OuterCurveDivider.V006.Commands.CurveDividerCommand",
@@ -118,6 +120,8 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                 "InnerLoopsPerpendicular_16.png", "Inner Loops And Perpendicular", "V006", "V005 with the standard three-zone window layout.");
             var loopsPerpV007 = Btn(assemblyPath, "Btn_InnerLoopsAndPerpendicular_V007", "Loops + Perp. V007", "Revit26_Plugin_Revised.InnerLoopsAndPerpendicular.V007.Commands.InnerLoopsAndPerpendicularCommand",
                 "InnerLoopsPerpendicular_16.png", "Inner Loops And Perpendicular", "V007", "V006 on the shared ToolWindowShell (log in body, capped grids).");
+            var loopsPerpV008 = Btn(assemblyPath, "Btn_InnerLoopsAndPerpendicular_V008", "Loops + Perp. V008", "Revit26_Plugin_Revised.InnerLoopsAndPerpendicular.V008.Commands.InnerLoopsAndPerpendicularCommand",
+                "InnerLoopsPerpendicular_16.png", "Inner Loops And Perpendicular", "V008", "V007 redesigned: both grids at full height with fixed column widths, settings in a side panel, log collapsed.");
             var vertexReducerV008 = Btn(assemblyPath, "Btn_VertexReducer_V008", "Vertex Reducer V008", "Revit26_Plugin_Revised.RoofEdgeVertexReducer.V008.Commands.RoofEdgeVertexReducerCommand",
                 "VertexReducer_16.png", "Roof Edge Vertex Reducer", "V008", "V007 with the standard three-zone window layout.");
             var vertexReducerV009 = Btn(assemblyPath, "Btn_VertexReducer_V009", "Vertex Reducer V009", "Revit26_Plugin_Revised.RoofEdgeVertexReducer.V009.Commands.RoofEdgeVertexReducerCommand",
@@ -135,20 +139,20 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
             // Slide-out (plugin 6.13.0): the helper tools sit inside the panel's arrow.
             var shapePointsItems = RibbonLayoutHelper.AddStackedButtonsWithSlideOut(shapePointsPanel, new List<RibbonItemData>
             {
-                RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_InnerLoopDivider", "Inner Loops", innerLoopsV012),
+                RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_InnerLoopDivider", "Inner Loops", innerLoopsV013),
                 RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_OuterCurveDivider", "Outer Curve", outerCurveV006),
                 RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_RoofDetailLineIntersect", "Line Intersect", lineIntersectV014),
-                RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_InnerLoopsAndPerpendicular", "Loops + Perp.", loopsPerpV007),
+                RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_InnerLoopsAndPerpendicular", "Loops + Perp.", loopsPerpV008),
             }, new List<RibbonItemData>
             {
                 RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_VertexReducer", "Vertex Reducer", vertexReducerV009),
                 RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_MultiplePoints", "Multi Points", multiPointsV003),
                 RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_RoofShapeFromLink", "Shape From Link", shapeFromLinkV001),
             });
-            RibbonLayoutHelper.WirePulldownButton(shapePointsItems, "Pulldown_InnerLoopDivider", innerLoopsV012, innerLoopsV011, innerLoopsV010);
+            RibbonLayoutHelper.WirePulldownButton(shapePointsItems, "Pulldown_InnerLoopDivider", innerLoopsV013, innerLoopsV012, innerLoopsV011, innerLoopsV010);
             RibbonLayoutHelper.WirePulldownButton(shapePointsItems, "Pulldown_OuterCurveDivider", outerCurveV006, outerCurveV005);
             RibbonLayoutHelper.WirePulldownButton(shapePointsItems, "Pulldown_RoofDetailLineIntersect", lineIntersectV014, lineIntersectV013);
-            RibbonLayoutHelper.WirePulldownButton(shapePointsItems, "Pulldown_InnerLoopsAndPerpendicular", loopsPerpV007, loopsPerpV006);
+            RibbonLayoutHelper.WirePulldownButton(shapePointsItems, "Pulldown_InnerLoopsAndPerpendicular", loopsPerpV008, loopsPerpV007, loopsPerpV006);
             RibbonLayoutHelper.WirePulldownButton(shapePointsItems, "Pulldown_VertexReducer", vertexReducerV009, vertexReducerV008);
             RibbonLayoutHelper.WirePulldownButton(shapePointsItems, "Pulldown_MultiplePoints", multiPointsV003, multiPointsV002);
             RibbonLayoutHelper.WirePulldownButton(shapePointsItems, "Pulldown_RoofShapeFromLink", shapeFromLinkV001);
