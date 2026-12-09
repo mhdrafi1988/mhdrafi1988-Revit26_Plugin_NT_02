@@ -92,7 +92,9 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
 
         /// <summary>
         /// Creates the "Floor Points" panel (plugin 6.34.0): the floor versions of the Shape Points tools,
-        /// one plain button each (one version per tool), stacked 3 + 3 + 1. They reuse the roof icons.
+        /// stacked 3 + 3 + 1, reusing the roof icons. Inner Loops and Loops + Perp. are pulldowns since
+        /// plugin 8.8.0 (V002 redesigned window on top, V001 below it, highest version first); the other
+        /// five are plain buttons with one version each.
         /// </summary>
         public static void BuildPointsPanel(UIControlledApplication app, string tabName, string assemblyPath)
         {
@@ -107,20 +109,30 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                     ToolTip = tool.Tip(detail)
                 };
 
+            // Inner Loops and Loops + Perp. have two coexisting versions each, so they are pulldowns.
+            var innerLoopsV001 = Btn("Btn_FloorInnerLoopDivider_V001", "Inner Loops V001", "FloorInnerLoopDivider.V001.Commands.InnerLoopDividerCommand",
+                "InnerLoopDivider", ToolCatalog.FloorInnerLoopDivider,
+                "Pick a floor: adds shape points around its openings (sketch openings and opening cuts), by count or spacing per opening.");
+            var innerLoopsV002 = Btn("Btn_FloorInnerLoopDivider_V002", "Inner Loops V002", "FloorInnerLoopDivider.V002.Commands.InnerLoopDividerCommand",
+                "InnerLoopDivider", ToolCatalog.FloorInnerLoopDivider,
+                "V001 redesigned: the openings grid at full height with fixed column widths, settings in a side panel, log collapsed.");
+            var loopsPerpV001 = Btn("Btn_FloorInnerLoopsAndPerpendicular_V001", "Loops + Perp. V001", "FloorInnerLoopsAndPerpendicular.V001.Commands.InnerLoopsAndPerpendicularCommand",
+                "InnerLoopsPerpendicular", ToolCatalog.FloorInnerLoopsAndPerpendicular,
+                "Pick a floor: points around its openings plus perpendicular points to the boundary. Resets the floor's shape points to 0 when it opens.");
+            var loopsPerpV002 = Btn("Btn_FloorInnerLoopsAndPerpendicular_V002", "Loops + Perp. V002", "FloorInnerLoopsAndPerpendicular.V002.Commands.InnerLoopsAndPerpendicularCommand",
+                "InnerLoopsPerpendicular", ToolCatalog.FloorInnerLoopsAndPerpendicular,
+                "V001 redesigned: both grids at full height with fixed column widths, settings in a side panel, log collapsed.");
+
             var items = new List<RibbonItemData>
             {
-                Btn("Btn_FloorInnerLoopDivider_V001", "Inner Loops", "FloorInnerLoopDivider.V001.Commands.InnerLoopDividerCommand",
-                    "InnerLoopDivider", ToolCatalog.FloorInnerLoopDivider,
-                    "Pick a floor: adds shape points around its openings (sketch openings and opening cuts), by count or spacing per opening."),
+                RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_FloorInnerLoopDivider", "Inner Loops", innerLoopsV002),
                 Btn("Btn_FloorOuterCurveDivider_V001", "Outer Curve", "FloorOuterCurveDivider.V001.Commands.CurveDividerCommand",
                     "OuterCurveDivider", ToolCatalog.FloorOuterCurveDivider,
                     "Pick a floor: divides its curved boundary edges with shape points."),
                 Btn("Btn_FloorDetailLineIntersect_V001", "Line Intersect", "FloorDetailLineIntersect.V001.Commands.FloorDetailLineIntersectCommand",
                     "DetailLineIntersect", ToolCatalog.FloorDetailLineIntersect,
                     "In a plan view, pick a floor and detail lines: adds shape points where the lines cross the floor's edges."),
-                Btn("Btn_FloorInnerLoopsAndPerpendicular_V001", "Loops + Perp.", "FloorInnerLoopsAndPerpendicular.V001.Commands.InnerLoopsAndPerpendicularCommand",
-                    "InnerLoopsPerpendicular", ToolCatalog.FloorInnerLoopsAndPerpendicular,
-                    "Pick a floor: points around its openings plus perpendicular points to the boundary. Resets the floor's shape points to 0 when it opens."),
+                RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_FloorInnerLoopsAndPerpendicular", "Loops + Perp.", loopsPerpV002),
                 Btn("Btn_FloorEdgeVertexReducer_V001", "Vertex Reducer", "FloorEdgeVertexReducer.V001.Commands.FloorEdgeVertexReducerCommand",
                     "VertexReducer", ToolCatalog.FloorEdgeVertexReducer,
                     "Removes extra shape points along the straight edges of a floor whose shape editing is on. Preview first."),
@@ -133,7 +145,9 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                     "(or nearest point) elevation minus a fixed number. Test on a copy of your model."),
             };
 
-            RibbonLayoutHelper.AddStackedButtons(panel, items);
+            IList<RibbonItem> created = RibbonLayoutHelper.AddStackedButtons(panel, items);
+            RibbonLayoutHelper.WirePulldownButton(created, "Pulldown_FloorInnerLoopDivider", innerLoopsV002, innerLoopsV001);
+            RibbonLayoutHelper.WirePulldownButton(created, "Pulldown_FloorInnerLoopsAndPerpendicular", loopsPerpV002, loopsPerpV001);
         }
 
         /// <summary>

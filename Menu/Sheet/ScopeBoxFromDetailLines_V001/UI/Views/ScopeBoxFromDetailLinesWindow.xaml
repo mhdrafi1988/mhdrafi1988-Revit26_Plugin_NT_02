@@ -92,7 +92,7 @@ Nothing in the model changes until Create is pressed; the grid is a plan.
                 <Border Grid.Column="8" Style="{StaticResource MetricCard}">
                     <StackPanel Margin="4,2,4,2">
                         <TextBlock Text="Picked In" Style="{StaticResource MetricLabel}"/>
-                        <TextBlock Text="{Binding ActiveViewName}" Style="{StaticResource DetailValueText}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding ActiveViewName}" Style="{StaticResource FieldValue}" TextTrimming="CharacterEllipsis"/>
                         <TextBlock Style="{StaticResource MetricUnit}">
                             <Run Text="level "/><Run Text="{Binding LevelName, Mode=OneWay}"/>
                         </TextBlock>

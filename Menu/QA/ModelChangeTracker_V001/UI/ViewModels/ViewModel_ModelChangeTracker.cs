@@ -84,6 +84,8 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
         [ObservableProperty] private SnapshotInfo _snapshotA;
         [ObservableProperty] private SnapshotInfo _secondSnapshot;
         [ObservableProperty] private string _syncAgeText;
+        [ObservableProperty] private string _compareTargetText;
+        private bool _syncingCompareMode;
 
         // ── Results ──────────────────────────────────────────────────────────
         public ObservableCollection<ChangeRow> Results { get; } = new();
@@ -123,6 +125,36 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
         }
 
         partial void OnFilterTextChanged(string value) => FilteredResults.Refresh();
+
+        /// <summary>Keeps the two compare-mode flags mutually exclusive when set from code.</summary>
+        partial void OnCompareVsCurrentChanged(bool value)
+        {
+            if (_syncingCompareMode) return;
+            _syncingCompareMode = true;
+            try { CompareVsSnapshot = !value; }
+            finally { _syncingCompareMode = false; }
+        }
+
+        /// <summary>
+        /// Keeps the two compare-mode flags mutually exclusive, and preselects a sensible
+        /// A/B pair (newest snapshot as B, the one before it as A) the first time the user
+        /// switches to snapshot-vs-snapshot mode.
+        /// </summary>
+        partial void OnCompareVsSnapshotChanged(bool value)
+        {
+            if (!_syncingCompareMode)
+            {
+                _syncingCompareMode = true;
+                try { CompareVsCurrent = !value; }
+                finally { _syncingCompareMode = false; }
+            }
+
+            if (!value) return;
+
+            // Snapshots are listed newest first.
+            if (SecondSnapshot == null && Snapshots.Count > 0) SecondSnapshot = Snapshots[0];
+            if (SnapshotA == null && Snapshots.Count > 1) SnapshotA = Snapshots[1];
+        }
 
         partial void OnSelectedSheetSetChanged(string value) => UpdateSheetsSummary();
 
@@ -168,6 +200,7 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
             MetricsAdded = 0;
             MetricsDeleted = 0;
             SummaryText = string.Empty;
+            CompareTargetText = string.Empty;
             LogEntries.Clear();
             if (_colorViewActive) RemoveColorView();
         }

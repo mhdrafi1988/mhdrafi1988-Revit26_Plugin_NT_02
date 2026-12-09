@@ -87,7 +87,13 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001.Infrastructure
             ws.Cell(3, 1).Value = $"Scope: {scopeMode} — {scopeDetail}";
             ws.Cell(3, 7).Value = $"Total Elements: {elemCount}";
 
-            // ── Row 4: separator (empty) ─────────────────────────────────────
+            // ── Row 4: what was compared (A vs B, or baseline vs current model) ──
+            if (meta.TryGetValue("CompareTarget", out string compareTarget) && !string.IsNullOrEmpty(compareTarget))
+            {
+                ws.Range(4, 1, 4, colCount).Merge();
+                ws.Cell(4, 1).Value = $"Compared: {compareTarget}";
+                ws.Cell(4, 1).Style.Font.Italic = true;
+            }
 
             // ── Row 5: column headers ────────────────────────────────────────
             const int headerRow = 5;

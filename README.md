@@ -36,7 +36,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 |---|---|---|
 | Rafi_Pro_Floors | Floor Create | Floor From Rooms |
 | Rafi_Pro_Floors | Floor Slope | By Drain · By Point (By Point, Ridge, Multi Copies) · Points & Slope |
-| Rafi_Pro_Floors | Floor Points | Inner Loops · Outer Curve · Line Intersect · Loops + Perp. · Vertex Reducer · Multi Points · Shape From Link |
+| Rafi_Pro_Floors | Floor Points | Inner Loops ▾ · Outer Curve · Line Intersect · Loops + Perp. ▾ · Vertex Reducer · Multi Points · Shape From Link |
 | Rafi_Pro_Floors | Floor Lines | Crease By Openings · Crease By Points · Floor Creaser |
 | Rafi_Pro_Floors | Floor Edit | Floor Types · Name Builder · Floor Tag · Comparison · Elevation Sync · Floor EPS |
 | Rafi_Pro_Floors | Floor Views | Floor Around Edges · Floor Edge Element · Floor Focus |
@@ -100,6 +100,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
 - The **Floor Points** panel has floor versions of every Shape Points tool: Inner Loops, Outer Curve, Line
   Intersect, Loops + Perpendicular, Vertex Reducer, Multi Points and Shape From Link. Same windows and options as
   the roof tools; they refuse floors that are in a group, borrowed by another user or can't be shape-edited.
+  Inner Loops and Loops + Perpendicular are dropdowns (8.8.0): V002 with the redesigned window on top, V001 below.
 - **Floor Shape From Link** sets each shape point from the linked floors' top surface. Because a floor's level +
   offset is its top, "Subtract host floor thickness" is off by default.
 
@@ -173,7 +174,7 @@ Where a tool has several versions, its button is a dropdown listing the newest v
   and settings in three tabs. V031 adds an Order tab: drag groups and views into order, keep your order or
   best fit, place each view-type group in a new row, beside the one before, in a side strip or a corner, and
   save the order as presets.
-- **Sheet Text Replace**: find and replace text notes on a sheet (in the views you tick) or in a single view; started from a view, it asks whether to work on that view alone.
+- **Sheet Text Replace**: find and replace text notes on a sheet (in the views you tick) or in a single view; started from a view, it asks whether to work on that view alone. The preview grid filters, groups by view, sorts on any heading, shows optional Matches / Size / Note id columns, takes several rows at once (Space ticks them) and copies or exports the shown rows as a table.
 - **Sheet Views Combine** (Combine Sheets): list the views of two sheets in one grid, grouped by sheet and view type,
   and move the ticked ones onto one sheet (either sheet, another sheet or a new one) with the packing layout.
   Legends are copied to the same spot.

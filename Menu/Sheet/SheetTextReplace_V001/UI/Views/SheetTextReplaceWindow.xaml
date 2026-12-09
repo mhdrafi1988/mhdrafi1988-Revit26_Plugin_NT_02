@@ -5,7 +5,8 @@ ToolWindowShell layout:
   HEADER  summary cards with a phase label (BEFORE / AFTER APPLY)
   BODY    left: scope picker (a sheet, or a single view) + Views popover (grouped by view type)
           right: Find / Replace / Prefix / Suffix + options
-          below: preview grid, then the activity log
+          below: preview grid toolbar (filter box, status chips, Group by view, Columns, exports),
+                 the preview grid itself, then the activity log
           below the grid: Found text (whole text of the picked note, Copy buttons)
   FOOTER  "N changes will be made…", Close, Apply
 =======================================================
@@ -165,6 +166,55 @@ ToolWindowShell layout:
             <Style x:Key="FindBox" TargetType="TextBox" BasedOn="{StaticResource StyledTextInput}">
                 <Setter Property="FontFamily" Value="Consolas"/>
                 <Setter Property="Margin" Value="0,0,0,8"/>
+            </Style>
+
+            <!-- Status chip above the preview grid: one is picked at a time, like a radio button. -->
+            <Style x:Key="FilterChipItem" TargetType="ListBoxItem">
+                <Setter Property="Margin" Value="0,0,4,0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="ToolTip" Value="{Binding Tip}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="Chip" CornerRadius="9" Padding="8,2" BorderThickness="1"
+                                    Background="{StaticResource BrushSystemTertiaryBackground}"
+                                    BorderBrush="{StaticResource BrushBorderDefault}">
+                                <TextBlock x:Name="ChipText" Text="{Binding Text}" FontSize="11"
+                                           Foreground="{StaticResource BrushTextSecondary}"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource BrushNavyLight}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Chip" Property="Background" Value="{StaticResource BrushNavyPrimary}"/>
+                                    <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource BrushNavyPrimary}"/>
+                                    <Setter TargetName="ChipText" Property="Foreground" Value="{StaticResource BrushTextOnDark}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsVisible}" Value="False">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- Thin upright rule between the groups of grid-toolbar buttons. -->
+            <Style x:Key="ToolbarRule" TargetType="Border">
+                <Setter Property="Width" Value="1"/>
+                <Setter Property="Margin" Value="7,2,7,2"/>
+                <Setter Property="Background" Value="{StaticResource BrushSeparator}"/>
+            </Style>
+
+            <!-- Numbers column in the preview grid. -->
+            <Style x:Key="GridNumber" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="11.5"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+                <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}"/>
             </Style>
         </ResourceDictionary>
     </Window.Resources>
@@ -606,33 +656,160 @@ ToolWindowShell layout:
                 <!-- ── Preview ─────────────────────────────────── -->
                 <Border Grid.Row="1" Style="{StaticResource SectionCard}">
                     <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Preview" Style="{StaticResource SectionTitle}"/>
-                            <TextBlock Text="{Binding PreviewHint}" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="0,5,0,0"/>
-                        </StackPanel>
-                        <DataGrid x:Name="PreviewGrid" Margin="12,0,12,6" MinHeight="140"
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,10,12,5" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ShownRowsText}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding SortText}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{StaticResource BrushTextTertiary}"/>
+                                <TextBlock Text="{Binding SelectionText}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{StaticResource BrushStatusInfo}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Preview" Style="{StaticResource SectionTitle}"/>
+                                <TextBlock Text="{Binding PreviewHint}" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- Grid toolbar: filter box, status chips, grouping, columns, exports. -->
+                        <DockPanel Margin="12,0,12,6" IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <CheckBox Content="Group by view" IsChecked="{Binding GroupByView}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                          ToolTip="Put the rows under a header per view. Each header ticks or unticks that view's rows."/>
+                                <CheckBox Content="Compact" IsChecked="{Binding CompactRows}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                          ToolTip="One line per row, so many matches fit on screen. The whole text stays in the Found text box below and on the row tooltip."/>
+                                <Button x:Name="ColumnsButton" Content="{Binding ColumnsButtonText}" Style="{StaticResource SmallSecondaryButton}"
+                                        Click="ColumnsButton_Click" ToolTip="Show or hide the Matches, Size and Note id columns."/>
+                                <Popup x:Name="ColumnsPopup" PlacementTarget="{Binding ElementName=ColumnsButton}" Placement="Bottom" StaysOpen="False">
+                                    <Border Style="{StaticResource PopupCard}" MinWidth="230">
+                                        <StackPanel>
+                                            <TextBlock Text="Extra columns" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,6"
+                                                       Foreground="{StaticResource BrushTextSecondary}"/>
+                                            <CheckBox Content="Matches" IsChecked="{Binding ShowMatchesColumn}" Margin="0,0,0,4"
+                                                      ToolTip="How many times the found text occurs in the note."/>
+                                            <CheckBox Content="Size (lines · characters)" IsChecked="{Binding ShowSizeColumn}" Margin="0,0,0,4"
+                                                      ToolTip="Lines and characters in the note's current text."/>
+                                            <CheckBox Content="Note id" IsChecked="{Binding ShowIdColumn}" Margin="0,0,0,4"
+                                                      ToolTip="Element id of the text note, for Select by ID in Revit."/>
+                                            <Border Height="1" Background="{StaticResource BrushSeparatorThin}" Margin="0,4,0,6"/>
+                                            <TextBlock Text="Click a column heading to sort: A→Z, Z→A, then back to the order they were read."
+                                                       Style="{StaticResource HintText}" MaxWidth="220" Margin="0,0,0,6"/>
+                                            <Button Content="Reset the grid" Style="{StaticResource SmallSecondaryButton}" HorizontalAlignment="Left"
+                                                    Command="{Binding ResetGridViewCommand}" Click="ColumnsReset_Click"
+                                                    ToolTip="No filter, no grouping, no extra columns, rows in the order they were read."/>
+                                        </StackPanel>
+                                    </Border>
+                                </Popup>
+                                <Border Style="{StaticResource ToolbarRule}"/>
+                                <Button Content="Copy table" Style="{StaticResource SmallSecondaryButton}"
+                                        Command="{Binding CopyTableCommand}"
+                                        ToolTip="Copy every shown row as a table (tab separated), ready to paste into Excel."/>
+                                <Button Content="Export CSV…" Style="{StaticResource SmallSecondaryButton}" Margin="6,0,0,0"
+                                        Command="{Binding ExportCsvCommand}"
+                                        ToolTip="Write every shown row to a .csv file."/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox x:Name="RowFilterBox" Width="190" Height="26" VerticalContentAlignment="Center"
+                                         Style="{StaticResource StyledTextInput}"
+                                         Text="{Binding RowFilterText, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Show only the rows whose view, current text, new text or status contains this."/>
+                                <Button Content="✕" Width="24" Height="26" Margin="4,0,0,0" Style="{StaticResource SmallSecondaryButton}"
+                                        Command="{Binding ClearRowFilterCommand}"
+                                        Visibility="{Binding HasRowFilter, Converter={StaticResource BoolToVis}}"
+                                        ToolTip="Clear the filter box and go back to All."/>
+                                <Border Style="{StaticResource ToolbarRule}"/>
+                                <ListBox ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter, Mode=TwoWay}"
+                                         ItemContainerStyle="{StaticResource FilterChipItem}"
+                                         Background="Transparent" BorderThickness="0" Padding="0" VerticalAlignment="Center"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                </ListBox>
+                            </StackPanel>
+                        </DockPanel>
+                        <DataGrid x:Name="PreviewGrid" Margin="12,0,12,6" MinHeight="140" MinRowHeight="30"
                                   shell:ShellBehaviors.MaxHeightRatio="0.4"
                                   shell:ShellBehaviors.ForwardMouseWheel="True"
-                                  ItemsSource="{Binding Rows}"
+                                  ItemsSource="{Binding RowsView}"
                                   Style="{StaticResource StandardDataGrid}"
                                   ColumnHeaderStyle="{StaticResource StandardDataGridColumnHeader}"
                                   CellStyle="{StaticResource StandardDataGridCell}"
                                   AutoGenerateColumns="False" IsReadOnly="True"
-                                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
-                                  SelectionMode="Single" HeadersVisibility="Column"
+                                  CanUserAddRows="False" CanUserDeleteRows="False"
+                                  CanUserSortColumns="True" CanUserReorderColumns="True" CanUserResizeColumns="True"
+                                  SelectionMode="Extended" SelectionUnit="FullRow" HeadersVisibility="Column"
+                                  ClipboardCopyMode="None"
                                   SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
                                   EnableRowVirtualization="True"
                                   MouseDoubleClick="PreviewGrid_MouseDoubleClick"
+                                  SelectionChanged="PreviewGrid_SelectionChanged"
+                                  Sorting="PreviewGrid_Sorting"
+                                  PreviewKeyDown="PreviewGrid_PreviewKeyDown"
                                   IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
+
+                            <!-- Grouped by view: one collapsible header per view, with its own tick button. -->
+                            <DataGrid.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.ContainerStyle>
+                                        <Style TargetType="GroupItem">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="GroupItem">
+                                                        <Expander IsExpanded="True" Padding="0" BorderThickness="0">
+                                                            <Expander.Header>
+                                                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5"
+                                                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420"
+                                                                               Foreground="{StaticResource BrushNavyPrimary}"/>
+                                                                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="11.5"
+                                                                               Foreground="{StaticResource BrushTextSecondary}"
+                                                                               Text="{Binding ItemCount, StringFormat='{}{0} match(es)'}"/>
+                                                                    <Button Content="Tick / untick all" Margin="10,0,0,0"
+                                                                            Style="{StaticResource SmallSecondaryButton}"
+                                                                            Command="{Binding DataContext.ToggleGroupCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                                            CommandParameter="{Binding}"
+                                                                            ToolTip="Tick every row of this view that can change, or untick them when they are all ticked."/>
+                                                                </StackPanel>
+                                                            </Expander.Header>
+                                                            <ItemsPresenter/>
+                                                        </Expander>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.ContainerStyle>
+                                </GroupStyle>
+                            </DataGrid.GroupStyle>
                             <DataGrid.RowStyle>
                                 <Style TargetType="DataGridRow" BasedOn="{StaticResource StandardDataGridRow}">
-                                    <Setter Property="ToolTip" Value="Click to see the whole text below. Double-click to show this note in Revit."/>
+                                    <Setter Property="ToolTip" Value="{Binding RowTip}"/>
                                     <Setter Property="ContextMenu">
                                         <Setter.Value>
                                             <ContextMenu>
+                                                <MenuItem Header="Tick picked rows" InputGestureText="Space"
+                                                          Command="{Binding PlacementTarget.Tag.TickSelectedCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                <MenuItem Header="Untick picked rows"
+                                                          Command="{Binding PlacementTarget.Tag.UntickSelectedCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                <MenuItem Header="Tick these rows only"
+                                                          Command="{Binding PlacementTarget.Tag.TickOnlySelectedCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                <MenuItem Header="Swap ticks on the shown rows"
+                                                          Command="{Binding PlacementTarget.Tag.InvertShownTicksCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                <Separator/>
+                                                <MenuItem Header="Show this note in Revit" InputGestureText="Enter"
+                                                          Command="{Binding PlacementTarget.Tag.ShowNoteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding}"/>
+                                                <Separator/>
                                                 <MenuItem Header="Copy full text"
                                                           Command="{Binding PlacementTarget.Tag.CopyRowTextCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                           CommandParameter="{Binding}"/>
+                                                <MenuItem Header="Copy picked rows as a table" InputGestureText="Ctrl+C"
+                                                          Command="{Binding PlacementTarget.Tag.CopySelectedRowsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                <MenuItem Header="Copy the whole table"
+                                                          Command="{Binding PlacementTarget.Tag.CopyTableCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                             </ContextMenu>
                                         </Setter.Value>
                                     </Setter>
@@ -645,12 +822,12 @@ ToolWindowShell layout:
                                 </Style>
                             </DataGrid.RowStyle>
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn Width="34" CanUserResize="False" CanUserReorder="False">
+                                <DataGridTemplateColumn Width="34" CanUserResize="False" CanUserReorder="False" CanUserSort="False">
                                     <DataGridTemplateColumn.Header>
                                         <CheckBox IsThreeState="False" HorizontalAlignment="Center"
                                                   IsChecked="{Binding DataContext.AllRowsIncluded, RelativeSource={RelativeSource AncestorType=DataGrid}, Mode=TwoWay}"
                                                   IsEnabled="{Binding DataContext.CanToggleAllRows, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                  ToolTip="Tick or untick every row that can change."/>
+                                                  ToolTip="Tick or untick every row that can change and is shown. With a filter on, the hidden rows keep their ticks."/>
                                     </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -661,7 +838,8 @@ ToolWindowShell layout:
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="View" Width="1.1*">
+                                <DataGridTemplateColumn Header="View" Width="1.1*"
+                                                        SortMemberPath="ViewName">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock TextWrapping="Wrap" VerticalAlignment="Center">
@@ -680,14 +858,25 @@ ToolWindowShell layout:
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="Current text" Width="2*">
+                                <DataGridTemplateColumn x:Name="MatchesColumn" Header="Matches" Width="76"
+                                                        SortMemberPath="MatchCount" Visibility="Collapsed">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding MatchCount}" Style="{StaticResource GridNumber}" Margin="0,0,8,0"
+                                                       ToolTip="How many times the found text occurs in this note."/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Current text" Width="2*"
+                                                        SortMemberPath="PlainOldText">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Style="{StaticResource NoteText}" local:SegmentText.Segments="{Binding OldSegments}"/>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="New text" Width="2*">
+                                <DataGridTemplateColumn Header="New text" Width="2*"
+                                                        SortMemberPath="PlainNewText">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel VerticalAlignment="Center">
@@ -702,12 +891,32 @@ ToolWindowShell layout:
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="Status" Width="180">
+                                <DataGridTemplateColumn x:Name="SizeColumn" Header="Size" Width="96"
+                                                        SortMemberPath="CharCount" Visibility="Collapsed">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding SizeText}" Style="{StaticResource GridNumber}" Margin="0,0,8,0"
+                                                       ToolTip="Lines and characters in the note's current text."/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Status" Width="180"
+                                                        SortMemberPath="StatusRank">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Border Style="{StaticResource StatusBadge}" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding StatusText}" Style="{StaticResource StatusBadgeText}"/>
                                             </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn x:Name="IdColumn" Header="Note id" Width="96"
+                                                        SortMemberPath="NoteId" Visibility="Collapsed">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding NoteIdText}" Style="{StaticResource GridNumber}" Margin="0,0,8,0"
+                                                       FontFamily="Consolas"
+                                                       ToolTip="Element id of the text note: paste it into Revit's Select by ID."/>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -725,6 +934,10 @@ ToolWindowShell layout:
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
+
+                        <TextBlock Margin="12,0,12,8" Style="{StaticResource HintText}" TextWrapping="Wrap"
+                                   Visibility="{Binding HasRows, Converter={StaticResource BoolToVis}}"
+                                   Text="Click a column heading to sort (A→Z, Z→A, then the order they were read). Ctrl-click or Shift-click picks several rows; Space ticks them, Enter shows one in Revit, Ctrl+C copies them as a table. Right-click a row for the same actions."/>
 
                         <!-- Found text: the whole text of the picked note, to read and copy. -->
                         <Border Margin="12,0,12,12" Padding="8" CornerRadius="6" BorderThickness="1"

@@ -181,7 +181,18 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
 
         internal void RefreshSnapshots()
         {
+            // Remember the current selections by file path: the list is rebuilt from disk,
+            // so the SnapshotInfo instances the UI is bound to are replaced.
+            string prevSelected = SelectedSnapshot?.FilePath;
+            string prevA = SnapshotA?.FilePath;
+            string prevB = SecondSnapshot?.FilePath;
+            string prevBaseline = Snapshots.FirstOrDefault(s => s.IsBaseline)?.FilePath;
+
             Snapshots.Clear();
+            SnapshotA = null;
+            SecondSnapshot = null;
+            SelectedSnapshot = null;
+
             if (!Directory.Exists(_snapshotFolder)) return;
 
             var files = Directory.GetFiles(_snapshotFolder, "*.sqlite")
@@ -199,11 +210,33 @@ namespace Revit26_Plugin_Revised.ModelChangeTracker.V001
                 catch { /* skip corrupt file */ }
             }
 
-            if (firstBaseline != null && !Snapshots.Any(s => s.IsBaseline))
+            SnapshotInfo restoredBaseline = FindByPath(prevBaseline);
+            if (restoredBaseline != null)
+                restoredBaseline.IsBaseline = true;
+            else if (firstBaseline != null && !Snapshots.Any(s => s.IsBaseline))
                 firstBaseline.IsBaseline = true;
 
-            if (Snapshots.Count > 0)
-                SelectedSnapshot = Snapshots[0];
+            SnapshotA = FindByPath(prevA);
+            SecondSnapshot = FindByPath(prevB);
+            SelectedSnapshot = FindByPath(prevSelected) ?? (Snapshots.Count > 0 ? Snapshots[0] : null);
+
+            // In snapshot-vs-snapshot mode, keep a usable pair selected after a refresh.
+            if (CompareVsSnapshot)
+            {
+                if (SecondSnapshot == null && Snapshots.Count > 0) SecondSnapshot = Snapshots[0];
+                if (SnapshotA == null && Snapshots.Count > 1)
+                    SnapshotA = Snapshots.FirstOrDefault(s => s != SecondSnapshot);
+            }
+        }
+
+        /// <summary>
+        /// Returns the snapshot in <see cref="Snapshots"/> with the given file path, or null.
+        /// </summary>
+        private SnapshotInfo FindByPath(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath)) return null;
+            return Snapshots.FirstOrDefault(s =>
+                string.Equals(s.FilePath, filePath, StringComparison.OrdinalIgnoreCase));
         }
 
         internal List<ElementId> CollectByScope()

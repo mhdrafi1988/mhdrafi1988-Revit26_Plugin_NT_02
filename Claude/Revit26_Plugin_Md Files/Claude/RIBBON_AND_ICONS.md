@@ -38,7 +38,7 @@ Each item is a pulldown unless marked *button*. A pulldown lists its versions hi
 | Tab | Panel | Items | Builder |
 |---|---|---|---|
 | Rafi_Pro_Roof | Roof Slope | By Point (V034, V033, V032, V030, Ridge V003, Multi Copies 30) · By Drain (V013, V012, V011, V007) · Points & Slope (V001) · Roof Slope Builder (large; V002, V001) | `RoofToolsRibbon.Build` |
-| Rafi_Pro_Roof | Shape Points | Inner Loops · Outer Curve · Line Intersect · Loops + Perp. ▸ Vertex Reducer · Multi Points · Shape From Link | `RoofToolsRibbon.Build` |
+| Rafi_Pro_Roof | Shape Points | Inner Loops (V013, V012, V011, V010) · Outer Curve (V006, V005) · Line Intersect (V014, V013) · Loops + Perp. (V008, V007, V006) ▸ Vertex Reducer · Multi Points · Shape From Link | `RoofToolsRibbon.Build` |
 | Rafi_Pro_Roof | Roof Tools | Creaser Adv · Roof Tag · Shape From Link | `RoofToolsRibbon.Build` |
 | Rafi_Pro_Roof | Roof Edit | Name Builder · Island Splitter · Merge Roofs · Split Roof | `BuildEditComparePanels` |
 | Rafi_Pro_Roof | Roof Plan View | Island Splitter (large *button*) | `BuildEditComparePanels` |
@@ -54,7 +54,7 @@ Floor panels built by `FloorToolsRibbon.Build`; Waterproofing panel built by `Sh
 |---|---|---|---|
 | Rafi_Pro_Floors | Floor Create | Floor From Rooms (V013, V012, Rooms Plan View V006, V005) | `FloorToolsRibbon.BuildCreatePanel` |
 | Rafi_Pro_Floors | Floor Slope | By Drain *button* (Floor Slope By Drain V001) · By Point (By Point V001, Ridge V001, Multi Copies V001) · Points & Slope *button* (Floor Points & Slope V001) | `FloorToolsRibbon.BuildSlopePanel` |
-| Rafi_Pro_Floors | Floor Points | Inner Loops *button* · Outer Curve *button* · Line Intersect *button* · Loops + Perp. *button* · Vertex Reducer *button* · Multi Points *button* · Shape From Link (large *button*) — each V001 | `FloorToolsRibbon.BuildPointsPanel` |
+| Rafi_Pro_Floors | Floor Points | Inner Loops (V002, V001) · Outer Curve *button* · Line Intersect *button* · Loops + Perp. (V002, V001) · Vertex Reducer *button* · Multi Points *button* · Shape From Link (large *button*) — the plain buttons each V001 | `FloorToolsRibbon.BuildPointsPanel` |
 | Rafi_Pro_Floors | Floor Lines | Crease By Openings *button* · Crease By Points *button* · Floor Creaser *button* — each V001 | `FloorToolsRibbon.BuildLinesPanel` |
 | Rafi_Pro_Floors | Floor Edit | Floor Types *button* · Name Builder *button* · Floor Tag *button* · Comparison *button* · Elevation Sync *button* · Floor EPS *button* — each V001 | `FloorToolsRibbon.BuildEditPanel` |
 | Rafi_Pro_Floors | Floor Views | Floor Around Edges *button* · Floor Edge Element *button* · Floor Focus *button* — each V001 | `FloorToolsRibbon.BuildViewsPanel` |
@@ -92,7 +92,7 @@ items are what the panel can show at full width, and the new tool is used after 
 other two in there; the panel's one slide-out already existed, so none was added. Its icons are
 `Resources/Icons/SheetTools/ScopeBoxFromDetailLines_16/32.png` (a scope box with corner grips and the blue detail
 line running through it on the diagonal). Preview: `Claude/Previews/ScopeBoxFromDetailLines_V001_Window.html`.
-Plugin 8.7.0 turned the large **Section Lines** button on the **Detail Lines** panel into a large pulldown
+Plugin 8.12.0 turned the large **Section Lines** button on the **Detail Lines** panel into a large pulldown
 (`Pulldown_SectionRoofDetailLines`) holding **Section Lines** (`Btn_SectionRoofDetailLines_V002`, first, its icon
 on the button) and **Section Lines (classic)** (`Btn_SectionRoofDetailLines_V001`, unchanged internal name). Both
 use `Resources/Icons/DetailLiner/SectionRoofDetailLines_16/32.png`. Preview:

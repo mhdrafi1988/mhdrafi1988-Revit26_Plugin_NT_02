@@ -4,6 +4,7 @@ using Revit26_Plugin_Revised.SheetTextReplace.V001.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 
 namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
@@ -229,6 +230,62 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
         /// <summary>"A-301, A-302".</summary>
         public string AlsoOnText => string.Join(", ", View.AlsoOnSheets);
 
+        /// <summary>How many times the find text occurs in the note (the "Matches" column).</summary>
+        public int MatchCount => Outcome.MatchCount;
+
+        /// <summary>The note's current text on one line, for sorting, filtering and export.</summary>
+        public string PlainOldText => OneLine(Outcome.OldText);
+
+        /// <summary>The note's new text on one line, for sorting, filtering and export.</summary>
+        public string PlainNewText => OneLine(Outcome.NewText);
+
+        /// <summary>Lines in the note's current text.</summary>
+        public int LineCount
+        {
+            get
+            {
+                string text = (Outcome.OldText ?? string.Empty).Replace("\r\n", "\r").Replace('\n', '\r').TrimEnd('\r');
+                return text.Length == 0 ? 0 : text.Split('\r').Length;
+            }
+        }
+
+        /// <summary>Characters in the note's current text (the sort key of the Size column).</summary>
+        public int CharCount => (Outcome.OldText ?? string.Empty).Length;
+
+        /// <summary>"3 L · 142 ch", shown in the Size column.</summary>
+        public string SizeText => $"{LineCount} L \u00B7 {CharCount} ch";
+
+        /// <summary>Element id of the note as text, for the Note id column and export.</summary>
+        public string NoteIdText => Note.Id.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>The view this row is grouped under: "A-101 Plan \u00B7 Floor Plan".</summary>
+        public string GroupKey => string.IsNullOrEmpty(ViewType) ? ViewName : ViewName + " \u00B7 " + ViewType;
+
+        /// <summary>
+        /// Sort order of <see cref="Status"/> in the Status column: the rows that will change first,
+        /// then the ones excluded, then the ones that cannot change, then the Apply results.
+        /// </summary>
+        public int StatusRank => Status switch
+        {
+            RowStatus.WillChange => 0,
+            RowStatus.WillChangeShared => 1,
+            RowStatus.Excluded => 2,
+            RowStatus.Blocked => 3,
+            RowStatus.Changed => 4,
+            RowStatus.Skipped => 5,
+            RowStatus.Failed => 6,
+            _ => 7
+        };
+
+        /// <summary>Everything the grid's filter box searches: view, both texts and the status badge.</summary>
+        public string FilterText => ViewName + " " + ViewType + " " + PlainOldText + " " + PlainNewText + " " + StatusText;
+
+        /// <summary>Row tooltip: the note's whole current text, then what a click and a double-click do.</summary>
+        public string RowTip => PlainOldText + "\n\nClick to see the whole text below. Double-click to show this note in Revit.";
+
+        private static string OneLine(string text)
+            => (text ?? string.Empty).Replace("\r\n", "\r").Replace('\n', '\r').TrimEnd('\r').Replace("\r", " \u21B5 ");
+
         /// <summary>Current text, with the found parts marked.</summary>
         public IReadOnlyList<TextSegment> OldSegments => Outcome.OldSegments;
 
@@ -257,6 +314,10 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
         [ObservableProperty] private string statusText = string.Empty;
 
         private bool _isResult;
+
+        partial void OnStatusChanged(RowStatus value) => OnPropertyChanged(nameof(StatusRank));
+
+        partial void OnStatusTextChanged(string value) => OnPropertyChanged(nameof(FilterText));
 
         partial void OnIsIncludedChanged(bool value)
         {

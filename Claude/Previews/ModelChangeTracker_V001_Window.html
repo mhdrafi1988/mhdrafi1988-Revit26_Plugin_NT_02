@@ -1,20 +1,22 @@
 <title>Model Change Tracker</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Model Change Tracker 1.2.0 (V001). Plugin 8.5.0.
-     Shows: the main ModelChangeTracker window in compare-results state, with A/B snapshot selectors,
-     category breakdown chart, parameter diff viewer, geometry diff detection, and report templates.
-     v1.2.0 fixes: Dispose race, action queue, ScopeCollector Classify(null), datum category name,
-     ViewNavigator redundant UIDocument + O(n) visibility, DiffViewer SnapshotA, constructor
-     double GetCloudModelPath, sync staleness cross-doc leak, Excel file lock, snapshot name
-     MAX_PATH, ColorViewOverlay doc comments, ElementId int→long overflow, connection string
-     injection, acceptance check O(n*m), geometry detail level Fine, geometry-only change label,
-     WorksharingReader batch caching, duplicate param TryAdd.
+<!-- UI preview (CLAUDE.md "UI previews"): Model Change Tracker 1.3.0 (V001). Plugin 8.6.0.
+     Shows: the main ModelChangeTracker window in compare-results state, with the compare-mode
+     row (vs current model / two snapshots, A ⇄ B swap), the compared-sides line above the results
+     grid, category breakdown chart, parameter diff viewer and report templates.
+     v1.3.0 (snapshot A vs snapshot B): validation before the run (A and B required, same-snapshot
+     rejected, A-newer-than-B / scope-mismatch warnings), Swap A/B command, sync-staleness dialog
+     no longer shown for snapshot-vs-snapshot, Accept and Excel export now write against snapshot A
+     instead of the flagged baseline, report header names both compared sides, Changed By filled for
+     A/B compares from the live model where the element still exists, Color View resolves elements by
+     UniqueId and reports how many were found, A/B selection preserved across snapshot-list refresh.
      Mirrors: Menu/QA/ModelChangeTracker_V001/UI/Views/ModelChangeTrackerWindow.xaml
-              (+ UI/ViewModels/ViewModel_ModelChangeTracker.cs, .CategoryChart.cs, .DiffViewer.cs, .Compare.cs),
-              Menu/QA/ModelChangeTracker_V001/Infrastructure/ExcelExporter.cs,
-              Menu/QA/ModelChangeTracker_V001/Core/HashComputer.cs, ElementSnapper.cs,
+              (+ UI/ViewModels/ViewModel_ModelChangeTracker.cs, .Compare.cs, .Snapshot.cs,
+              .CategoryChart.cs, .DiffViewer.cs),
+              Menu/QA/ModelChangeTracker_V001/Infrastructure/ExcelExporter.cs, ColorViewOverlay.cs,
               Menu/00_Push_Button_Menu_items/Ribbon/QARibbon.cs; version from Shared/Services/ToolCatalog.cs.
-     Artifact: https://claude.ai/artifact/2tNTHX6mBugSf4Tk6C4z2W (republish to this URL on every update)
+     Artifact: https://claude.ai/artifact/3R7Lqq23zBcTx9T8V2314Z (republish to this URL on every update;
+     replaces .../2tNTHX6mBugSf4Tk6C4z2W, which was no longer reachable when v1.3.0 was published)
      Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
 <style>
 :root{
@@ -36,7 +38,11 @@
 html{background:var(--page)}
 body{margin:0;background:var(--page);color:var(--text);font-family:var(--ui);font-size:12.5px;
   padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.page{max-width:1060px;margin:0 auto;display:grid;gap:20px}
+.page{max-width:1060px;margin:0 auto;display:grid;gap:20px;min-width:0}
+/* grid items default to min-width:auto, which would let the fixed-width window frames
+   push the page wider than the phone viewport; the .frame scroll boxes handle it instead */
+.page>*{min-width:0}
+section{min-width:0}
 h1{font-size:20px;margin:0 0 4px;font-weight:600;text-wrap:balance}
 h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin:0 0 8px}
 p{margin:0;line-height:1.5;max-width:75ch}
@@ -83,6 +89,9 @@ p{margin:0;line-height:1.5;max-width:75ch}
 .rad{width:13px;height:13px;border-radius:50%;border:1px solid var(--navy);flex:none;margin-top:1px;position:relative;background:var(--card)}
 .opt.on .rad::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--navy)}
 .opt b{display:block;font-size:11.5px;font-weight:600;line-height:1.3}
+/* standalone radio dot (compare-mode row) */
+.rb{width:13px;height:13px;border-radius:50%;border:1px solid var(--navy);display:inline-block;flex:none;position:relative;background:var(--card)}
+.rb.on::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--navy)}
 .opt small{color:var(--text2);font-size:10.5px}
 /* element class checks */
 .checks{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -164,34 +173,42 @@ tr.sel td{background:var(--info-soft)}
 </style>
 <div class="page">
 <header>
-  <h1>Model Change Tracker <span class="tag">v1.2.0</span></h1>
+  <h1>Model Change Tracker <span class="tag">v1.3.0</span></h1>
   <p class="muted">Snapshot the host model after shop drawing submission, then compare to detect unintended changes — moved, edited, deleted or added elements, parameters, annotations, revisions.</p>
   <span class="sample">Sample data: element IDs, parameters and values are made up.</span>
 </header>
 
-<!-- ═══ v1.2.0 CHANGES ═══ -->
+<!-- ═══ v1.3.0 CHANGES ═══ -->
 <section>
-  <h2>v1.2.0 Changes <span class="tag upd">v1.2.0</span></h2>
+  <h2>v1.3.0 Changes <span class="tag upd">v1.3.0</span></h2>
   <div class="frame" style="padding:12px 16px;">
-    <p style="margin:0 0 8px;font-weight:600;color:var(--navy)">Bug fixes &amp; edge-case hardening (no UI changes):</p>
+    <p style="margin:0 0 8px;font-weight:600;color:var(--navy)">Snapshot A vs snapshot B — made complete:</p>
     <ul style="margin:0;padding-left:20px;font-size:12px;line-height:1.6;color:var(--text)">
-      <li><b>Dispose race:</b> color-view cleanup now completes before ExternalEvent is disposed</li>
-      <li><b>Action queue:</b> back-to-back Revit-thread actions no longer silently dropped</li>
-      <li><b>Category filter:</b> excluded categories now properly filtered in scope collector</li>
-      <li><b>Reference planes:</b> corrected BuiltInCategory name (OST_CLines)</li>
-      <li><b>View navigation:</b> removed redundant UIDocument allocation, O(1) visibility check</li>
-      <li><b>Diff viewer:</b> now respects Snapshot A selection in A/B compare mode</li>
-      <li><b>Sync staleness:</b> per-document scoping prevents cross-project timestamp leaks</li>
-      <li><b>Excel export:</b> catches file-lock errors and writes to alternate filename</li>
-      <li><b>Snapshot names:</b> capped at 100 chars to prevent MAX_PATH overflow</li>
-      <li><b>ElementId overflow:</b> all ID fields now <code>long</code> for Revit 2026 64-bit IDs</li>
-      <li><b>Connection string injection:</b> uses SqliteConnectionStringBuilder</li>
-      <li><b>Acceptance O(n²):</b> HashSet.Contains instead of Any(StartsWith)</li>
-      <li><b>Geometry detail:</b> Fine instead of Coarse prevents phantom diffs</li>
-      <li><b>Geometry label:</b> "(geometry changed)" instead of generic "(hash changed)"</li>
-      <li><b>Worksharing cache:</b> batch lookup caches per-element to avoid duplicate API calls</li>
-      <li><b>Duplicate params:</b> TryAdd (first-wins) for consistent diffs</li>
+      <li><b>Checked before it runs:</b> both A and B must be chosen, the same snapshot twice is
+          rejected, and nothing starts until the selection is usable</li>
+      <li><b>Order warning:</b> if A is newer than B the log says so — added and deleted are
+          reported relative to A, so the result would read backwards</li>
+      <li><b>Scope warning:</b> comparing snapshots taken with different scopes (e.g. Sheets vs
+          Categories) warns that out-of-scope elements show up as added or deleted</li>
+      <li><b>Swap A/B</b> button (&#8644;) reverses the two sides in one click</li>
+      <li><b>No sync dialog:</b> the "last sync was…" warning is skipped for snapshot-vs-snapshot —
+          the live model is never read, so local changes cannot affect the result</li>
+      <li><b>Accept writes to snapshot A,</b> not to whichever snapshot carries the baseline flag —
+          acceptances used to land in the wrong file (or fail) in A/B mode</li>
+      <li><b>Excel export</b> takes its header from snapshot A and names both compared sides
+          ("Compared: A … → B …")</li>
+      <li><b>Changed By</b> is now filled for A/B compares, read from the live model for elements
+          that still exist there (the current owner of the last change), with a log note</li>
+      <li><b>Color View</b> resolves elements by UniqueId instead of stored ElementId — a snapshot
+          ElementId can belong to a different element now — and reports how many of the changed
+          elements were found in the current model</li>
+      <li><b>Selection kept:</b> A, B, the baseline flag and the selected snapshot survive a
+          snapshot-list refresh (taking or deleting a snapshot no longer clears the pair)</li>
+      <li>Switching to <i>Compare Two Snapshots</i> preselects the newest snapshot as B and the one
+          before it as A</li>
     </ul>
+    <p class="note" style="margin:10px 0 0">Compare vs current model is unchanged. New options default
+       to the old behaviour: the window still opens in <i>Compare vs Current Model</i>.</p>
   </div>
 </section>
 
@@ -221,7 +238,7 @@ tr.sel td{background:var(--info-soft)}
         <div class="nm">QA</div>
       </div>
     </div>
-    <div class="tip"><b>Model Change Tracker — v1.2.0 (build V001)</b><br>Take a baseline snapshot of the host model, then compare the current state to detect unintended changes after shop drawing submission.</div>
+    <div class="tip"><b>Model Change Tracker — v1.3.0 (build V001)</b><br>Take a baseline snapshot of the host model, then compare the current state to detect unintended changes after shop drawing submission.</div>
   </div>
 </section>
 
@@ -231,7 +248,7 @@ tr.sel td{background:var(--info-soft)}
   <div class="frame"><div class="win">
     <!-- title bar -->
     <div class="tbar">
-      <span>Model Change Tracker — v1.2.0</span>
+      <span>Model Change Tracker — v1.3.0</span>
       <div class="ctrls"><span>—</span><span>☐</span><span>✕</span></div>
     </div>
     <!-- header -->
@@ -240,7 +257,7 @@ tr.sel td{background:var(--info-soft)}
         <b>Model Change Tracker</b>
         <span class="s">Snapshot &amp; compare the host model to detect unintended changes</span>
       </div>
-      <span class="badge">v1.2.0</span>
+      <span class="badge">v1.3.0</span>
     </div>
 
     <div class="body">
@@ -291,7 +308,7 @@ tr.sel td{background:var(--info-soft)}
             <div class="snap-item sel">
               <div>
                 <b>SD Submission Baseline</b> <span class="pill scope">Sheets</span>
-                <div class="meta">2026-11-15 09:32 · by M. Rafi · 3,842 elements · SD Submission — Rev A (12 sheets)</div>
+                <div class="meta">2026-10-18 09:05 · by M. Rafi · 3,842 elements · SD Submission — Rev A (12 sheets)</div>
               </div>
               <span style="color:var(--ok);font-size:11px;font-weight:600">&#9679; BASELINE</span>
             </div>
@@ -311,21 +328,34 @@ tr.sel td{background:var(--info-soft)}
         </div>
       </div>
 
-      <!-- ═══ A/B SNAPSHOT COMPARE ═══ -->
+      <!-- ═══ COMPARE MODE: vs CURRENT MODEL / SNAPSHOT A vs B ═══ -->
       <div class="card" style="border-color:var(--info-border);background:var(--info-soft)">
-        <div class="card-title">SNAPSHOT VS SNAPSHOT <span class="tag upd">v1.1.0</span></div>
-        <div style="display:flex;gap:12px;align-items:center;font-size:11.5px;flex-wrap:wrap">
+        <div class="card-title">COMPARE MODE <span class="tag upd">v1.3.0</span></div>
+        <div style="display:flex;gap:14px;align-items:center;font-size:11.5px;flex-wrap:wrap">
+          <span style="display:inline-flex;align-items:center;gap:5px">
+            <span class="rb"></span> Compare vs Current Model
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--navy)">
+            <span class="rb on"></span> Compare Two Snapshots
+          </span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;font-size:11.5px;flex-wrap:wrap;margin-top:8px">
           <span style="font-weight:600;color:var(--navy)">A:</span>
-          <div class="in" style="flex:1;min-width:200px;justify-content:space-between;background:var(--card)">
+          <div class="in" style="flex:1;min-width:180px;justify-content:space-between;background:var(--card)">
             <span style="color:var(--text)">SD Submission Baseline</span><span>&#9662;</span>
           </div>
+          <span class="btn o sm" title="Swap A and B" style="font-size:13px;padding:2px 9px">&#8644;</span>
           <span style="font-weight:600;color:var(--navy)">B:</span>
-          <div class="in" style="flex:1;min-width:200px;justify-content:space-between;background:var(--card)">
+          <div class="in" style="flex:1;min-width:180px;justify-content:space-between;background:var(--card)">
             <span style="color:var(--text)">Pre-Coord Meeting</span><span>&#9662;</span>
           </div>
-          <span class="btn sm">Compare A vs B</span>
+          <span class="btn sm">Compare</span>
+          <span class="btn o sm">Re-Compare</span>
         </div>
-        <div class="note" style="margin-top:6px">Select any two snapshots to compare directly. Replaces the fixed baseline-only left side.</div>
+        <div class="note" style="margin-top:6px">A is the "before" side, B the "after" side. The current
+          model is not read in this mode, so the last-sync warning is skipped. <b>New in v1.3.0:</b>
+          the &#8644; swap button, and a warning in the log when A is newer than B or the two snapshots
+          were taken with different scopes.</div>
       </div>
 
       <!-- ignore list -->
@@ -344,7 +374,11 @@ tr.sel td{background:var(--info-soft)}
       </div>
 
       <!-- results grid -->
-      <div class="card-title" style="margin-bottom:-4px">COMPARE RESULTS — 51 changes found</div>
+      <div class="card-title" style="margin-bottom:0">COMPARE RESULTS — 51 changes found</div>
+      <div style="font-size:11px;color:var(--text2);margin:0 0 -2px">
+        A: SD Submission Baseline (2026-10-18 09:05) &nbsp;&#8594;&nbsp; B: Pre-Coord Meeting (2026-11-01 14:10)
+        <span class="tag upd" style="font-size:9px;margin-left:4px">v1.3.0</span>
+      </div>
       <div class="grid-wrap">
         <div class="grid-toolbar">
           <div class="in search">&#128269; Filter results…</div>
@@ -635,17 +669,16 @@ tr.sel td{background:var(--info-soft)}
       <!-- log -->
       <div class="log">
         <div class="hd"><span>LOG</span><span>Copy All · Copy Selected</span></div>
-        <div><span class="t">09:34:12</span><span class="ok">Compare started — baseline "SD Submission Baseline" vs current model</span></div>
-        <div><span class="t">09:34:12</span>Scope: Sheets mode · SD Submission — Rev A · 12 sheets · 47 views</div>
-        <div><span class="t">09:34:13</span>Collecting elements from 47 views…</div>
-        <div><span class="t">09:34:15</span>3,842 elements collected (Model: 2,890 · Annotation: 814 · Datum: 96 · Sheet: 42)</div>
-        <div><span class="t">09:34:16</span>Computing hashes (incl. geometry)… 3,842 / 3,842</div>
-        <div><span class="t">09:34:17</span>52 hash mismatches + 9 new + 4 missing → running param diff on 52 elements</div>
-        <div><span class="t">09:34:17</span>3 geometry-only changes detected (no parameter diff)</div>
-        <div><span class="t">09:34:18</span>Reading worksharing info for 52 changed elements…</div>
-        <div><span class="t">09:34:18</span>Ignore list applied — skipped 1 "Edited By" change</div>
-        <div><span class="t">09:34:18</span><span class="w">⚠ 4 elements deleted since baseline</span></div>
-        <div><span class="t">09:34:18</span><span class="ok">✓ Compare complete — 51 changes found (38 modified, 9 added, 4 deleted)</span></div>
+        <div><span class="t">09:34:12</span><span class="ok">Comparing "SD Submission Baseline" (A) against "Pre-Coord Meeting" (B)…</span></div>
+        <div><span class="t">09:34:12</span>Loading snapshot A… 3,842 elements · Sheets · SD Submission — Rev A</div>
+        <div><span class="t">09:34:13</span>Loading snapshot B… 3,780 elements · Sheets · SD Submission — Rev A</div>
+        <div><span class="t">09:34:14</span>Scope matches on both sides (Sheets · SD Submission — Rev A). Current model not read.</div>
+        <div><span class="t">09:34:15</span>Comparing 7,622 / 7,622 — hash pass, then param diff on 52 elements</div>
+        <div><span class="t">09:34:16</span>3 geometry-only changes detected (no parameter diff)</div>
+        <div><span class="t">09:34:17</span>Changed By read from the current model (last change owner), not from the snapshots; 2 element(s) no longer exist there.</div>
+        <div><span class="t">09:34:17</span>Ignore list applied — skipped 1 "Edited By" change</div>
+        <div><span class="t">09:34:18</span><span class="w">&#9888; 4 elements deleted between A and B</span></div>
+        <div><span class="t">09:34:18</span><span class="ok">&#10003; Compare complete — 51 changes found (38 modified, 9 added, 4 deleted)</span></div>
       </div>
     </div>
 
