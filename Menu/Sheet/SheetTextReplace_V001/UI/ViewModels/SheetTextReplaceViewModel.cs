@@ -20,7 +20,9 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
     /// Window state for Sheet Text Replace. Keeps the latest <see cref="ScopeContent"/> — a sheet with
     /// its views, or a single view — and rebuilds the preview in memory on every change to the inputs,
     /// options or ticked views (the summary then goes back to BEFORE). All Revit access goes through
-    /// <see cref="ISheetTextSession"/>.
+    /// <see cref="ISheetTextSession"/>. How the grid shows those rows — the filter box, the status
+    /// chips, grouping, sorting, the optional columns and the exports — is in
+    /// <c>SheetTextReplaceViewModel.Grid.cs</c>.
     /// </summary>
     public partial class SheetTextReplaceViewModel : ToolViewModelBase, IDisposable
     {
@@ -51,6 +53,7 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
         public SheetTextReplaceViewModel(ISheetTextSession session)
         {
             _session = session ?? throw new ArgumentNullException(nameof(session));
+            InitGrid();
             foreach (var scope in session.Scopes)
                 Scopes.Add(scope);
             _scopesView = new ListCollectionView(Scopes) { Filter = FilterScope };
@@ -294,12 +297,15 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
         /// <summary>True when the grid has rows.</summary>
         [ObservableProperty] private bool hasRows;
 
-        /// <summary>Header tick box: true = every changeable row ticked, false = none, null = some.</summary>
+        /// <summary>
+        /// Header tick box: true = every changeable row the grid shows is ticked, false = none,
+        /// null = some. With a row filter on it ticks only the rows that are shown.
+        /// </summary>
         public bool? AllRowsIncluded
         {
             get
             {
-                var able = Rows.Where(r => r.IsEditable).ToList();
+                var able = VisibleRows.Where(r => r.IsEditable).ToList();
                 if (able.Count == 0) return false;
                 int on = able.Count(r => r.IsIncluded);
                 return on == able.Count ? true : on == 0 ? false : null;
@@ -311,7 +317,7 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
                 _bulkRows = true;
                 try
                 {
-                    foreach (var row in Rows.Where(r => r.IsEditable))
+                    foreach (var row in VisibleRows.Where(r => r.IsEditable))
                         row.IsIncluded = target;
                 }
                 finally
@@ -323,7 +329,7 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
         }
 
         /// <summary>Header tick box enabled.</summary>
-        public bool CanToggleAllRows => !IsAfterPhase && Rows.Any(r => r.IsEditable);
+        public bool CanToggleAllRows => !IsAfterPhase && VisibleRows.Any(r => r.IsEditable);
 
         private void OnRowIncludedChanged(PreviewRowViewModel row)
         {
@@ -386,6 +392,7 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
             foreach (var r in _settings.Recent.Where(r => r != null && !string.IsNullOrEmpty(r.Find)).Take(SheetTextReplaceSettings.MaxRecent))
                 RecentSearches.Add(r);
             NotifyRecentChanged();
+            ApplyGridSettings(_settings.Grid);
 
             if (_settings.Last != null)
             {
@@ -452,6 +459,7 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
                 _settings.Version = SheetTextReplaceSettings.CurrentVersion;
                 _settings.Last = CurrentSearch();
                 _settings.Recent = RecentSearches.ToList();
+                _settings.Grid = CurrentGridSettings();
                 SettingsService<SheetTextReplaceSettings>.Save(SettingsFolder, _settings);
             }
             catch (Exception ex)
@@ -507,11 +515,14 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
         private void CopySelectedNewText()
             => CopyToClipboard(SelectedNewText, $"Copied the new text of the note in {SelectedRow?.ViewName} ({SelectedNewText.Length} characters).");
 
-        /// <summary>Copies the whole text of every note in the preview, one block per note, separated by a blank line.</summary>
+        /// <summary>
+        /// Copies the whole text of every note the grid shows, one block per note, separated by a
+        /// blank line. With a row filter on, only the shown notes are copied.
+        /// </summary>
         [RelayCommand(CanExecute = nameof(HasRows))]
         private void CopyAllFoundText()
         {
-            var blocks = Rows.Select(r => ToClipboardText(r.Note.Text)).ToList();
+            var blocks = VisibleRows.Select(r => ToClipboardText(r.Note.Text)).ToList();
             CopyToClipboard(string.Join(Environment.NewLine + Environment.NewLine, blocks),
                 $"Copied the whole text of {blocks.Count} found note(s).");
         }
@@ -867,6 +878,7 @@ namespace Revit26_Plugin_Revised.SheetTextReplace.V001.UI.ViewModels
                 : string.Empty;
             FooterText = $"{will} change{(will == 1 ? "" : "s")} will be made in one undoable transaction";
 
+            RefreshGridView();
             OnPropertyChanged(nameof(AllRowsIncluded));
             OnPropertyChanged(nameof(CanToggleAllRows));
             ApplyCommand.NotifyCanExecuteChanged();

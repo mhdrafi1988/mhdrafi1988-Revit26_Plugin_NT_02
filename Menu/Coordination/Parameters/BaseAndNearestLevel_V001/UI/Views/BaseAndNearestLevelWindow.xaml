@@ -502,8 +502,12 @@ Preview: Claude/Previews/BaseAndNearestLevel_V001_Window.html
                            FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,12,0"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Button Content="Clear" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Command="{Binding ClearCommand}"/>
+                    <Button Content="Write to Selection" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"
+                            Command="{Binding WriteSelectionCommand}"
+                            ToolTip="Writes the four parameters on whatever is selected in Revit right now, and on nothing else. The grid is replaced by the selection, so what you see afterwards is what was written."/>
                     <Button Content="Write Parameters" Style="{StaticResource RunButton}" MinWidth="150" Margin="0,0,6,0"
-                            Command="{Binding WriteParametersCommand}"/>
+                            Command="{Binding WriteParametersCommand}"
+                            ToolTip="Writes the four parameters on every ticked row of the grid."/>
                     <Button Content="Re-host to Nearest Level…" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"
                             Command="{Binding RehostCommand}"
                             ToolTip="Changes the model: sets each element's level to its nearest level and its offset to the nearest offset, so nothing moves."/>

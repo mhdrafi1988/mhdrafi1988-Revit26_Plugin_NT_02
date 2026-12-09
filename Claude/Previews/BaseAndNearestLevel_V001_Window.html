@@ -1,6 +1,11 @@
 <title>Base and Nearest Level</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Base and Nearest Level V001, tool 1.1.3, plugin 8.2.0.
+<!-- UI preview (CLAUDE.md "UI previews"): Base and Nearest Level V001, tool 1.2.0, plugin 8.7.0.
+     New in 1.2.0: a "Write to Selection" button in the footer, beside Write Parameters. It writes the four
+     parameters on whatever is selected in Revit at that moment and on nothing else: one press does Load
+     Selection + Read Levels + Write Parameters, scoped to the selection, so the grid is replaced by the
+     selected elements and what the window shows afterwards is what was written. Pre-checks, the Overwrite
+     tick and the rewrite confirmation all still apply. Section 7 shows it.
      Changed in 1.1.3: the Categories grid opens with EVERY level-based category the load found ticked,
      instead of only Roofs, Floors and Walls. Section 3 is therefore what a first run looks like, and
      section 2 is the same window narrowed with the "Roofs, Floors, Walls" preset. A ticked set saved by
@@ -204,8 +209,9 @@ ul.q{margin:0;padding-left:18px;line-height:1.6;max-width:70ch}
 ul.q li{margin-bottom:6px}
 </style>
 
-<h1>Base and Nearest Level — v1.1.3</h1>
+<h1>Base and Nearest Level — v1.2.0</h1>
 <p class="note">Static mock-up of the shipped tool, in the state that shows the change.
+<b>New in 1.2.0:</b> a <b>Write to Selection</b> button in the footer — section 7.
 <b>Changed in 1.1.3:</b> the Categories grid opens with every level-based category ticked — section 3 is
 what a first run looks like, and section 2 is the same window narrowed with the <b>Roofs, Floors, Walls</b>
 preset. All numbers, level names, element ids and family names below are <b>sample data</b> — not a real
@@ -245,7 +251,7 @@ project.</p>
       <div class="rtitle">Coordination</div>
     </div>
     <div class="tip">
-      <b>Base and Nearest Level — v1.1.3 (build V001)</b>
+      <b>Base and Nearest Level — v1.2.0 (build V001)</b>
       Any level-based model element. Reads each element's base level and offset, finds the project level nearest
       its real base elevation, and writes four parameters: base level name, base offset, nearest level name,
       nearest offset. Offsets are Length parameters, so schedules sort and total them. A separate action
@@ -256,18 +262,18 @@ project.</p>
 
 <h2>2 · Main window — after “Read Levels”, narrowed to Roofs, Floors and Walls</h2>
 <p class="note">Not the opening state any more: from 1.1.3 the window opens with every category ticked (section 3). This is that window after pressing the <b>Roofs, Floors, Walls</b> preset. <span class="new">CHANGED IN 1.1.3</span></p>
-<p class="note">Window title: <span class="pill">Base and Nearest Level — v1.1.3</span>. Sample model: a
+<p class="note">Window title: <span class="pill">Base and Nearest Level — v1.2.0</span>. Sample model: a
 four-storey block with 5 building-storey levels (GF 0, Level 01 3500, Level 02 7000, Level 03 10500, Roof 14000)
 and 2 non-storey levels (T.O.S. 01 3350, Parapet 15200) left out by the level filter.</p>
 <div class="scroll">
 <div class="win" style="width:1340px">
-  <div class="titlebar"><span>Base and Nearest Level — v1.1.3</span><span>—□✕</span></div>
+  <div class="titlebar"><span>Base and Nearest Level — v1.2.0</span><span>—□✕</span></div>
   <div class="header">
     <div>
       <div class="t">Base and Nearest Level</div>
       <div class="s">Sample Project · Level 02 Plan</div>
     </div>
-    <div class="v">v1.1.3</div>
+    <div class="v">v1.2.0</div>
   </div>
 
   <div class="metrics">
@@ -550,8 +556,9 @@ and 2 non-storey levels (T.O.S. 01 3350, Parapet 15200) left out by the level fi
     </div>
     <div class="btnrow">
       <div class="btn">Clear</div>
+      <div class="btn">Write to Selection<span class="new">NEW IN 1.2.0</span></div>
       <div class="btn run">Write Parameters</div>
-      <div class="btn">Re-host to Nearest Level…<span class="new">NEW</span></div>
+      <div class="btn">Re-host to Nearest Level…</div>
       <div class="btn">Close</div>
     </div>
   </div>
@@ -568,7 +575,7 @@ what you do not want before pressing <b>Write Parameters</b>. A ticked set saved
 still remembered and restored.</p>
 <div class="scroll">
 <div class="win" style="width:1340px">
-  <div class="titlebar"><span>Base and Nearest Level — v1.1.3</span><span>—□✕</span></div>
+  <div class="titlebar"><span>Base and Nearest Level — v1.2.0</span><span>—□✕</span></div>
 
   <div class="metrics">
     <div class="tile act"><div class="k">LISTED</div><div class="n">89</div></div>
@@ -753,7 +760,8 @@ button's count at once.</p>
           <div class="bar"><i style="width:67%"></i></div>
           <div class="hint">6 / 9</div>
         </div>
-        <div class="btnrow"><div class="btn off">Clear</div><div class="btn" style="min-width:150px">Cancel</div>
+        <div class="btnrow"><div class="btn off">Clear</div><div class="btn off">Write to Selection</div>
+          <div class="btn" style="min-width:150px">Cancel</div>
           <div class="btn off">Re-host to Nearest Level…</div><div class="btn off">Close</div></div>
       </div>
     </div>
@@ -764,7 +772,8 @@ button's count at once.</p>
           <div class="bar"><i style="width:100%"></i></div>
           <div class="hint">9 / 9</div>
         </div>
-        <div class="btnrow"><div class="btn">Clear</div><div class="btn run">Write Parameters</div>
+        <div class="btnrow"><div class="btn">Clear</div><div class="btn">Write to Selection</div>
+          <div class="btn run">Write Parameters</div>
           <div class="btn">Re-host to Nearest Level…</div><div class="btn">Close</div></div>
       </div>
     </div>
@@ -778,13 +787,57 @@ button's count at once.</p>
         <div class="bar"><i style="width:100%"></i></div>
         <div class="hint">5 / 5</div>
       </div>
-      <div class="btnrow"><div class="btn">Clear</div><div class="btn run">Write Parameters</div>
+      <div class="btnrow"><div class="btn">Clear</div><div class="btn">Write to Selection</div>
+        <div class="btn run">Write Parameters</div>
         <div class="btn">Re-host to Nearest Level…</div><div class="btn">Close</div></div>
     </div>
   </div>
 </div>
 
-<h2>7 · As built</h2>
+<h2>7 · Write to Selection <span class="new">NEW IN 1.2.0</span></h2>
+<p class="note">Writes the four parameters on whatever is selected in Revit at that moment, and on nothing
+else. One press does the work of <b>Load Selection</b>, <b>Read Levels</b> and <b>Write Parameters</b>,
+scoped to the selection: the grid is replaced by the selected elements, every one of them is ticked, their
+categories are ticked, and the write covers exactly that set — so what the window shows afterwards is what
+was written. Sample data below.</p>
+<div class="scroll">
+  <div class="win" style="width:auto;max-width:960px">
+    <div class="footer">
+      <div class="status">
+        <div><span class="chip ok">Done</span> Written 4 · up to date 0 · skipped 1 · failed 0 · 16 parameter value(s) set</div>
+        <div class="bar"><i style="width:100%"></i></div>
+        <div class="hint">4 / 4</div>
+      </div>
+      <div class="btnrow"><div class="btn">Clear</div><div class="btn">Write to Selection</div>
+        <div class="btn run">Write Parameters</div>
+        <div class="btn">Re-host to Nearest Level…</div><div class="btn">Close</div></div>
+    </div>
+  </div>
+</div>
+<p class="note" style="margin-top:8px">The log after pressing it with 6 elements selected, one of them a
+detail item with no level:</p>
+<div class="log" style="margin-top:0">
+  <div class="loghead"><b>▾ Activity Log</b><span class="dim">· 6 lines</span></div>
+  <div class="logline"><span class="tm">11:08:12</span><span class="lv hi">INFO</span>Write to Selection: 5 selected element(s), in 2 categories. 1 selected element(s) have no level and were left out. Nothing else in the model is written to.</div>
+  <div class="logline"><span class="tm">11:08:12</span><span class="lv hi">INFO</span>All 5 have a level and an offset from it, so all four parameters are written.</div>
+  <div class="logline"><span class="tm">11:08:12</span><span class="lv hi">INFO</span>Read 5 element(s). 5 candidate level(s). Rule: Closest in either direction.</div>
+  <div class="logline"><span class="tm">11:08:12</span><span class="lv ok">OK</span>Pre-checks finished — 6 passed, 1 warning.</div>
+  <div class="logline"><span class="tm">11:08:13</span><span class="lv hi">INFO</span>Added Structural Columns to the binding of &ldquo;SP_Nearest_Level_Name&rdquo;.</div>
+  <div class="logline"><span class="tm">11:08:13</span><span class="lv ok">OK</span>Write to Selection finished — Written 4 · up to date 0 · skipped 1 · failed 0 · 16 parameter value(s) set.</div>
+</div>
+<ul class="q" style="margin-top:8px">
+  <li><b>It brings its own elements</b>, so it needs no list and no earlier Read Levels — only the four
+    target parameters, which it cannot write without. With an empty Revit selection it says so in the log
+    rather than greying out for no visible reason.</li>
+  <li><b>Nothing else is written to.</b> Whatever the grid held before is replaced, not added to.</li>
+  <li><b>Everything else is unchanged:</b> the pre-checks still run and still block, the Overwrite tick and
+    the &ldquo;Replace existing values?&rdquo; confirmation still apply, and the four parameters are still
+    bound only to the categories in play — here, the categories of the selection.</li>
+  <li><b>Write Parameters is untouched</b> and still writes to every ticked row of the grid.</li>
+</ul>
+
+<h2>8 · As built</h2>
+<p class="note"><b>1.2.0</b> — a Write to Selection button that writes the four parameters on the Revit selection only. No existing behaviour changes: Write Parameters still writes to every ticked row.</p>
 <p class="note"><b>1.1.3</b> — the Categories grid opens with every level-based category ticked instead of Roofs, Floors and Walls. What gets written is unchanged in kind, only wider by default; ticked categories and ticked rows still decide it. Settings saved by an earlier version still win, so an existing user keeps the categories they last had.</p>
 <p class="note"><b>1.1.2</b> — fix only: the window still failed to open, now with “'ToggleButton' TargetType does not match type of element 'Expander'”, because the Activity Log header was an Expander wearing the shared ToggleButton style for log headers. The header is a ToggleButton again and the log body opens and closes with it. It looks and behaves exactly as shown below.</p>
 <p class="note"><b>1.1.1</b> — fix only: the window failed to open with “Set property Style threw an exception” because the Activity Log border pointed its Style at a colour. It now opens; nothing looks different.</p>

@@ -220,6 +220,16 @@ namespace Revit26_Plugin_Revised.BaseAndNearestLevel.V001.UI.ViewModels
         /// <summary>True when Re-host can start: levels read and at least one element can move.</summary>
         public bool CanRehost => !IsRunning && _levelsRead && RehostableCount > 0;
 
+        /// <summary>
+        /// True when Write to Selection can start. It brings its own elements from the Revit selection, so
+        /// it needs no list and no earlier read — only the four target parameters, which it cannot write
+        /// without. An empty selection is reported when the button is pressed, not by greying it out, so
+        /// the reason is in the log rather than invisible.
+        /// </summary>
+        public bool CanWriteSelection =>
+            !IsRunning && Slots.Count == TargetSlots.All.Length &&
+            Slots.All(s => !string.IsNullOrWhiteSpace(s.Name));
+
         /// <summary>True when the levels have been read, so the grid holds facts.</summary>
         public bool LevelsRead => _levelsRead;
 
@@ -253,7 +263,9 @@ namespace Revit26_Plugin_Revised.BaseAndNearestLevel.V001.UI.ViewModels
         {
             OnPropertyChanged(nameof(CanWrite));
             OnPropertyChanged(nameof(CanRehost));
+            OnPropertyChanged(nameof(CanWriteSelection));
             WriteParametersCommand.NotifyCanExecuteChanged();
+            WriteSelectionCommand.NotifyCanExecuteChanged();
             RehostCommand.NotifyCanExecuteChanged();
             ReadLevelsCommand.NotifyCanExecuteChanged();
         }
@@ -261,6 +273,7 @@ namespace Revit26_Plugin_Revised.BaseAndNearestLevel.V001.UI.ViewModels
         private void OnSlotNameChanged(SlotViewModel slot)
         {
             slot.Describe(_allParameters);
+            NotifyActions();
             ScheduleRecheck();
         }
 

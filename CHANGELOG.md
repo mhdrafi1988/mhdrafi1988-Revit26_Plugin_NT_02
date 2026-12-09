@@ -9,7 +9,7 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
-## [8.6.0] — 2026-12-04
+## [8.11.0] — 2026-12-09
 
 ### Added
 - **Model Change Tracker 1.3.0 (V001)** — snapshot A vs snapshot B comparison completed:
@@ -52,6 +52,180 @@ Each release lists every tool whose version changed, under the plugin version.
 ### Changed
 - **Preview page** `Claude/Previews/ModelChangeTracker_V001_Window.html` no longer overflows at
   phone width: the fixed-width window mock-ups stay inside their own scroll boxes.
+
+## [8.10.1] — 2026-12-08
+
+### Fixed
+- **Scope Box From Detail Lines 1.0.1 (V001)** — the tool window would not open. Pressing the ribbon
+  button failed with *Set property 'System.Windows.FrameworkElement.Style' threw an exception*, because
+  the view name in the *Picked In* header card asked for `DetailValueText` as its style, and
+  `DetailValueText` is a colour in `Shared/SharedStyles.xaml`, not a style. The card now uses the
+  `FieldValue` text style.
+  - **User note:** the window opens again. Nothing about picking lines, planning or creating boxes
+    changed; the only visible difference is the view name in the *Picked In* card, which now reads in the
+    standard field-value size and colour instead of not rendering at all.
+## [8.10.0] — 2026-12-07
+
+### Changed
+- **Sections To Sheet 1.2.0 (V001)** — the status bar at the bottom of the window now shows how far a run
+  has got. While the views are measured and placed, the bar fills and the text names the step and the
+  view, for example *Step 1 of 2 · Measuring view 6 of 8…* and *Step 2 of 2 · Placing view 5 of 8 on
+  sheet A-302…*. Before, the bar only moved back and forth. Cancel (or Esc) can now also stop the run
+  while views are being taken off their old sheets, while empty sheets are checked and just before the
+  change is saved. It still asks *Cancel the process?* first and undoes everything the run did.
+  Refresh and Pick keep the moving bar.
+  - *User note:* nothing else changed: same layout, same sheets, one Undo step.
+
+## [8.9.0] — 2026-12-07
+
+### Added
+- **Sheet Text Replace 1.5.0 (V001)** — the preview grid is an advanced grid. Nothing about finding and
+  replacing changed: same matching, same prefix / suffix / trim, same formatting kept, same skip reasons,
+  one undoable transaction. Everything below only changes what the grid shows.
+  - **A row filter box and status chips** above the grid. The box keeps the rows whose view name, current
+    text, new text or status badge contains what you type. One chip at a time, each with its count: before
+    Apply *All*, *Will change*, *Excluded*, *Cannot change*; after Apply *All*, *Changed*, *Skipped*,
+    *Failed*. The ✕ beside the box clears both.
+  - **Group by view** — a collapsible header per view with its match count and a *Tick / untick all* button
+    for that view's rows alone.
+  - **Sortable headings.** *View*, *Matches*, *Current text*, *New text*, *Size*, *Status* and *Note id*
+    sort A→Z, then Z→A, then back to the order the notes were read. The line above the grid says what it is
+    sorted by, how many rows are shown and how many rows are picked.
+  - **Three extra columns**, off by default, from a **Columns ▾** chooser: *Matches* (how many times the
+    found text occurs in the note), *Size* (lines · characters) and *Note id* (for Revit's Select by ID).
+    The chooser also holds *Reset the grid*.
+  - **Several rows at once.** Ctrl-click and Shift-click pick rows; **Space** ticks or unticks them,
+    **Enter** shows one in Revit, **Ctrl+C** copies them as a table. The right-click menu adds *Tick /
+    Untick picked rows*, *Tick these rows only*, *Swap ticks on the shown rows*, *Show this note in Revit*,
+    *Copy picked rows as a table* and *Copy the whole table*; *Copy full text* is unchanged.
+  - **Copy table** and **Export CSV…** write the shown rows with ten columns: ticked, view, view type,
+    matches, lines, characters, current text, new text, status, note id. The CSV is UTF-8 with a BOM.
+  - **Compact** puts every row on one line, for scanning many matches.
+  - The grid set-up — grouping, compact, the extra columns, the chip and the sorted column — is saved in the
+    tool's existing `settings.json` (format version 2) beside the search.
+
+### Fixed
+- **Sheet Text Replace** — a note of several lines was cut off after the first line in the preview grid,
+  because the shared DataGrid style fixes the row height at 30px. A row now grows to fit the note (use the
+  new **Compact** tick box for the old one-line rows). The row tooltip also shows the note's whole text.
+
+### Changed
+- **Sheet Text Replace** — the header tick box and **Copy all found** work on the rows the grid *shows*.
+  Rows a filter hides keep their ticks, so filtering never changes what Apply will do; with no filter on,
+  both behave exactly as before.
+
+### User notes
+- **Your searches and your settings carry over.** A `settings.json` written by 1.3.0 or 1.4.0 loads as it
+  always did and the grid opens at its old plain look — no filter, no grouping, no extra columns, rows in
+  the order they were read. The first time you change the grid, the new section is written.
+- **The grid starts as it always did**, so if you change nothing you will not notice a difference except
+  that multi-line notes are no longer cut off.
+- **Not tried on a live model** — this container has no Revit, so the grid was checked by building the
+  plugin (0 errors), by the tool's unit tests (15 passed) and by the HTML preview, not by opening the
+  window in Revit.
+- UI preview: `Claude/Previews/SheetTextReplace_V001_Window.html` —
+  https://claude.ai/artifact/LxxGnNzqsiadFD8vc2Htrc
+
+## [8.8.0] — 2026-12-05
+
+### Added
+- **Divide Inner Loops 13.0.0 (V013)**, **Inner Loops And Perpendicular 8.0.0 (V008)**, **Floor Divide
+  Inner Loops 2.0.0 (V002)** and **Floor Inner Loops And Perpendicular 2.0.0 (V002)** — the four inner-loop
+  shape-point tools, each as a new build beside the one it replaces, with a redesigned window. How the
+  openings are found, how the points are planned and how they are written to the slab shape editor are the
+  V012 / V007 / V001 code, carried over unchanged.
+  - **Two columns instead of one tall stack.** The grid (both grids, in Loops + Perpendicular) takes the
+    left side at full height; the metric tiles, the division or perpendicular settings and the Select All /
+    Clear / Re-analyze buttons move into a panel on the right. They used to sit above and between the grids,
+    so on a full roof the grid was the part that got squeezed.
+  - **Every grid column has a fixed width.** No column is left to stretch, in any of the four windows. The
+    openings grid is 44 / 56 / 84 / 96 / 84 / 96 / 72 / 56 / 52 / 58 / 68 px, which all fit side by side at
+    the new window width; narrow the window and the grid scrolls sideways instead of squashing the columns.
+    Three headers were shortened to fit and carry the full name on a tooltip: *Selected* → *Sel.*,
+    *Perimeter (mm)* → *Perim. (mm)*, *Existing* → *Exist.*
+  - **The activity log starts closed**, with its line count in the header; Copy All, Copy Selected and Clear
+    are unchanged.
+  - **Bigger window:** 1180 × 820, minimum 1000 × 640 (Inner Loops was 1000 × 760, Loops + Perpendicular
+    1000 × 820).
+  - **Group proximity (mm)** is editable in the two Loops + Perpendicular windows. The setting was always
+    there at 500mm; the old window never showed it.
+- **Ribbon** — the Floor Points panel's **Inner Loops** and **Loops + Perp.** are pulldowns now, like the
+  roof panel's: V002 on top, V001 under it. The roof panel's two pulldowns gain V013 and V008 at the top of
+  their lists. No button name, label or panel changed.
+
+### User notes
+- **Nothing you do with these tools changes.** Same openings found, same points planned, same points added,
+  same single Undo. If a run gave you 18 points before, it gives you 18 now.
+- **The older builds are still there.** V012, V007 and the floor V001s stay on the ribbon, one step down
+  their pulldowns, so you can go back to the old window at any time. Combined Roof Tools is untouched — it
+  runs its own older versions (Inner Loop Divider V009, Loops + Perpendicular V005).
+- **The old windows will show the new version number** in their title bars, because each tool has one entry
+  in the catalogue. That is how V010 and V011 already behave; it does not change what they do.
+- **Not tried on a live model** — this container has no Revit, so the redesign was checked by building the
+  plugin (0 errors) and by the HTML preview, not by opening the windows in Revit. The code behind them is
+  byte-for-byte the code that was already in use.
+- UI preview: `Claude/Previews/InnerLoopTools_Windows.html` —
+  https://claude.ai/artifact/Hxd6LqpeAjQAAZgvQtv7Ms
+
+## [8.7.0] — 2026-12-04
+
+### Added
+- **Base and Nearest Level 1.2.0 (V001)** — a **Write to Selection** button in the footer, beside Write
+  Parameters. It writes the four parameters on whatever is selected in Revit at that moment, and on
+  nothing else, whatever the grid holds.
+  - One press does the work of Load Selection, Read Levels and Write Parameters, scoped to the selection:
+    the grid is replaced by the selected elements, every one of them is ticked, their categories are
+    ticked, and the write covers exactly that set — so what the window shows afterwards is what was
+    written. Selected elements with no level are left out and reported, as Load Selection reports them.
+  - The pre-checks still run and still block, the Overwrite tick and the "replace existing values?"
+    confirmation still apply, and the four parameters are still bound only to the categories in play —
+    here, the categories of the selection.
+  - The button needs the four target parameters chosen and nothing else; it brings its own elements, so
+    no list and no earlier Read Levels. An empty Revit selection is reported in the log when the button
+    is pressed, rather than greying the button out for no visible reason.
+  - *User note:* Write Parameters is unchanged and still writes to every ticked row of the grid. Use
+    Write to Selection when you want a handful of elements done without touching the rest of the list.
+
+## [8.6.0] — 2026-12-04
+
+### Added
+- **Scope Box From Detail Lines 1.0.0 (V001)** — a new tool on the **Sheet Create** panel's slide-out
+  (*Scope Box From Lines*), after Rearrange and Arrange Views. Pick the detail line that sets out a plan area and
+  get a scope box on it.
+  - **One line, one box.** The box is centred on the line's midpoint and turned to the line's angle, so a rotated
+    setting-out gives a rotated box. Angles are folded into (−90°, 90°], since a scope box is symmetric.
+  - **A closed loop, one box.** Pick a loop of lines and the box covers the loop, aligned to its longest edge.
+    Loops do not have to be rectangular. Endpoints within the tolerance (5 mm by default) count as joined; a wider
+    gap is reported and the pick falls back to one box per line, never silently bridged.
+  - **Fit, stated per row.** The Revit API cannot create a scope box or set its width and height, so the new box is
+    a **copy of a template scope box already in the model** and carries that box's size. Each row says whether the
+    template covers what you picked — *fits · 1200 / 800 mm spare*, or *short by 300 mm*. A row the template does
+    not cover is blocked until you tick **Place anyway**.
+  - **Names.** A pattern with `{n}`, `{level}` and `{view}`; a name already used gets a `-2`, `-3` suffix, since
+    Revit needs scope box names to be unique.
+  - **Crop mode.** Instead of a box, crop the active view to the picked loop exactly, at any size or shape
+    (`ViewCropRegionShapeManager.SetCropShape`). No scope box, so nothing is shared with other views.
+  - **Nothing happens until Create.** The grid is a plan; the model is untouched while you look at it. Each box is
+    its own transaction inside one transaction group, so a row that fails rolls back alone and the rest still go in.
+  - The new boxes are ordinary scope boxes: they take a name, can be assigned to views and to grids and levels, and
+    **Plan From Scope Box** collects them like any box drawn by hand.
+
+### Changed
+- **Ribbon** — the Sheet Create slide-out now holds three items (Rearrange, Arrange Views, Scope Box From Lines).
+  No new slide-out; the five visible items are unchanged.
+
+### User notes
+- **The tool needs one scope box in the model to copy.** With none, it says so and offers to hand over to Revit's
+  own Scope Box command so you can draw one at the size you want. Keeping a few template boxes at your standard
+  plan sizes is what makes the tool quick.
+- **Box size is never set by the tool** — only its position, rotation and name. If no template covers an area, draw
+  a bigger one once and it is there for every later run.
+- **Pick in a plan view.** Detail lines are view-specific, and only in a plan do their X and Y match the model's, so
+  the tool refuses to pick anywhere else.
+- Straight detail lines only: an arc sets out no single direction, so arcs are listed as skipped.
+- Unverified on a live model: this container has no Revit, so the copy/move/rotate of a scope box is written to the
+  documented API and tested only in the Revit-free Core (55 unit tests). The first run logs whether the scope box
+  "Height" parameter is writable, which decides whether a later version can set the vertical extent too.
 
 ## [8.5.0] — 2026-12-02
 
@@ -158,6 +332,7 @@ Each release lists every tool whose version changed, under the plugin version.
   A point that is not over the roof's top surface is skipped and logged.
   - *User note:* new points now keep the roof's current height. Set their elevations afterwards (Modify Sub
     Elements or a slope tool) instead of expecting them at the lowest point.
+
 ## [8.2.0] — 2026-12-01
 
 ### Changed

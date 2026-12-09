@@ -144,10 +144,25 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                     "left to right, rows top to bottom, evenly spread and bottom-aligned so titles line up.")
             };
 
+            // Scope Box From Detail Lines (plugin 8.6.0): sets out a scope box from the detail line
+            // already drawn for it. Lives in the slide-out beside the other after-the-fact tools.
+            var scopeBoxFromLinesV001 = new PushButtonData("Btn_ScopeBoxFromDetailLines_V001", "Scope Box From Lines", assemblyPath, "Revit26_Plugin_Revised.ScopeBoxFromDetailLines.V001.Commands.ScopeBoxFromDetailLinesCommand")
+            {
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.ScopeBoxFromDetailLines_16.png"),
+                LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.ScopeBoxFromDetailLines_32.png"),
+                ToolTip = ToolCatalog.ScopeBoxFromDetailLines.Tip(
+                    "Pick the detail line that sets out a plan area and get a scope box on it: centred on the line, turned to its angle, named from a pattern. "
+                    + "A closed loop of lines gives one box covering the loop. "
+                    + "Revit's API cannot create or resize a scope box, so the new box is a copy of a template box in the model and carries its width and height — "
+                    + "the Fit column says whether that covers what you picked. "
+                    + "Crop mode instead crops the active view to the loop exactly, at any size or shape. "
+                    + "Nothing is created until Create; one Undo step per box.")
+            };
+
             // Slide-out (plugin 6.13.0): Rearrange and Arrange Views come after creating and placing views.
             var sheetCreateItems = RibbonLayoutHelper.AddStackedButtonsWithSlideOut(createPanel,
                 new List<RibbonItemData> { scopeBoxPulldownData, sheetPlacerPulldownData, autoSectionPlacerPulldownData, sectionsToSheetV001, sheetViewsCombineV001 },
-                new List<RibbonItemData> { rearrangePulldownData, viewArrangeV001 });
+                new List<RibbonItemData> { rearrangePulldownData, viewArrangeV001, scopeBoxFromLinesV001 });
             RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_PlanFromScopeBox", scopeBoxV006, scopeBoxV005);
             RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_SmartViewToSheetPlacer", sheetPlacerV224, sheetPlacerV223);
             RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_AutomatedSectionPlacer", autoSectionPlacerV003, autoSectionPlacerV002);
