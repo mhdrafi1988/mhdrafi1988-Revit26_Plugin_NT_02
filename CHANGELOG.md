@@ -9,10 +9,10 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
-## [7.28.0] — 2026-11-20
+## [8.14.0] — 2026-12-09
 
 ### Added
-- **Sections To Sheet 1.2.0** — the sections can now go on an **existing sheet**, not only on a new one.
+- **Sections To Sheet 1.3.0** — the sections can now go on an **existing sheet**, not only on a new one.
   The *New Sheet* card is now **Target Sheet**: pick **New sheet** (as before) or **Existing sheet** and choose the
   sheet. For an existing sheet, choose what happens to what is already on it:
   - **Use free space**: nothing on the sheet moves. The sections go in the largest empty area inside the
@@ -35,6 +35,1033 @@ Each release lists every tool whose version changed, under the plugin version.
 - New sheet stays the default, so the tool works as before until you pick Existing sheet. The settings file
   moves to version 2 and remembers the target and the last sheet chosen; older settings files load as before.
 - A ticked section that is already on the target sheet is not moved again.
+
+## [8.13.0] — 2026-12-09
+
+### Changed
+- **Wet Area Waterproofing 2.3.0 (V002)** — step 4 **Plans and sections** has a new layout:
+  - **Left:** a settings column with **Plans**, then **Sections** (Section settings open; Callout settings, Search
+    targets in and Fixture keywords folded).
+  - **Right:** the **section targets grid**, one line per target: tick · drag handle · **#** (priority) · **On** ·
+    **Target** · **Mode** · **Per item** · **Length mm** · **Points to** (drafting view with its sheet / bubble) ·
+    **Rooms found** · **Will make** · **Status**. Click a header to sort; **All / On / Problems** chips and a search
+    box filter the rows; **Columns ▾** hides columns (remembered next time); **Reset to defaults** puts the targets back.
+  - Drag a row by its handle (or use ▲ ▼ in the details) to change the priority. Higher rows still win when a room
+    would get more than six sections.
+  - Tick rows to **Set for ticked**: mode, per item, length, turn on / off, or open Assign drafting views.
+  - **Details pane** under the grid for the selected target: on, mode, per item, length, its drafting view search
+    (with sheet and bubble), **Assign drafting views…**, and **Found in rooms**: how many ticked rooms have a match,
+    which rooms have none, and where the six-section limit drops a section.
+
+### Added
+- Section target counts before the run (Rooms found, Will make, Status, footer totals), worked out from the rooms
+  ticked in step 1 with the same planning as the run.
+
+**User note:** what the run makes is unchanged, and settings files still load as before (the target order, on/off,
+mode, length and drafting views are saved as before). The counts use the rooms as last read from the model: press Refresh
+after changing the model. The Review (step 5) still lists every section exactly. Columns hidden with Columns ▾ are
+remembered in the settings file (new optional field `Grid.TargetHiddenColumns`; older files show every column).
+V001 shares the settings file: saving from V001 forgets that list, so the columns show again.
+
+## [8.12.0] — 2026-12-09
+
+### Added
+- **Section Roof Detail Lines 2.0.0 (V002)** — a second version of **Section Lines**, alongside V001, that no
+  longer needs the sections to be on a sheet and drives them from an advanced grid. V001 is untouched and still on
+  the ribbon.
+  - **Three sources.** *This sheet* is V001's behaviour, the Section and Detail viewports on the active sheet.
+    *All sections in model* lists every section and detail view in the document, placed or not. *Current selection*
+    takes what is selected in the project browser — sections, or whole sheets, which expand to their sections. The
+    window now opens from any project view: with no sheet in play it starts on *All sections in model* instead of
+    refusing.
+  - **Include sections already placed on a sheet.** A tick box above the grid. A section that is on a sheet is
+    listed **if and only if** it is ticked; unticked, the grid lists only sections on no sheet — the quick way to
+    find exactly the ones V001 could never batch. The count line under the grid always says how many are listed and
+    how many are hidden, so nothing disappears silently. The box is disabled in *This sheet* mode, where every
+    section is on the sheet by definition. Default ticked, and the choice is remembered.
+  - **An advanced sections grid** in place of V001's list: sort by any column (Shift+click stacks a second), a
+    per-column filter pop-up (contains, a tick list, or a scale range), a search across every column, group by
+    sheet, status or on-sheet, a column chooser, and a tri-state header tick box that acts on the rows the grid is
+    showing. Columns: sheet, detail number, section, type, scale, crop, on sheet, elements, status and result. The
+    sort, filters, grouping and column layout are remembered.
+  - **A result per section.** After a run each row says what happened to it — lines created, roofs and walls cut,
+    lines already there, elements skipped — instead of one count for the whole run.
+  - **A two-phase read.** Listing the sections no longer reads what each one shows, so the window opens quickly on
+    a large model; the elements are read for the **ticked** sections only, a moment after a tick changes or at once
+    from **Read elements**. *This sheet* keeps V001's eager read, since a sheet has few sections. Cancel stops a
+    long read.
+  - **Its own settings file**, `settings_v002.json` in the same folder, seeded once from V001's `settings.json`, so
+    the two versions can be run side by side without overwriting each other's choices.
+  - 74 unit tests in `Tests/SectionRoofDetailLinesV002.Tests` cover the grid engine and the settings migration.
+
+### Changed
+- **Section Lines** on the **Detail Lines** panel is now a pulldown (`Pulldown_SectionRoofDetailLines`) holding
+  **Section Lines** (V002, first, its icon on the button) and **Section Lines (classic)** (V001). The V001 button
+  keeps its internal name, `Btn_SectionRoofDetailLines_V001`.
+
+### User notes
+- **V001 is unchanged and still there.** Nothing about the classic tool moves, and its settings file is only read,
+  never written, by V002.
+- **A section on no sheet has no sheet or detail number.** Those two columns read as empty and an em dash, and the
+  row sits in the grid's "Not on a sheet" group.
+- **Elements fill in for ticked sections only.** An unticked row's Elements column reads as an em dash — that is
+  "not read yet", not "nothing there". Tick it, or press Read elements.
+- **Link visibility is still the deliberately generous bounding-box test** V001 uses: an element of a loaded link
+  whose bounding box meets the section's extent is listed, whether or not Revit would draw it.
+- **The 10-sections-per-run cap is still only a warning**, not a block — ticking more says so and runs anyway, in
+  one Undo step.
+- Unverified on a live model: this container has no Revit, so the new collectors, the two-phase read and the
+  per-section results are written to the documented API and tested only in the Revit-free Core (74 unit tests).
+
+## [8.11.0] — 2026-12-09
+
+### Added
+- **Model Change Tracker 1.3.0 (V001)** — snapshot A vs snapshot B comparison completed:
+  - **Swap A/B:** a swap button (⇄) next to the A and B pickers reverses the two sides.
+  - **Pre-flight validation:** the compare no longer starts until the selection is usable — both A
+    and B must be chosen, and the same snapshot on both sides is rejected with a clear message.
+  - **Ordering warning:** when snapshot A is newer than snapshot B the log warns that added and
+    deleted are reported relative to A, so the result reads backwards, and points at Swap A/B.
+  - **Scope-mismatch warning:** comparing snapshots taken with different scope modes or scope
+    details warns that elements outside both scopes are reported as added or deleted.
+  - **Compared-sides line:** the results grid now shows which two snapshots (with their dates), or
+    which baseline and the current model, produced the results; the Excel report header carries the
+    same line ("Compared: …").
+  - **Changed By for snapshot-to-snapshot compares:** snapshots do not store the last-changed-by
+    user, so it is read from the live model for elements that still exist there (the current owner
+    of the last change), with a log note saying where the values came from and how many elements
+    were not found.
+  - Switching to *Compare Two Snapshots* preselects the newest snapshot as B and the one before it
+    as A.
+
+### Fixed
+- **Model Change Tracker 1.3.0 (V001)**:
+  - **Accept wrote to the wrong snapshot:** in A/B mode, Accept recorded acceptances against the
+    snapshot flagged as baseline instead of snapshot A — they landed in the wrong file, or failed
+    with "No baseline set" when no snapshot carried the flag. Accept and the Excel export now both
+    use the left side of the comparison that produced the results.
+  - **Sync-staleness dialog in A/B mode:** the "last sync was …" warning was shown before a
+    snapshot-to-snapshot compare, which never reads the live model. It is now limited to compares
+    against the current model.
+  - **Color View on snapshot pairs:** elements were resolved by the ElementId stored in the
+    snapshot, which may belong to a different element in the current model (or to none). Elements
+    are now resolved by UniqueId first, and the log reports how many of the changed elements were
+    found in the current model.
+  - **A/B selection lost on refresh:** taking or deleting a snapshot rebuilt the snapshot list and
+    cleared snapshot A, snapshot B, the baseline flag and the selected snapshot. All four are now
+    restored by file path.
+  - **Compare-mode flags could both be set** when changed from code (the radio buttons kept the UI
+    consistent but the view model did not). The two flags are now mutually exclusive.
+
+### Changed
+- **Preview page** `Claude/Previews/ModelChangeTracker_V001_Window.html` no longer overflows at
+  phone width: the fixed-width window mock-ups stay inside their own scroll boxes.
+
+## [8.10.1] — 2026-12-08
+
+### Fixed
+- **Scope Box From Detail Lines 1.0.1 (V001)** — the tool window would not open. Pressing the ribbon
+  button failed with *Set property 'System.Windows.FrameworkElement.Style' threw an exception*, because
+  the view name in the *Picked In* header card asked for `DetailValueText` as its style, and
+  `DetailValueText` is a colour in `Shared/SharedStyles.xaml`, not a style. The card now uses the
+  `FieldValue` text style.
+  - **User note:** the window opens again. Nothing about picking lines, planning or creating boxes
+    changed; the only visible difference is the view name in the *Picked In* card, which now reads in the
+    standard field-value size and colour instead of not rendering at all.
+## [8.10.0] — 2026-12-07
+
+### Changed
+- **Sections To Sheet 1.2.0 (V001)** — the status bar at the bottom of the window now shows how far a run
+  has got. While the views are measured and placed, the bar fills and the text names the step and the
+  view, for example *Step 1 of 2 · Measuring view 6 of 8…* and *Step 2 of 2 · Placing view 5 of 8 on
+  sheet A-302…*. Before, the bar only moved back and forth. Cancel (or Esc) can now also stop the run
+  while views are being taken off their old sheets, while empty sheets are checked and just before the
+  change is saved. It still asks *Cancel the process?* first and undoes everything the run did.
+  Refresh and Pick keep the moving bar.
+  - *User note:* nothing else changed: same layout, same sheets, one Undo step.
+
+## [8.9.0] — 2026-12-07
+
+### Added
+- **Sheet Text Replace 1.5.0 (V001)** — the preview grid is an advanced grid. Nothing about finding and
+  replacing changed: same matching, same prefix / suffix / trim, same formatting kept, same skip reasons,
+  one undoable transaction. Everything below only changes what the grid shows.
+  - **A row filter box and status chips** above the grid. The box keeps the rows whose view name, current
+    text, new text or status badge contains what you type. One chip at a time, each with its count: before
+    Apply *All*, *Will change*, *Excluded*, *Cannot change*; after Apply *All*, *Changed*, *Skipped*,
+    *Failed*. The ✕ beside the box clears both.
+  - **Group by view** — a collapsible header per view with its match count and a *Tick / untick all* button
+    for that view's rows alone.
+  - **Sortable headings.** *View*, *Matches*, *Current text*, *New text*, *Size*, *Status* and *Note id*
+    sort A→Z, then Z→A, then back to the order the notes were read. The line above the grid says what it is
+    sorted by, how many rows are shown and how many rows are picked.
+  - **Three extra columns**, off by default, from a **Columns ▾** chooser: *Matches* (how many times the
+    found text occurs in the note), *Size* (lines · characters) and *Note id* (for Revit's Select by ID).
+    The chooser also holds *Reset the grid*.
+  - **Several rows at once.** Ctrl-click and Shift-click pick rows; **Space** ticks or unticks them,
+    **Enter** shows one in Revit, **Ctrl+C** copies them as a table. The right-click menu adds *Tick /
+    Untick picked rows*, *Tick these rows only*, *Swap ticks on the shown rows*, *Show this note in Revit*,
+    *Copy picked rows as a table* and *Copy the whole table*; *Copy full text* is unchanged.
+  - **Copy table** and **Export CSV…** write the shown rows with ten columns: ticked, view, view type,
+    matches, lines, characters, current text, new text, status, note id. The CSV is UTF-8 with a BOM.
+  - **Compact** puts every row on one line, for scanning many matches.
+  - The grid set-up — grouping, compact, the extra columns, the chip and the sorted column — is saved in the
+    tool's existing `settings.json` (format version 2) beside the search.
+
+### Fixed
+- **Sheet Text Replace** — a note of several lines was cut off after the first line in the preview grid,
+  because the shared DataGrid style fixes the row height at 30px. A row now grows to fit the note (use the
+  new **Compact** tick box for the old one-line rows). The row tooltip also shows the note's whole text.
+
+### Changed
+- **Sheet Text Replace** — the header tick box and **Copy all found** work on the rows the grid *shows*.
+  Rows a filter hides keep their ticks, so filtering never changes what Apply will do; with no filter on,
+  both behave exactly as before.
+
+### User notes
+- **Your searches and your settings carry over.** A `settings.json` written by 1.3.0 or 1.4.0 loads as it
+  always did and the grid opens at its old plain look — no filter, no grouping, no extra columns, rows in
+  the order they were read. The first time you change the grid, the new section is written.
+- **The grid starts as it always did**, so if you change nothing you will not notice a difference except
+  that multi-line notes are no longer cut off.
+- **Not tried on a live model** — this container has no Revit, so the grid was checked by building the
+  plugin (0 errors), by the tool's unit tests (15 passed) and by the HTML preview, not by opening the
+  window in Revit.
+- UI preview: `Claude/Previews/SheetTextReplace_V001_Window.html` —
+  https://claude.ai/artifact/LxxGnNzqsiadFD8vc2Htrc
+
+## [8.8.0] — 2026-12-05
+
+### Added
+- **Divide Inner Loops 13.0.0 (V013)**, **Inner Loops And Perpendicular 8.0.0 (V008)**, **Floor Divide
+  Inner Loops 2.0.0 (V002)** and **Floor Inner Loops And Perpendicular 2.0.0 (V002)** — the four inner-loop
+  shape-point tools, each as a new build beside the one it replaces, with a redesigned window. How the
+  openings are found, how the points are planned and how they are written to the slab shape editor are the
+  V012 / V007 / V001 code, carried over unchanged.
+  - **Two columns instead of one tall stack.** The grid (both grids, in Loops + Perpendicular) takes the
+    left side at full height; the metric tiles, the division or perpendicular settings and the Select All /
+    Clear / Re-analyze buttons move into a panel on the right. They used to sit above and between the grids,
+    so on a full roof the grid was the part that got squeezed.
+  - **Every grid column has a fixed width.** No column is left to stretch, in any of the four windows. The
+    openings grid is 44 / 56 / 84 / 96 / 84 / 96 / 72 / 56 / 52 / 58 / 68 px, which all fit side by side at
+    the new window width; narrow the window and the grid scrolls sideways instead of squashing the columns.
+    Three headers were shortened to fit and carry the full name on a tooltip: *Selected* → *Sel.*,
+    *Perimeter (mm)* → *Perim. (mm)*, *Existing* → *Exist.*
+  - **The activity log starts closed**, with its line count in the header; Copy All, Copy Selected and Clear
+    are unchanged.
+  - **Bigger window:** 1180 × 820, minimum 1000 × 640 (Inner Loops was 1000 × 760, Loops + Perpendicular
+    1000 × 820).
+  - **Group proximity (mm)** is editable in the two Loops + Perpendicular windows. The setting was always
+    there at 500mm; the old window never showed it.
+- **Ribbon** — the Floor Points panel's **Inner Loops** and **Loops + Perp.** are pulldowns now, like the
+  roof panel's: V002 on top, V001 under it. The roof panel's two pulldowns gain V013 and V008 at the top of
+  their lists. No button name, label or panel changed.
+
+### User notes
+- **Nothing you do with these tools changes.** Same openings found, same points planned, same points added,
+  same single Undo. If a run gave you 18 points before, it gives you 18 now.
+- **The older builds are still there.** V012, V007 and the floor V001s stay on the ribbon, one step down
+  their pulldowns, so you can go back to the old window at any time. Combined Roof Tools is untouched — it
+  runs its own older versions (Inner Loop Divider V009, Loops + Perpendicular V005).
+- **The old windows will show the new version number** in their title bars, because each tool has one entry
+  in the catalogue. That is how V010 and V011 already behave; it does not change what they do.
+- **Not tried on a live model** — this container has no Revit, so the redesign was checked by building the
+  plugin (0 errors) and by the HTML preview, not by opening the windows in Revit. The code behind them is
+  byte-for-byte the code that was already in use.
+- UI preview: `Claude/Previews/InnerLoopTools_Windows.html` —
+  https://claude.ai/artifact/Hxd6LqpeAjQAAZgvQtv7Ms
+
+## [8.7.0] — 2026-12-04
+
+### Added
+- **Base and Nearest Level 1.2.0 (V001)** — a **Write to Selection** button in the footer, beside Write
+  Parameters. It writes the four parameters on whatever is selected in Revit at that moment, and on
+  nothing else, whatever the grid holds.
+  - One press does the work of Load Selection, Read Levels and Write Parameters, scoped to the selection:
+    the grid is replaced by the selected elements, every one of them is ticked, their categories are
+    ticked, and the write covers exactly that set — so what the window shows afterwards is what was
+    written. Selected elements with no level are left out and reported, as Load Selection reports them.
+  - The pre-checks still run and still block, the Overwrite tick and the "replace existing values?"
+    confirmation still apply, and the four parameters are still bound only to the categories in play —
+    here, the categories of the selection.
+  - The button needs the four target parameters chosen and nothing else; it brings its own elements, so
+    no list and no earlier Read Levels. An empty Revit selection is reported in the log when the button
+    is pressed, rather than greying the button out for no visible reason.
+  - *User note:* Write Parameters is unchanged and still writes to every ticked row of the grid. Use
+    Write to Selection when you want a handful of elements done without touching the rest of the list.
+
+## [8.6.0] — 2026-12-04
+
+### Added
+- **Scope Box From Detail Lines 1.0.0 (V001)** — a new tool on the **Sheet Create** panel's slide-out
+  (*Scope Box From Lines*), after Rearrange and Arrange Views. Pick the detail line that sets out a plan area and
+  get a scope box on it.
+  - **One line, one box.** The box is centred on the line's midpoint and turned to the line's angle, so a rotated
+    setting-out gives a rotated box. Angles are folded into (−90°, 90°], since a scope box is symmetric.
+  - **A closed loop, one box.** Pick a loop of lines and the box covers the loop, aligned to its longest edge.
+    Loops do not have to be rectangular. Endpoints within the tolerance (5 mm by default) count as joined; a wider
+    gap is reported and the pick falls back to one box per line, never silently bridged.
+  - **Fit, stated per row.** The Revit API cannot create a scope box or set its width and height, so the new box is
+    a **copy of a template scope box already in the model** and carries that box's size. Each row says whether the
+    template covers what you picked — *fits · 1200 / 800 mm spare*, or *short by 300 mm*. A row the template does
+    not cover is blocked until you tick **Place anyway**.
+  - **Names.** A pattern with `{n}`, `{level}` and `{view}`; a name already used gets a `-2`, `-3` suffix, since
+    Revit needs scope box names to be unique.
+  - **Crop mode.** Instead of a box, crop the active view to the picked loop exactly, at any size or shape
+    (`ViewCropRegionShapeManager.SetCropShape`). No scope box, so nothing is shared with other views.
+  - **Nothing happens until Create.** The grid is a plan; the model is untouched while you look at it. Each box is
+    its own transaction inside one transaction group, so a row that fails rolls back alone and the rest still go in.
+  - The new boxes are ordinary scope boxes: they take a name, can be assigned to views and to grids and levels, and
+    **Plan From Scope Box** collects them like any box drawn by hand.
+
+### Changed
+- **Ribbon** — the Sheet Create slide-out now holds three items (Rearrange, Arrange Views, Scope Box From Lines).
+  No new slide-out; the five visible items are unchanged.
+
+### User notes
+- **The tool needs one scope box in the model to copy.** With none, it says so and offers to hand over to Revit's
+  own Scope Box command so you can draw one at the size you want. Keeping a few template boxes at your standard
+  plan sizes is what makes the tool quick.
+- **Box size is never set by the tool** — only its position, rotation and name. If no template covers an area, draw
+  a bigger one once and it is there for every later run.
+- **Pick in a plan view.** Detail lines are view-specific, and only in a plan do their X and Y match the model's, so
+  the tool refuses to pick anywhere else.
+- Straight detail lines only: an arc sets out no single direction, so arcs are listed as skipped.
+- Unverified on a live model: this container has no Revit, so the copy/move/rotate of a scope box is written to the
+  documented API and tested only in the Revit-free Core (55 unit tests). The first run logs whether the scope box
+  "Height" parameter is writable, which decides whether a later version can set the vertical extent too.
+
+## [8.5.0] — 2026-12-02
+
+### Fixed
+- **Model Change Tracker 1.2.0 (V001)** — critical bug fixes and edge-case hardening:
+  - **Dispose race condition:** Dispose now ensures the color-view removal action completes on
+    the Revit thread before the ExternalEvent is disposed, preventing a silently skipped cleanup.
+  - **Action queue lost actions:** `RevitActionHandler` now uses a `ConcurrentQueue` instead of
+    a single pending field — back-to-back `Enqueue` calls no longer silently drop the first action.
+  - **ScopeCollector Classify(null):** `GetModelCategories` was calling `Classify(null)` which
+    always returns `Excluded`, making the filter a no-op. Now checks `BuiltInCategory` directly
+    against the excluded set.
+  - **Datum category name:** reference planes were listed as `OST_ReferencePlanes` (non-existent);
+    corrected to `OST_CLines`.
+  - **ViewNavigator redundant UIDocument:** `FindBestView` was creating `new UIDocument(doc)`
+    instead of using the `uiDoc` already passed from the caller.
+  - **ViewNavigator O(n) visibility:** `IsElementVisibleInView` iterated every element in a view
+    to check visibility; replaced with `ElementIdSetFilter` for O(1) lookup.
+  - **DiffViewer ignores SnapshotA:** `ViewDiff` always used the baseline snapshot, ignoring
+    `SnapshotA` in snapshot-vs-snapshot mode. Now consistent with Compare.cs.
+  - **Constructor double GetCloudModelPath:** called twice without try/catch, could throw on
+    non-cloud models. Now uses the existing `GetModelGuid()` helper which handles exceptions.
+  - **Sync staleness cross-document leak:** static `LastSyncOverride` persisted across different
+    documents. Added per-document scoping so opening a new project doesn't use stale timestamps.
+  - **Excel export file lock:** when the previous export is open in Excel, `SaveAs` now catches
+    `IOException` and writes to an alternate timestamped file instead of failing.
+  - **Snapshot name MAX_PATH:** long snapshot names could exceed Windows path limits. Names are
+    now capped at 100 characters.
+  - **ColorViewOverlay doc comments:** corrected misleading "Must be called inside a Transaction"
+    to "Must be called inside an API context" (methods create their own transaction).
+  - **ElementId overflow (int→long):** `SnapshotRecord`, `ChangeRow`, `ElementSnapper`,
+    `SnapshotStore`, `ColorViewOverlay` and `Compare.cs` now use `long` for Revit 2026's 64-bit
+    `ElementId.Value`, preventing silent truncation on models with large element IDs.
+  - **Connection string injection:** `SnapshotStore` now uses `SqliteConnectionStringBuilder`
+    instead of string interpolation, preventing file paths containing `;` from being parsed
+    as extra connection-string parameters.
+  - **Acceptance check O(n*m):** `CheckAcceptance` replaced `acceptanceSet.Any(StartsWith)`
+    with a proper `HashSet.Contains` lookup — O(1) per row instead of O(n).
+  - **Geometry detail level:** hash computation now uses `ViewDetailLevel.Fine` instead of
+    `Coarse`, preventing phantom diffs between snapshots taken in different detail levels.
+  - **Geometry-only change label:** when hash differs but no parameter diff is found, the row
+    now shows "(geometry changed)" with an explanatory note instead of generic "(hash changed)".
+  - **WorksharingReader batch caching:** `GetLastChangedByBatch` caches results per ElementId,
+    avoiding redundant `GetWorksharingTooltipInfo` API calls on duplicate IDs.
+  - **ScopeCollector int cast:** `GetModelCategories` now uses `long` for category ID to match
+    the Revit 2026 API.
+  - **Duplicate parameter handling:** `ElementSnapper` now uses `TryAdd` (first-wins) for
+    parameters with the same name from different groups, ensuring consistent diffs.
+
+## [8.3.0] — 2026-12-02
+
+### Added
+- **Model Change Tracker 1.0.0 (V001)** — new QA tool that snapshots a workshared Revit model and
+  compares it against a later state to detect unintended changes. Designed for post-shop-drawing
+  submission tracking on ACC projects with up to 50 modellers.
+  - **3 scope modes:** Sheets (via viewports), 3D View (visible elements), Categories (model-wide).
+  - **4 element classes:** Model, Annotation, Datum, Sheet & Revisions — captured in every snapshot,
+    filtered at compare time.
+  - **SQLite snapshot storage** with auto-named files, editable names, notes, pin/baseline support
+    and model GUID filtering. Uses `e_sqlite3` to avoid Revit's built-in `sqlite3.dll`.
+  - **Two-pass change detection:** SHA-256 hash for fast mismatch, then param-by-param JSON diff
+    only on mismatches.
+  - **"Changed By"** via `WorksharingUtils.GetWorksharingTooltipInfo` — shows who last touched
+    each changed element.
+  - **Sync staleness warning** before compare (file-based worksharing; skipped for ACC cloud models).
+  - **Compare baseline vs current model** or any two snapshots.
+  - **Ignore list** for auto-changing parameters (persisted in settings.json).
+  - **Results DataGrid** with text filter, select all/clear, sort by any column.
+  - **Accept changes** with note and audit trail (stored in the baseline's SQLite file).
+  - **Excel export** via ClosedXML with styled headers, colour-coded rows and summary sheet.
+  - **Color View overlay** that highlights changed elements (red = modified/deleted, green = added).
+  - **Click row → select & zoom** via `ViewNavigator.SelectAndZoom`.
+  - *User note:* workshared models only. Snapshots are stored per model under
+    `%AppData%\Revit26_Plugin_Revised\ModelChangeTracker\Snapshots\<ModelGUID>\`.
+
+## [8.4.0] — 2026-12-02
+
+### Added
+- **Model Change Tracker 1.1.0 (V001)** — five new features:
+  - **Category breakdown chart:** after compare, an expandable table shows changes grouped by
+    category with Modified / Added / Deleted / Total counts, sorted by total descending.
+  - **Parameter-level diff viewer:** select a result row and click "View Diff" to see a
+    side-by-side comparison of every parameter's baseline vs current value, with status
+    (Changed / Added / Removed / Unchanged).
+  - **Snapshot-vs-snapshot UI:** "Compare Two Snapshots" mode now shows explicit A: and B:
+    dropdown selectors instead of always using the baseline as the left side.
+  - **Family instance geometry diff:** element hashing now includes solid volume, face count
+    and solid count from the element's geometry (including GeometryInstance recursion). Detects
+    geometry changes even when parameters are unchanged. Geometry summary (volume, face count,
+    solid count) is also written to the snapshot DataJson.
+  - **Report templates:** Excel export now includes a professional header block (project name,
+    date, baseline, scope), a "Changes by User" breakdown table, and a sign-off section
+    (Reviewed By / Approved By / Notes area) on the Summary sheet.
+
+## [8.2.1] — 2026-12-01
+
+### Fixed
+- **Roof Detail Line Intersect 14.2.1 (V014)** — running the tool on a roof that already had a slope (for
+  example from Auto Slope or drains), or on a new roof with a Base Offset From Level, no longer stops with
+  *"Slab Shape Edit failed. The Floor or Roof or Toposolid is too thin for its given type."* Every point used
+  to be placed at one shared height: the roof's lowest shape point, or the level elevation when the roof had
+  none. That pulled the roof down at each point, further than its variable layer allows. Each point is now
+  placed on the roof's current top surface at that spot, so adding points no longer changes the roof shape.
+  A point that is not over the roof's top surface is skipped and logged.
+  - *User note:* new points now keep the roof's current height. Set their elevations afterwards (Modify Sub
+    Elements or a slope tool) instead of expecting them at the lowest point.
+
+## [8.2.0] — 2026-12-01
+
+### Changed
+- **Base and Nearest Level 1.1.3 (V001)** — the Categories grid now opens with **every level-based category
+  the load found ticked**, instead of only Roofs, Floors and Walls. The four parameters and the re-host
+  therefore cover everything that was loaded unless you narrow it yourself.
+  - *User note:* this changes what a first run touches. Writing is still limited to ticked categories and
+    ticked rows, so untick what you do not want before pressing Write Parameters. If you already use the
+    tool, the categories you last had ticked are still remembered and restored — you only see the new
+    default on a machine that has no saved settings for the tool, or after the settings file is cleared.
+  - The "Roofs, Floors, Walls" preset button is unchanged and still ticks exactly those three; the
+    "All level-based" button now matches what the window opens on.
+
+## [8.1.0] — 2026-12-01
+
+### Added
+- **Sheet Auto Rearrange 31.0.0 (V031)** — a new version next to V030 with an **Order** tab (Layout · Order ·
+  Spacing · Advanced):
+  - **View order.** *Best fit* packs by size as before; your order now decides between views of the same size.
+    *Keep my order* places the views exactly in your order, left to right, wrapping to the next row (the fill
+    strategy is not used).
+  - **Drag and drop.** Drag a group or a view by its ⠿ handle onto another to move it there, or use ▲ ▼. The
+    first order is the sheet's reading order (top row first, left to right); **Reset to sheet order** returns to it.
+    With grouping on, a view stays in its own view-type group.
+  - **Group by view type** (V030's *Priority groups*, moved here from Advanced) with a **placement rule** per
+    group: *New row* (default, the V030 behaviour), *Continue* (beside the group before it when there is room),
+    *Left strip* / *Right strip* (a full-height column as wide as the group's widest view), and *Top left*,
+    *Top right*, *Bottom left*, *Bottom right* (pinned to a corner). Strips and corners are placed first; the
+    other groups fill the larger rectangle that is left, and Sheet position and Align & Distribute act inside it.
+  - **Presets.** Save the grouping, order mode, group order, rules and view order under a name; apply it on any
+    sheet (views are matched by name) or delete it.
+  - The live preview follows every move and rule.
+
+### Changed
+- **Ribbon:** the **Rearrange** pulldown holds **V031** (first, its icon on the button), V030, V029, V028.
+
+*User note:* V031 keeps its settings in `%AppData%\Revit26_Plugin_Revised\SheetAutoRearrange\settings_v031.json`
+(format 3). The first time it opens it copies every option from the `settings.json` that V028–V030 use, so nothing
+has to be set again; V028–V030 keep using `settings.json` and are unchanged. With grouping off and *Best fit*,
+V031 packs like V030, except that views of exactly the same size may swap places, because the order between them
+now follows the sheet's reading order (or yours) instead of Revit's internal order.
+
+## [8.0.1] — 2026-12-01
+
+### Fixed
+- **Base and Nearest Level 1.1.2 (V001)** — the tool no longer fails to open. The Activity Log header
+  applied the `LogHeaderToggle` style (a `ToggleButton` style) to an `Expander`, so loading the window
+  threw `'ToggleButton' TargetType does not match type of element 'Expander'` and the command stopped
+  with the rollback dialog. The log header is now a `ToggleButton` with that style and the log body is
+  shown or hidden by its state, matching every other tool.
+  - *User note:* the Activity Log still opens and closes the same way, remembers its state between runs,
+    and still opens by itself when an error is logged.
+- Plugin `<Version>` in `Revit26_Plugin_Revised.csproj` was still 7.41.0 after the 8.0.0 release; it now
+  matches this changelog.
+
+## [8.0.0] — 2026-11-28
+
+### Added
+- **Wet Area Waterproofing 3.0.0 (V003)** — a new version next to V002, redesigned around four steps shown one at a
+  time under a step bar: **Find rooms · Roof · Mapping · Review & run**. A passed step is clicked to change it.
+  - **Mapping step.** Choose which elements get a cut, where the cut goes and what is placed:
+    *Category → Type → Cut at → Place as → Points to.* Place as is set per row: **Section**, **Callout**,
+    **Ref. section** or **Ref. callout**. Type is *Any type*, *Keywords* or *Picked types* (a tick list of the
+    loaded "Family : Type" names). Rows can be added, removed, renamed and reordered; rows higher up win when a
+    room would get more than six cuts.
+  - **Categories to load.** Tick the host and the links to look in, and pick the categories to read. Defaults:
+    Doors, Walls, Plumbing Fixtures, Pipe Accessories. **+ Add category** searches as you type and offers only
+    categories that have elements in the ticked models; the full category list is never shown. **Load types**
+    reads only those categories and fills each row's type list and *Found* count.
+  - **Default mapping:** Door threshold (Ref. section), Wall upturn at the longest wall (Ref. section), Wall corner
+    (Ref. callout, off), WC (Ref. section), Shower / bath (Ref. section), Basin (Callout, off), Floor drain in Pipe
+    Accessories and Plumbing Fixtures (Ref. callout), Full room H + V (Section).
+  - **Also in…:** a row can read more than one category (under its category box), as the drain row does.
+  - **Walls:** a wall row with picked wall types cuts only the room edges that run along a wall of those types.
+  - **Memory:** models, categories and mapping rows are saved in
+    `%AppData%\Revit26_Plugin_Revised\WetAreaWaterproofing\settings_v003.json` (format version 2).
+  - Outline problems and the boundary-repair settings now sit beside the room list in step 1 (V002's separate
+    "Check outlines" step is gone). Plan, section-view and callout settings are in the Mapping step's **Views** card.
+  - Excel report: the Sections sheet's *Target* column shows the mapping row's name; the Settings list gets two
+    rows at the end, *Mapping categories* and *Mapping models*. No column was renamed or moved.
+
+### Changed
+- **Ribbon:** the **Wet Area Waterproofing** pulldown holds **V003** (first, its icon on the button) and **V002**.
+
+### Removed
+- **Wet Area Waterproofing V001** is off the ribbon (button `Btn_WetAreaWaterproofing_V001`). Its code stays in
+  `Menu/Sheet/WetAreaWaterproofing_V001`. This is why the plugin version goes to 8.0.0.
+
+*User note:* the first time V003 opens it reads V002's `settings.json` and turns its section targets into mapping
+rows (on/off, mode, length, "all matches", drafting view, and the drain / WC / shower keywords). When V002 used
+"one drafting view for all", that view is copied into every row. V002 keeps its own settings file and is unchanged.
+Like V002, the drain row finds drains in **Pipe Accessories** and **Plumbing Fixtures**. Unlike V002, an element
+can match several rows: a plumbing fixture called "Shower Drain …" now gets both a drain cut and a shower cut
+(V002 gave it only the drain cut). Untick one in the Review, or change the shower row's keywords.
+
+## [7.41.2] — 2026-11-28
+
+### Fixed
+- **Base and Nearest Level 1.1.1** — the window no longer fails to open with *"Set property
+  'System.Windows.FrameworkElement.Style' threw an exception … '#FF14283F' is not a valid value for property
+  'Style'"*. The Activity Log border used the `LogBackground` colour as its `Style`; it now uses the
+  `BrushLogBg` brush like every other tool's log.
+  *User note:* no behaviour change — the tool simply opens again.
+
+## [7.41.1] — 2026-11-27
+
+### Changed
+- **Four buttons that wore another tool's icon now have their own.** Appearance only — every button keeps its
+  position, label, internal name, tooltip text and behaviour.
+  - **DWG Manager 3.2.1**, **DWG Statistics 5.2.1** and **Export DWG to Folder 4.3.1** were all drawing
+    **DWG To DL(P)**'s picture. All four are stacked pulldowns on the **DWG Tools** panel and all render at 16 px
+    there, so the panel showed the same icon four times over and only the labels told the tools apart.
+    `Resources/Icons/SetupTools/DwgManager_16/32.png` (a drawing with a tick against it),
+    `DwgStatistics_16/32.png` (a bar chart on the drawing) and
+    `ExportDwgToFolder_16/32.png` (a drawing with an arrow leaving it).
+  - **Automated Section Placer 3.2.1** was drawing **Sheet Placer**'s picture. The two sit one above the other in
+    the **Sheet Create** stack, so they were identical bar their labels. The source even carried a
+    `// TODO: swap for a dedicated icon` against it, which this removes.
+    `Resources/Icons/SheetTools/AutomatedSectionPlacer_16/32.png` — a sheet with two views placed on it, each with
+    its title line.
+  - **DWG To DL(P)** and **Sheet Placer** keep the icons they had; they are the tools those pictures belong to.
+  - Each follows the stack it sits in: a full-bleed `#2E6E91` tile, white for the drawing or sheet, `#F4A72C` for
+    what that tool does to it. Each size is drawn as whole pixels at that size rather than shrunk from the other,
+    so 16 px stays crisp — which is the size that actually shows, since all of these are stacked buttons.
+  - **On style**, since the two categories differ. `SetupTools` is all tiles, 10 of 10, so the three DWG icons were
+    an easy fit. `SheetTools` is split: the older Sheet Create stack (Scope Box, Sheet Placer, Rearrange) uses
+    tiles, while the newer Sheet Edit and slide-out icons use navy line art on transparent. Section Placer takes
+    the tile, because the three buttons in its own stack use one and they read as a set — not because the category
+    agrees. Both styles already appear on that panel.
+  - Ribbon previews: `Claude/Previews/SetupRibbon_Panels.html` (new) —
+    https://claude.ai/artifact/Fp5BHCuCEZhd2DydgVvjgZ — and `Claude/Previews/SheetRibbon_Panels.html` —
+    https://claude.ai/artifact/51UpNatmatwf6CvZcDFXRV
+
+**User notes**
+- Nothing about any of these tools changed except the picture on its button.
+- One thing this does *not* fix: **EPS Stepped Insulation Layout 1.1.0** is in `ToolCatalog` and has a command
+  class, but no ribbon button anywhere, so there is nothing to put an icon on and no way to run it from the
+  ribbon. Where that button should go is a layout decision, not an icon one.
+
+## [7.41.0] — 2026-11-27
+
+### Added
+- **Sheet Text Replace v1.4.0** (V001) — **it now works in a single view as well as on a sheet.** Until now the tool
+  needed a sheet: the active sheet, or one picked from the sheet list. A view that is not on a sheet, or a view whose
+  notes you want to change without touching the rest of the sheet, could not be reached.
+  - **Started from a plan, section, elevation, detail, drafting view or legend**, the tool asks *"Work on the active
+    view alone?"* before the window opens — **Yes** loads that one view, **No** opens the window with nothing picked
+    so you can choose a sheet or another view, **Cancel** closes the tool. Started on a sheet there is no question:
+    the sheet is loaded exactly as before. In a view that cannot hold text notes (a schedule, a 3D view) the window
+    opens with nothing picked, also without a question.
+  - **The picker lists sheets and views.** Sheets come first, ordered by number, then every view that can hold text
+    notes, ordered by name and marked `View ·`. Its label is now **Sheet or view**, the card is **Scope & Views**, and
+    the search box matches a sheet number, a sheet name or a view name. The scope can be changed at any time without
+    reopening the tool.
+  - In a single-view scope the **Views** list holds that one view, ticked. Its notes stay ticked even when the view is
+    placed on sheets — the sheets are reported in the log instead (*"a change here shows on those sheets too"*),
+    because the view was picked on purpose. On a sheet, views shown on **other** sheets still start unticked, as before.
+  - A model with no sheets can now be used. Only a model with neither sheets nor text-capable views is refused.
+  - Everything else is unchanged: the same preview and Found text area, Recent searches, one undoable transaction, and
+    the same skip reasons (owned by another user, in a group, read-only model, changed since preview).
+  - UI preview: https://claude.ai/artifact/LxxGnNzqsiadFD8vc2Htrc
+
+User note: nothing you already do changes. The tool behaves exactly as before when you press the button on a sheet.
+Pressed in a view, it now asks one Yes / No question first instead of opening with nothing picked.
+
+## [7.40.0] — 2026-11-27
+
+### Changed
+- **Base and Nearest Level 1.1.0** — widened from a fixed Roofs / Floors / Walls list to **any level-based
+  model element**, read in three tiers:
+  - **Tier 1** — a level plus an offset measured *from that level*, so `Z = level elevation + offset` holds.
+    All four parameters are written and the element can be re-hosted. Covers walls, floors, ceilings, roofs,
+    structural columns and framing, MEP curves (ducts, pipes, conduit, cable tray), stairs, and families
+    placed on a level.
+  - **Tier 2** — the level is readable but "Offset from Host" is measured from the host face, not the level
+    (doors, windows, face-hosted families). The two level **names** are written; the two offset slots are
+    left **empty**, not zero. Never re-hosted.
+  - **Tier 3** — a read-only Schedule Level with no offset. Same handling as Tier 2.
+  - The element's own `LevelId` is now consulted first, with the parameter table as the fallback.
+- **Categories** — the three fixed checkboxes became a searchable grid of whatever the load found, with
+  per-category, per-tier counts and presets: *Roofs, Floors, Walls*, *All level-based*, *Structure*, *MEP*,
+  *None*. The ticked set is remembered between sessions (settings version 2).
+- **Parameter binding** — the four parameters are bound to the **ticked categories only**, not to every
+  level-based category, so they do not appear on every element in the model. The New Parameter dialog shows
+  that list instead of a fixed three.
+- **Grid** — a new **Tier** column; Tier 2 and Tier 3 rows read `n/a` in the three numeric columns rather
+  than showing a number the tool cannot justify.
+- **Pre-checks** — check `e` gained a tier breakdown; check `g` states that only Tier 1 elements are
+  eligible for re-host.
+- **Re-host** — Tier 2 and Tier 3 are hard skips with no override tick, since the tool cannot work out
+  where those elements would sit. Shape-edited, grouped, read-only and checked-out elements are skipped as
+  before.
+
+**User note:** the default scope is **unchanged** — the window still opens on Roofs, Floors and Walls, so the
+same button does the same thing as 1.0.0. Widening is one click on a preset. Parameters written by 1.0.0 are
+untouched, and extending a binding to more categories does not affect values already stored.
+
+## [7.39.0] — 2026-11-27
+
+### Added
+- **Base and Nearest Level 1.0.0 (V001)** — new Coordination tool for **roofs, floors and walls only**.
+  It reads each element's own level/offset pair (walls: Base Constraint + Base Offset; floors:
+  Level + Height Offset From Level; footprint roofs: Base Level + Base Offset From Level; extrusion
+  roofs: Reference Level + Offset), works out the element's real base elevation
+  `Z = level elevation + offset`, finds the project level nearest that elevation, and writes both
+  pairs to four parameters:
+  - **1 Base level name** and **3 Nearest level name** — Text
+  - **2 Base offset** and **4 Nearest offset** — **Length**, so schedules sort and total them
+  - Each slot is picked from the project's instance parameters of the right type, or created as a
+    shared instance parameter bound to Roofs, Floors and Walls (New Parameter… per slot).
+  - **Nearest-level rule:** closest in either direction (default), closest at or below, or closest
+    at or above. Ties go to the lower level. Candidate levels default to building-storey levels only
+    (reference and T.O.S. levels left out); a tolerance in mm treats near-zero differences as zero.
+  - **Pre-checks a–g** before anything is written: document, target parameters, category binding,
+    levels, elements, worksharing, re-host readiness. A blocked check stops the run.
+  - **Re-host to Nearest Level** — a separate, opt-in action behind its own confirmation dialog. It
+    sets each element's level parameter first and its offset second, so the element's elevation does
+    not change and nothing moves. It skips shape-edited floors and roofs (changing Level can reset
+    their point edits; a tick in the dialog includes them), grouped elements, elements whose level
+    parameter is read-only such as extrusion roofs, and elements checked out by another user.
+    Everything runs in one transaction group assimilated into a single undo step, and the four
+    parameters are refreshed in that same step so they never describe the old placement.
+  - Existing values can be skipped or rewritten, with a per-row override in the grid; writing asks
+    before it replaces anything.
+  - Host model only; linked elements are never listed.
+
+**User note:** nothing is written or moved until you press **Write Parameters** or
+**Re-host to Nearest Level…**. Re-host changes the model; Write Parameters does not touch geometry.
+Existing tools are unchanged — **Base Level to Parameter** stays at 1.4.1 and keeps writing its
+single combined text value.
+
+## [7.38.0] — 2026-11-27
+
+### Added
+- **EPS Stepped Insulation Layout 1.1.0** — enhancements:
+  - **Grid offset:** shift the grid origin along the alignment edge (mm) to centre the layout or
+    minimise cut pieces at the perimeter.
+  - **Minimum cut size:** trimmed cells whose smallest dimension falls below a threshold (default
+    100 mm) are skipped as impractical to install. Skipped count shown in the summary.
+  - **CSV export:** Export the full panel schedule (serial, layer, row, column, position, height,
+    area) to a CSV file for procurement.
+  - **EPS_Serial shared parameter:** a dedicated shared parameter bound to the Roofs category replaces
+    the previous use of Comments/Mark (those are still set for backward compatibility). The parameter
+    file is created automatically under `%AppData%\Revit26_Plugin_Revised\EpsSteppedInsulationLayout\`.
+
+**User note:** existing panels placed by v1.0.0 keep their Comments/Mark serials. The new EPS_Serial
+parameter is added only to panels placed from this version onward.
+
+## [7.37.0] — 2026-11-27
+
+### Added
+- **EPS Stepped Insulation Layout 1.0.0 (V001)** — new tool that fills a footprint roof area with stepped
+  EPS insulation panels (flat roof elements in a 1200×1200 mm grid):
+  - User selects a footprint roof with shape editing applied (sloped to drain).
+  - Inputs slope as 1:X ratio or percentage.
+  - Selects roof types for 100 mm base layer and 35 mm stepping layers (tool validates thickness).
+  - Grid aligned to longest edge (user picks from edge list).
+  - Drain detection from shape editing vertices (lowest elevation points).
+  - Each cell gets a 100 mm base panel plus N × 35 mm layers based on distance from nearest drain.
+  - Perimeter cells trimmed to roof boundary (counted as cut pieces).
+  - Each panel gets a serial number (EPS_XXXX_B for base, EPS_XXXX_SNN for steps) in Comments and Mark.
+  - Summary: panel counts per layer, full/cut cells, total area (m²), total volume (m³).
+
+**User note:** the tool creates individual flat roof elements. For large roofs with many cells, placement
+may take a few minutes. The roof must have shape editing enabled with sloped vertices before running.
+
+## [7.36.1] — 2026-11-26
+
+### Fixed
+- **Reference Section Head Placer 15.3.0 (V015)** — the window took a long time to open, and to update after a change:
+  - Each selected plan view is now searched for roofs once per scan (was three times: for the roof-type list, the
+    roof count and Grid 2).
+  - Linked doors, walls, plumbing fixtures and plumbing equipment far from every qualifying roof are skipped by a
+    bounding-box filter in Revit before each one is checked.
+  - **Boundary buffer**: Grids 2 and 3 update once typing pauses (about 0.4 s) instead of after every keystroke.
+
+**User note:** results are unchanged; the same items are listed and placed. Clicking **Run** straight after editing
+the boundary buffer applies the new value first. Settings are unchanged.
+
+## [7.36.0] — 2026-11-26
+
+### Changed
+- **Sheet Align and Distribute 1.2.0 (V001)** — **Count the view title in the footprint** is now **off** by default:
+  views are aligned on their viewport box alone, and the view title is ignored. Turn the toggle on (Current grid
+  section) to align on box + title as before. **Reset to defaults** now turns it off.
+
+**User note:** if you have used the tool before, your saved settings keep the choice they hold (usually on) until
+you change the toggle or press Reset to defaults. Turning the title off also means overlap and margin checks no
+longer see the title, so a long title can end up over a neighbouring view.
+
+## [7.35.0] — 2026-11-26
+
+### Added
+- **Section Roof Detail Lines 1.2.0 (V001)** — search and select in every list and picker:
+  - **Sections** list: a search box (section name or detail number). **Tick all** / **Untick all** now act on the
+    sections the search shows.
+  - **Roof line style** and **Wall line style**: type in the picker to narrow the list to the styles containing the
+    text, then pick one. "default" finds the view's default style.
+  - The element tree's search is unchanged.
+
+**User note:** with no search typed, everything works as before. With a search typed, Tick all / Untick all leave
+the hidden sections as they were, and a hidden ticked section is still drawn. Typing in a line-style picker never
+changes the choice by itself: text that matches no style is dropped when the picker closes. Settings are unchanged.
+The plugin version in the `.csproj` was 7.32.0, behind the last two CHANGELOG entries; it is now 7.35.0.
+
+## [7.34.0] — 2026-11-25
+
+### Changed
+- **Wet Area Waterproofing 2.2.0 (V002)** — the window is now **six steps**, one open at a time; finished steps fold
+  into one line with **Change** to reopen them:
+  1. **Find rooms** — sources, wet keywords, levels, the rooms grid and its ticks.
+  2. **Check outlines** — the ticked rooms whose outline did not close (or is only approximate), with the boundary
+     repair settings and Refresh. **Skipped automatically** when every ticked room's outline closed.
+  3. **Roof** — roof type, workset, offset, and **Create roofs** (was the "Roofs" run step in the footer).
+  4. **Plans and sections** — plans, section targets, drafting views, section and callout settings, with **Create
+     plans** and **Create sections** (were the "Plans" and "Reference sections" run steps).
+  5. **Review** — new, below.
+  6. **Run and report** — the result (was a pop-up card) and the Excel report settings and buttons.
+  The footer shows **Back**, **Next**, **Run without review** (step 4) and **Create N items** (step 5).
+
+### Added
+- **Review step.** Before anything is created, a table lists, per room, the roof, the plan and every section the
+  run would make, with what happens to each: *New*, *Replaces roof from run X*, *Kept, crop updated*, *Old view
+  kept (you drew in it)*, or *Skipped: no floor drain found*. Untick any single row, for example one door, and the
+  run leaves it out; unticking a plan also leaves out that room's sections. Filter chips (All, New, Replaces, Kept,
+  Problems), a search box, and Tick all / Untick all. Nothing changes in the model until **Create**.
+- **Run without review** in step 4 runs straight away, as the old **Run** button did.
+
+**User note:** settings, tags and the report format are unchanged. Unticks in the Review are kept while the window
+is open (going back and returning keeps them), not saved for the next session. An unticked section is not replaced by
+the next one in the table order, so a room may get fewer than six. The "Save Excel report after run" option is now in
+step 6.
+
+## [7.33.0] — 2026-11-25
+
+### Added
+- **Auto Slope By Drain 7.4.0 (V007, single roof)** — the same **Default** list as Multi-Roof V013, above the
+  detected-drains grid:
+  - **Smallest per shape** (new, the default): in each shape group (Circle, Rectangle, Other) the openings of the
+    smallest size are checked (both sides within ±1 mm; 100 x 200 and 200 x 100 match). Everything else starts unchecked.
+  - **All circles**: the 7.3.0 rule (every circle checked, other shapes unchecked).
+  Changing the list re-checks the drains and logs what was checked. Saved in `settings.json` (`DefaultDrainSelection`).
+
+**User note:** the default selection changes. Up to 7.3.0 every circle was checked; now only the smallest openings of each
+shape are, rectangles included. Pick **All circles** once to get the old behaviour back: it is remembered. Existing settings
+files load unchanged. Changing the list replaces any ticks you set by hand.
+
+## [7.32.0] — 2026-11-25
+
+### Added
+- **Auto Slope By Drain (Multi-Roof) 13.3.0 (V013)** — a **Default** list above the detected-drains grid picks which
+  drains are checked when the window opens:
+  - **Smallest per shape** (new, the default): in each shape group (Circle, Rectangle, Other) the openings of the
+    smallest size are checked; openings count as the same size when both sides are within ±1 mm (a 100 x 200 and a
+    200 x 100 opening match). Everything else starts unchecked.
+  - **Circles ⌀ 90–110 mm**: the 13.2.0 rule.
+  Changing the list re-checks the drains on every roof and logs what was checked. The choice is saved in
+  `settings.v013.json` (`DefaultDrainSelection`).
+
+**User note:** the default selection changes. Up to 13.2.0 only circles of ⌀ 90–110 mm were checked; now the smallest
+openings of each shape are checked, rectangles included. To get the old behaviour, pick **Circles ⌀ 90–110 mm** once:
+it is remembered. Existing settings files load unchanged. Changing the list replaces any ticks you set by hand.
+
+## [7.31.0] — 2026-11-25
+
+### Added
+- **Wet Area Waterproofing 2.1.0 (V002)** — two more choices in each section target's **Mode** list:
+  - **Section** creates a real section view along the cut line. It is as wide as the row's **Length**; a new
+    **Section settings** block sets the section view type, scale (default 1:20), depth / far clip (500 mm) and
+    the crop from 300 mm below the room's level to 1500 mm above it.
+  - **Ref. Callout** places a reference callout that points to the row's drafting view, like Ref. Section does
+    (same "Points to" search and picker panel). Its box is the cut line plus the callout crop margin.
+- Excel report, **Sections** sheet: three columns appended at the end, **Mode**, **View made Id**, **View made**.
+  The result card also counts the callout and section views a run created.
+
+### Fixed
+- **Wet Area Waterproofing 2.1.0** — **a second run added a second callout** for the same room. The cleanup
+  before placing only looked at section markers, while a callout's tag is on its detail view. A run now removes
+  the room's tagged markers and the callout / section views an earlier run made, then places them again. A view
+  that holds elements drawn in it (dimensions, text, detail lines…) is kept and the room gets a warning, so your
+  annotations are never deleted.
+
+**User note:** Ref. Section and Callout work as before, and existing settings load unchanged (the new section
+fields take their defaults). V001 opening the shared settings file ignores the new fields and, if it saves,
+drops them back to the defaults. "Points to" is greyed out for Callout and Section rows (they make their own view).
+The plugin version in the `.csproj` is set to 7.31.0: it had gone back to 7.26.5 on `main`.
+
+## [7.30.0] — 2026-11-25
+
+### Added
+- **Wet Area Waterproofing 2.0.0 (V002)** — a new version next to V001 (1.2.5, unchanged). Same rooms, roofs,
+  plans, sections and report; what changes is how drafting views are assigned in **4 · Section targets**:
+  - **"Points to" is now a search box.** Type part of a drafting view's **name**, its **Title on Sheet**, the
+    **sheet number**, the **sheet name** or the **bubble (detail) number**, and a list of matches drops down:
+    each shows `sheet / bubble`, the view name, the title and the sheet name. ↑/↓ move, Enter or a click picks,
+    Esc closes (a second Esc undoes the typing); ⏷ lists every drafting view. Words are combined, so
+    `A-501 drain` finds the drain detail on sheet A-501. **`A-501/3`** means *sheet A-501, bubble 3*; typed and
+    left as is, it is turned into that view's name, so it never becomes the name of a new view by mistake.
+    Prefixes narrow a word to one field: `s:` sheet, `d:` bubble, `n:` view name, `t:` title on sheet.
+    Under each box a line says where the view is (`A-501 / 3 · Wet area details`), *Not on a sheet*, or
+    *New view: created at the run*. The box is greyed out for targets set to Callout (they make their own view).
+  - **"Assign drafting views…"** opens a picker panel: every target on the left with what it points to, and a
+    table of every drafting view on the right (**Sheet · Bubble · Sheet name · View name · Title on sheet**) with
+    a search box and *All / On a sheet / Not on a sheet* chips. Pick a target, double-click a view (or Enter /
+    **Assign**) and the next target is picked for you; **Use as new name** points the target to the typed text.
+- **Ribbon:** the **Waterproofing** panel's large button is now a large pulldown, **Wet Area Waterproofing**:
+  V002 first (its icon on the button), then V001.
+- Unit tests `Tests/WetAreaWaterproofingV002.Tests` (V001's tests on V002's code, plus the search).
+
+**User note:** nothing changes for V001. V002 reads and writes the same `settings.json` as V001 (the format is
+unchanged: drafting views are still saved by name), uses the same Extensible Storage tag, so either version finds
+and replaces the other's roofs, plans and markers, and writes the same Excel report. Bubble and sheet are read
+when the window opens or on **Refresh**: a view placed on a sheet while the window is open shows up after Refresh.
+A drafting view on no sheet can only be found by its name or title.
+
+## [7.29.2] — 2026-11-23
+
+### Fixed
+- **Wet Area Waterproofing 1.2.5** — **"The roof could not be created: Value cannot be null."** Every room of a
+  run failed with that one line, and the line said nothing about which value. It is Revit's own
+  `ArgumentNullException` thrown with no parameter name from `NewFootPrintRoof`, which this add-in has met before
+  (see `FloorsAndRoofFromLinkedRooms_V013/RoofCreationService.cs`). Four changes, in the order the roof is built:
+  - **The roof type is checked again for each roof**, not only once before the run, and the check now asks for
+    layers rather than just a compound structure. A type with none — a sloped glazing type, or one changed or
+    deleted while the window was open — is reported as *"Roof type "X" has no layers, so Revit cannot make a
+    footprint roof from it … Pick a basic roof type"* instead of being handed to Revit, which answers that case
+    with the bare "Value cannot be null.".
+  - **The model-curve mapping is handed to Revit ready-made** (`new ModelCurveArray()`), not as an empty
+    `out _` slot. This is what the Revit SDK's own sample and this add-in's proven roof services do, and an
+    empty slot is reported to make `NewFootPrintRoof` throw the same nameless `ArgumentNullException`.
+  - **A room with holes is retried without them.** `NewFootPrintRoof` takes one flat `CurveArray` and has no
+    documented support for inner loops, so a column or shaft inside a wet room could lose the whole roof. The
+    attempt with the holes now runs in a sub-transaction; if Revit refuses it, the roof is made from the outer
+    outline alone and the room gets a warning, *"Revit would not cut N hole(s) in the roof: the roof covers them"*.
+  - **Anything Revit still refuses is explained.** The report row and the window now read, for example,
+    `Value cannot be null. [ArgumentNullException; roof type "Generic - 400mm", 3 layer(s); level "L01";
+    14 outline point(s), 1 hole(s)]`, and the full exception with its stack is written to
+    `%AppData%\Revit26_Plugin_Revised\Logs\errors-<date>.log` — per-room failures never reached the log before.
+    Failures of the plan-and-sections step are logged the same way.
+  - `ToolGuard.Log(Type, Exception, note)` is new for this: it writes to the error log without the dialog
+    `ToolGuard.Report` shows, for a failure the tool already reports in its own window.
+
+**User notes**
+- A room whose roof failed is reported, the run carries on with the other rooms, and nothing partial is left in
+  the model, as before.
+- If the error comes back, the message now names the exception, the roof type and its layer count, the level and
+  the size of the outline — send that line, or the log file, on.
+- A wet room with a column or a shaft in it now gets a roof that covers the opening, where it got no roof at all
+  before. Cut the opening by hand where it matters; the run's warning says which rooms.
+- No setting, label, button or report column changed.
+
+## [7.29.1] — 2026-11-21
+
+### Changed
+- **Section Roof Detail Lines 1.1.1** — the **Section Lines** button has its own icons,
+  `Resources/Icons/DetailLiner/SectionRoofDetailLines_16.png` and `_32.png`: a roof slab cut in section meeting a
+  wall that carries on up past it, with an amber line running along the roof and turning up the wall face — what the
+  tool draws.
+  - It had borrowed Line Manager's 16 px icon and an unused 32 px one since it was added in 7.28.0, so on the Detail
+    Lines panel it was hard to tell the two buttons apart.
+  - The icons follow the style of the panel they sit on — a full-bleed `#2E6E91` tile, white glyph, warm accent —
+    which is what 81 of the suite's 120 `_32.png` icons use, rather than the monochrome brief at the top of
+    `Claude/LOGO PROMPT FOLDER/Icon_Prompts.md`, which describes a direction the shipped set never adopted. That is
+    noted in both that file and `RIBBON_AND_ICONS.md`.
+  - Each size is drawn as whole pixels at that size rather than downscaled from one master, so the 16 px version
+    stays crisp instead of blurring.
+
+**User notes**
+- Appearance only. The button's position, its label, its internal name (`Btn_SectionRoofDetailLines_V001`), its
+  tooltip text and everything the tool does are unchanged — only the picture on the button is new.
+
+## [7.29.0] — 2026-11-21
+
+### Added
+- **Section Roof Detail Lines 1.1.0** — you now pick **which sides** get a line, rather than always getting the
+  whole cut profile.
+  - **Roofs — sides to draw**: four tick boxes, **Top**, **Bottom**, **Left** and **Right**, under the roof option.
+    All four are ticked, which is the whole profile, so the tool draws exactly what 1.0.0 drew until you change it.
+    Unticking the last one puts it back, because a roof part with no side chosen would draw nothing and say nothing.
+    A line under the boxes reads back the choice ("Only the bottom edge(s) of each roof's cut"), and the run writes
+    it to the log along with how many edges each side left out.
+  - **Wall face to draw on**: four chips, **Nearer the roof** (the default, and what 1.0.0 did), **Both faces**,
+    **Left** and **Right**. This replaces the **Line on both faces** tick box, which said the same thing in fewer
+    words; a settings file from 1.0.0 with that box ticked opens on **Both faces**.
+  - **A side is read from where the material is**, not from where the edge sits in the profile. For each edge a
+    0.3 mm step either way is projected onto the cut face; whichever probe lands on the face is the solid side, so
+    the other way is out, and that direction resolved against the view's up and right gives the side. So **Bottom**
+    is the underside on a flat, sloped or stepped roof alike — where "the lowest edge" would not be — and the head
+    of an opening the section passes through also reads as Bottom, since that is the surface you see from under it.
+
+### Changed
+- **Settings schema** for this tool goes to version 2: the four roof sides and the wall-face choice are added, and
+  a version-1 file is migrated on load (its **both faces** flag is carried into the new choice) rather than
+  rejected. An out-of-range or missing value still comes back as the old behaviour.
+
+**User notes**
+- Nothing about an existing run changes until you change a side: the defaults draw the whole roof profile and the
+  wall face nearer the roof, exactly as 1.1.0's predecessor did.
+- To get just a line under each roof — the common case — untick Top, Left and Right and leave **Bottom**.
+- **Left** and **Right** are left and right *on screen in that section*, so a section looking the other way puts
+  them the other way round. **Nearer the roof** is the choice that does not depend on which way the section faces.
+
+## [7.28.0] — 2026-11-21
+
+### Added
+- **Section Roof Detail Lines 1.0.0** — a new tool on **Rafi_Pro_Docs › Detail Lines**, button **Section Lines**.
+  Open a sheet; the tool lists every element the sheet's sections show, from the host model and from each loaded
+  Revit link, then traces the cut profile of the roofs you tick and draws a line over the visible height of the
+  walls beside them — in the sections themselves, because a detail line belongs to one view.
+  - **What it lists.** The host model is read with Revit's own view visibility, so the crop, the far clip,
+    visibility/graphics, view filters and anything hidden by hand all count. Revit offers no such query for a
+    linked document, so a link is read by geometry instead: the section's crop box is brought into the link's
+    coordinates and each element's bounding box tested against it. That test is deliberately generous — an element
+    the view does not in fact show may be listed, and can be unticked, rather than a roof the user can see being
+    dropped in silence. The list is a tree of source → category → family : type, with the instances and sections
+    each type appears in; **List all to log** writes one line per element, ready for Copy All.
+  - **What it draws.** A ticked roof gets its whole cut profile: the section is cut on the view's own plane
+    (`BooleanOperationsUtils.CutWithHalfSpace`), and the face that leaves coplanar with it supplies the edge loops —
+    outer loop and any opening alike — already in the plane a detail curve needs. A ticked wall gets one vertical
+    line per face, over the wall's own height in the section held inside the crop, but only where its cut profile
+    comes within the adjacency tolerance (default 50 mm) of a ticked roof's. Off by default, **Line on both faces**
+    draws the far face as well as the near one.
+  - **Scope of a run.** Every section on the active sheet is ticked, capped at 10; a section open on its own is
+    offered by itself. A section owned by another user, or changed in central since the last reload, cannot be
+    ticked, and says why. Roofs and walls are ticked to start with, so a first run needs no setting up.
+  - **Safety.** The whole run — every section — is one transaction inside one transaction group, assimilated, so a
+    single Ctrl+Z undoes it. An element whose geometry Revit will not read, or that the section shows without
+    cutting, is reported and skipped; the rest still go in. A cancel (Esc or the Cancel button) rolls the group
+    back, so no half-run is left in the model. **Leave out lines the view already has** is on by default, so
+    running the tool twice does not stack duplicates.
+  - Line style for the roof profile and for the wall lines are chosen separately; an empty choice keeps the view's
+    default style, and a style the project no longer has falls back to it with a warning rather than failing.
+    Choices are kept in `%AppData%\Revit26_Plugin_Revised\SectionRoofDetailLines\settings.json`, which carries a
+    schema version.
+
+### Changed
+- **Ribbon** — the **Detail Lines** panel gains the **Section Lines** button beside the Line Manager dropdown. The
+  three stacked dropdowns (From Links, Closed Loop, Line Dims), the Line Manager dropdown and every internal
+  button name are unchanged.
+
+**User notes**
+- The lines go into the section views, not onto the sheet: that is where Revit keeps detail lines. Opening the
+  sheet is only how the tool finds which sections to draw in.
+- A wall line needs a roof. Wall lines are placed where a wall meets a ticked roof's cut profile, so a run with no
+  roof ticked draws none and says so.
+- A link whose display is set to "By linked view" rather than "By host view" may be listed a little more fully
+  than the section draws it; untick what you do not want before running.
+
+## [7.27.6] — 2026-11-21
+
+### Changed
+- **Wet Area Waterproofing 1.2.4** — the ribbon button's **tooltip** now says what the tool does. It still described
+  the plan's cuts as "up to 6 reference sections … pointing to drafting views", which has been incomplete since
+  1.2.0 added the per-target callout option. It now reads "up to 6 cuts (doors, drains, corners, fixtures) — each a
+  reference section to a drafting view or a callout detail view".
+  - The button, its internal name (`Btn_WetAreaWaterproofing_V001`), its panel (**Rafi_Pro_Floors › Waterproofing**)
+    and its icons are unchanged. The tooltip's first line comes from `ToolCatalog`, so it already tracked the version.
+  - The tool's entry in `README.md` is brought in line with the same wording.
+
+**User notes**
+- Hover text only. No tool behaviour, label or layout changed.
+
+## [7.27.5] — 2026-11-21
+
+### Changed
+- **Wet Area Waterproofing 1.2.3** — the **Slab top** figure is shown as a **project elevation**, the same
+  elevation Revit's Properties panel gives for that slab. It was a Revit internal elevation, which differs by
+  the Project Base Point's elevation. In a model whose Project Base Point sits at 100 000 mm, a slab the grid
+  called `Floor · +3.150` now reads `Floor · +103.150`, and the report's **Slab top** column writes `103150.0`
+  in place of `3150.0`.
+  - The figure the roof is built from has not moved. `Elevations.ProjectBaseOffsetFt` is read once per document
+    and carried as `RoomRow.ProjectBaseOffsetMm`; only `RoomStatusRules` and `RunReport` add it, when they
+    format the number. The slab search band, the item band and the roof's **Offset from Level** keep reading
+    internal Z, because a difference between two elevations is the same in either base.
+  - The report keeps the **Slab top** column's name and its position in the Rooms sheet.
+
+**User notes**
+- A model whose Project Base Point sits at elevation 0 shows exactly what it showed before: there the two bases
+  are equal.
+- Otherwise the grid's **Slab** column and the report's **Slab top** column now read higher (or lower) by the
+  Project Base Point's elevation. Nothing in the model changes, and a run started before this update put its
+  roofs at the same height as one started after it.
+- A report kept from an earlier run holds internal elevations in that column. Compare **Slab top** figures only
+  between reports from the same plugin version.
+
+## [7.27.4] — 2026-11-21
+
+### Fixed
+- **Wet Area Waterproofing 1.2.2** — **elevations are all read from one base now.** Level heights came from
+  `Level.ProjectElevation`, which is measured from the Project Base Point, while slab tops, element bounding
+  boxes and the points handed back to Revit are in Revit's internal coordinates. The two differ by the Project
+  Base Point's elevation, so in a model whose Project Base Point is not at elevation 0 the tool:
+  - searched for the slab under a room in a 500 mm band around the wrong height, so it often reported
+    **"No slab found under the room"** and fell back to the room's level;
+  - set the roof's **Offset from Level** from a slab top and a level height measured from different bases, so a
+    roof that did find its slab sat off by the Project Base Point's elevation;
+  - matched doors, drains and fixtures to a room in a band around the wrong height, so section targets went
+    missing;
+  - placed reference sections and callouts at the wrong Z on the plan.
+  - Every level height now comes from `Elevations.InternalZFt` (`Level.Elevation`), the one place the tool reads
+    a level from. A model whose Project Base Point sits at elevation 0 is unaffected — there the two were equal.
+
+**User notes**
+- If your Project Base Point is not at elevation 0, roofs, plans and sections from earlier runs are at the wrong
+  height, and rooms may have been reported as having no slab when they do. Re-run those rooms: the run replaces
+  the roof it made for each one.
+- The **Slab top** figure in the grid and the Excel report is unchanged — it was, and stays, a Revit internal
+  elevation, so it can differ from the elevation Revit's Properties panel shows for the same slab.
+
+## [7.27.3] — 2026-11-21
+
+### Fixed
+- **Wet Area Waterproofing 1.2.1** — two causes of **"The roof could not be created"**.
+  - The **Roof type** list offered every roof type in the project, sloped glazing (curtain) types included.
+    A footprint roof cannot be made from one, so Revit refused every room of the run. The list now shows
+    only roof types a footprint roof can be made from (those with a compound structure); the run picks from
+    the same set. A project with no such type now says so instead of failing room by room.
+  - A room outline whose last point sat on its first one could end with a closing line shorter than Revit's
+    short-curve tolerance, which Revit refuses. Trailing points on the first point are now all dropped, and
+    an outline left with fewer than three is reported as too small, as before.
+
+**User notes**
+- If your saved roof type was a sloped glazing type, it is no longer in the list: press **Refresh** and pick
+  a basic roof type. Runs that worked before are unaffected — the roofs they made used a basic roof type.
+- Roofs already in the model are not touched.
 
 ## [7.27.2] — 2026-11-20
 

@@ -1,4 +1,4 @@
-using Autodesk.Revit.UI;
+﻿using Autodesk.Revit.UI;
 using Revit26_Plugin_Revised.Resources.Icons;
 using Revit26_Plugin_Revised.Shared.Services;
 using System.Collections.Generic;
@@ -41,15 +41,16 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
             // Automated Section Placer: standalone tool (not a SmartViewToSheetPlacer
             // version) — detects section views visible on the active Plan View and
             // runs them through the same packing/placement pipeline.
-            // TODO: swap for a dedicated icon — temporarily reusing the Sheet Placer icon.
             var autoSectionPlacerV002 = new PushButtonData("Btn_AutomatedSectionPlacer_V002", "Auto Section Placer V002", assemblyPath, "Revit26_Plugin_Revised.AutomatedSectionPlacer.V002.AutomatedSectionPlacerCommand")
             {
-                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.SmartViewToSheetPlacer_V222_16.png"),
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.AutomatedSectionPlacer_16.png"),
+                LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.AutomatedSectionPlacer_32.png"),
                 ToolTip = RibbonLayoutHelper.VersionTip("Automated Section Placer", "V002", "UI Standard layout: fixed footer with the Activity Log (Copy All / Copy Selected), Export Logs and Close.")
             };
             var autoSectionPlacerV003 = new PushButtonData("Btn_AutomatedSectionPlacer_V003", "Auto Section Placer V003", assemblyPath, "Revit26_Plugin_Revised.AutomatedSectionPlacer.V003.AutomatedSectionPlacerCommand")
             {
-                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.SmartViewToSheetPlacer_V222_16.png"),
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.AutomatedSectionPlacer_16.png"),
+                LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.AutomatedSectionPlacer_32.png"),
                 ToolTip = RibbonLayoutHelper.VersionTip("Automated Section Placer", "V003", "Places section views on sheets automatically, packed to fit.")
             };
             var autoSectionPlacerPulldownData = RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_AutomatedSectionPlacer", "Section Placer", autoSectionPlacerV003);
@@ -79,13 +80,17 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                     "layout, then move them in one Undo step. Legends are copied to the same spot.")
             };
 
-            // Sheet Text Replace: finds and replaces text in the text notes on a sheet, in the views
-            // the user ticks (and in notes placed on the sheet itself).
+            // Sheet Text Replace: finds and replaces text in the text notes of a sheet, in the views
+            // the user ticks (and in notes placed on the sheet itself), or of a single view. Started
+            // from a plain view, it asks whether to work on that view alone.
             var sheetTextReplaceV001 = new PushButtonData("Btn_SheetTextReplace.V001", "Text Replace", assemblyPath, "Revit26_Plugin_Revised.SheetTextReplace.V001.Commands.SheetTextReplaceCommand")
             {
                 Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.SheetTextReplace_16.png"),
                 LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.SheetTextReplace_32.png"),
-                ToolTip = ToolCatalog.SheetTextReplace.Tip("Find and replace text notes in selected views on a sheet.")
+                ToolTip = ToolCatalog.SheetTextReplace.Tip(
+                    "Find and replace text notes on a sheet — in the views you tick and in notes placed on the sheet " +
+                    "itself — or in a single view. Started from a view that is not a sheet, it asks whether to work on " +
+                    "that view alone; you can also pick any sheet or view in the window.")
             };
 
             // Sheet Align & Distribute: tidies the open sheet in place. Unlike Rearrange (which
@@ -122,7 +127,12 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                 Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.SheetAutoRearrange_V026_16.png"),
                 ToolTip = ToolCatalog.SheetAutoRearrangeV030.Tip("Redesigned window: large live sheet preview, quick layouts, and settings in three tabs.")
             };
-            var rearrangePulldownData = RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_SheetAutoRearrange", "Rearrange", rearrangeV030);
+            var rearrangeV031 = new PushButtonData("Btn_SheetAutoRearrange.V031", "Rearrange V031", assemblyPath, "Revit26_Plugin_Revised.SheetAutoRearrange.V031.Commands.SheetAutoRearrangeCommand")
+            {
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.SheetAutoRearrange_V026_16.png"),
+                ToolTip = ToolCatalog.SheetAutoRearrangeV031.Tip("V030 plus an Order tab: drag groups and views into order, keep your order or best fit, place groups in a new row, beside, in a side strip or a corner, and save presets.")
+            };
+            var rearrangePulldownData = RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_SheetAutoRearrange", "Rearrange", rearrangeV031);
 
             // Sheet View Arrange: separate tool (not a Rearrange version) — keeps the views'
             // sizes, orders them by detail number and lays them out as a reading table.
@@ -135,14 +145,29 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                     "left to right, rows top to bottom, evenly spread and bottom-aligned so titles line up.")
             };
 
+            // Scope Box From Detail Lines (plugin 8.6.0): sets out a scope box from the detail line
+            // already drawn for it. Lives in the slide-out beside the other after-the-fact tools.
+            var scopeBoxFromLinesV001 = new PushButtonData("Btn_ScopeBoxFromDetailLines_V001", "Scope Box From Lines", assemblyPath, "Revit26_Plugin_Revised.ScopeBoxFromDetailLines.V001.Commands.ScopeBoxFromDetailLinesCommand")
+            {
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.ScopeBoxFromDetailLines_16.png"),
+                LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.ScopeBoxFromDetailLines_32.png"),
+                ToolTip = ToolCatalog.ScopeBoxFromDetailLines.Tip(
+                    "Pick the detail line that sets out a plan area and get a scope box on it: centred on the line, turned to its angle, named from a pattern. "
+                    + "A closed loop of lines gives one box covering the loop. "
+                    + "Revit's API cannot create or resize a scope box, so the new box is a copy of a template box in the model and carries its width and height — "
+                    + "the Fit column says whether that covers what you picked. "
+                    + "Crop mode instead crops the active view to the loop exactly, at any size or shape. "
+                    + "Nothing is created until Create; one Undo step per box.")
+            };
+
             // Slide-out (plugin 6.13.0): Rearrange and Arrange Views come after creating and placing views.
             var sheetCreateItems = RibbonLayoutHelper.AddStackedButtonsWithSlideOut(createPanel,
                 new List<RibbonItemData> { scopeBoxPulldownData, sheetPlacerPulldownData, autoSectionPlacerPulldownData, sectionsToSheetV001, sheetViewsCombineV001 },
-                new List<RibbonItemData> { rearrangePulldownData, viewArrangeV001 });
+                new List<RibbonItemData> { rearrangePulldownData, viewArrangeV001, scopeBoxFromLinesV001 });
             RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_PlanFromScopeBox", scopeBoxV006, scopeBoxV005);
             RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_SmartViewToSheetPlacer", sheetPlacerV224, sheetPlacerV223);
             RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_AutomatedSectionPlacer", autoSectionPlacerV003, autoSectionPlacerV002);
-            RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_SheetAutoRearrange", rearrangeV030, rearrangeV029, rearrangeV028);
+            RibbonLayoutHelper.WirePulldownButton(sheetCreateItems, "Pulldown_SheetAutoRearrange", rearrangeV031, rearrangeV030, rearrangeV029, rearrangeV028);
 
             // Sheet Edit panel (plugin 6.22.0): tools that change what is already on a sheet.
             // A lone item is added as a full-size button with its 32 px icon.
@@ -158,20 +183,36 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
         /// <summary>Creates the Waterproofing panel on <paramref name="tabName"/>.</summary>
         public static void BuildWaterproofingPanel(UIControlledApplication app, string tabName, string assemblyPath)
         {
-            var wetAreaWaterproofingV001 = new PushButtonData("Btn_WetAreaWaterproofing_V001", "Wet Area Waterproofing", assemblyPath, "Revit26_Plugin_Revised.WetAreaWaterproofing.V001.Commands.WetAreaWaterproofingCommand")
+            var wetAreaWaterproofingV002 = new PushButtonData("Btn_WetAreaWaterproofing_V002", "Wet Area Waterproofing V002", assemblyPath, "Revit26_Plugin_Revised.WetAreaWaterproofing.V002.Commands.WetAreaWaterproofingCommand")
             {
                 Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.WetAreaWaterproofing_16.png"),
                 LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.WetAreaWaterproofing_32.png"),
-                ToolTip = ToolCatalog.WetAreaWaterproofing.Tip(
-                    "Finds wet rooms (toilets, baths, kitchens…) in the model and its links, adds a waterproofing roof on top of the " +
-                    "slab under each one, and creates a cropped plan per room with up to 6 reference sections (doors, drains, corners, " +
-                    "fixtures) pointing to drafting views. Excel report; one Undo step.")
+                ToolTip = ToolCatalog.WetAreaWaterproofingV002.Tip(
+                    "Six steps with a Review table of every roof, plan and section before anything is created. Drafting-view search: type a view name, title on sheet, sheet number, sheet name or bubble number " +
+                    "(A-501/3 = sheet A-501, bubble 3) in \"Points to\" and pick from the list, or open \"Assign drafting views…\" " +
+                    "to assign every target from one searchable table. Each target can be a Ref. Section, Callout, Section or Ref. Callout.")
             };
 
-            // Waterproofing panel (plugin 7.11.0): Wet Area Waterproofing on its own, as a full-size button.
-            // Its later parts (plans, detail sections, sheets, print set) open from the same window.
+            var wetAreaWaterproofingV003 = new PushButtonData("Btn_WetAreaWaterproofing_V003", "Wet Area Waterproofing V003", assemblyPath, "Revit26_Plugin_Revised.WetAreaWaterproofing.V003.Commands.WetAreaWaterproofingCommand")
+            {
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.WetAreaWaterproofing_16.png"),
+                LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.SheetTools.WetAreaWaterproofing_32.png"),
+                ToolTip = ToolCatalog.WetAreaWaterproofingV003.Tip(
+                    "Four steps: Find rooms, Roof, Mapping, Review & run. In Mapping you choose which categories to load (Doors, Walls, " +
+                    "Plumbing Fixtures, Pipe Accessories or any other you search for) from the host and the links you tick, then map " +
+                    "category → type → where to cut → Section, Callout, Ref. Section or Ref. Callout, and the view it points to. " +
+                    "Your choices are remembered.")
+            };
+
+            // Waterproofing panel (plugin 7.11.0): Wet Area Waterproofing, as a full-size button.
+            // Plugin 7.30.0: a large pulldown holding V002 (highest version first, its icon on the button) and V001.
+            // Plugin 8.0.0: the pulldown holds V003 and V002 (highest first); V001 is off the ribbon (its code is kept).
             RibbonPanel waterproofingPanel = app.CreateRibbonPanel(tabName, "Waterproofing");
-            RibbonLayoutHelper.AddStackedButtons(waterproofingPanel, new List<RibbonItemData> { wetAreaWaterproofingV001 });
+            PulldownButtonData wetAreaPulldown = RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_WetAreaWaterproofing", "Wet Area\nWaterproofing", wetAreaWaterproofingV003);
+            wetAreaPulldown.LargeImage = wetAreaWaterproofingV003.LargeImage;
+            var wetAreaItem = waterproofingPanel.AddItem(wetAreaPulldown);
+            RibbonLayoutHelper.WirePulldownButton(new List<RibbonItem> { wetAreaItem }, "Pulldown_WetAreaWaterproofing",
+                wetAreaWaterproofingV003, wetAreaWaterproofingV002);
         }
     }
 }

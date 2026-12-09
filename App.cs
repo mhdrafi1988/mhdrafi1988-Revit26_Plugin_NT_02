@@ -12,7 +12,7 @@ namespace Revit26_Plugin_Revised
     {
         private const string RoofTabName   = "Rafi_Pro_Roof";
         private const string FloorsTabName = "Rafi_Pro_Floors";
-        private const string ModelTabName  = "Rafi_Pro_Model";
+        private const string ModelTabName  = "Rafi_Pro_MDL";
         private const string DocsTabName   = "Rafi_Pro_Docs";
 
         public Result OnStartup(UIControlledApplication application)
@@ -63,10 +63,11 @@ namespace Revit26_Plugin_Revised
             FloorToolsRibbon.Build(application, FloorsTabName, assemblyPath);
             SheetToolsRibbon.BuildWaterproofingPanel(application, FloorsTabName, assemblyPath);
 
-            // ── Model: coordination, manage, worksets, DWG/family setup ────
+            // ── Model: coordination, manage, worksets, DWG/family setup, QA ─
             CoordinationRibbon.Build(application, ModelTabName, assemblyPath);
             ManageRibbon.Build(application, ModelTabName, assemblyPath);
             SetupRibbon.Build(application, ModelTabName, assemblyPath);
+            QARibbon.Build(application, ModelTabName, assemblyPath);
 
             // ── Docs: views, sheets, tagging, detail lines ─────────────────
             ViewToolsRibbon.Build(application, DocsTabName, assemblyPath);

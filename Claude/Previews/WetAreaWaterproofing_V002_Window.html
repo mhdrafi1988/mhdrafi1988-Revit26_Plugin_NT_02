@@ -1,0 +1,673 @@
+<title>Wet Area Waterproofing V002</title>
+<!--
+  Tool: Wet Area Waterproofing — v2.3.0 (build V002), next to V001 v1.2.5 in one ribbon pulldown
+  Plugin: 7.36.0
+  Mirrors: Menu/Sheet/WetAreaWaterproofing_V002/UI/Views/WetAreaWaterproofingWindow.xaml
+           Menu/Sheet/WetAreaWaterproofing_V002/UI/Controls/DraftingViewSearchBox.xaml
+           Menu/00_Push_Button_Menu_items/Ribbon/SheetToolsRibbon.cs (BuildWaterproofingPanel)
+  Also: a flowchart and a mind map of the whole tool.
+  Artifact: https://claude.ai/artifact/KCEsPgpcqGFnHNHPWjVBtt
+-->
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: header, 2.3.0 step 4 grid, what can be searched, two window mock-ups (inline search, picker panel), ribbon, flowchart, mind map.
+   Window colours = Shared/SharedStyles.xaml; the page around them follows the viewer's theme. */
+:root{
+  --page:#F3F5F7; --ink:#1A2B3C; --muted:#5B7185; --line:#D6DCE3; --panel:#FFFFFF;
+  --win:#F3F5F7; --card:#FFFFFF; --head:#1E3A5F; --input:#B5C2CF; --sep:#E6EAEF; --hdr:#ECEFF3;
+  --blue:#2D6CDF; --blueSoft:#E6EEFB; --ok:#2E7D4F; --okSoft:#E6F4EC; --okBd:#9FCFB2;
+  --warn:#9A5B00; --warnSoft:#FDF1E1; --warnBd:#E8B66B; --info:#1F5FBF; --infoSoft:#E6EEFB; --infoBd:#A9C3EE;
+  --winInk:#1A2B3C; --winMuted:#5B7185; --scrim:rgba(20,40,63,.35);
+  --font:"Segoe UI",system-ui,-apple-system,sans-serif; --mono:Consolas,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#111821;--ink:#E4EAF1;--muted:#9AA8B8;--line:#2A3644;--panel:#18222E;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#111821;--ink:#E4EAF1;--muted:#9AA8B8;--line:#2A3644;--panel:#18222E;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font:14px/1.45 var(--font);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:28px}
+h1{font-size:22px;margin:0;text-wrap:balance}
+h2{font-size:16px;margin:0 0 4px;text-wrap:balance}
+p{margin:0}
+.note{color:var(--muted);font-size:13px;max-width:72ch}
+section{display:grid;gap:10px;min-width:0}
+.new{display:inline-block;background:var(--okSoft);color:var(--ok);border:1px solid var(--okBd);border-radius:3px;font-size:10px;font-weight:700;letter-spacing:.05em;padding:0 5px;margin-left:6px;vertical-align:1px}
+.ver{display:inline-block;background:var(--infoSoft);color:var(--info);border:1px solid var(--infoBd);border-radius:3px;font-size:11px;font-weight:700;padding:0 6px;margin-left:6px;vertical-align:2px}
+code{font-family:var(--mono);font-size:12.5px}
+/* page tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.tbl table{border-collapse:collapse;width:100%;font-size:13px}
+.tbl th{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.yes{color:var(--ok);font-weight:600}.part{color:var(--warn);font-weight:600}
+/* window chrome */
+.scroll{overflow-x:auto;padding-bottom:8px}
+.win{background:var(--win);color:var(--winInk);border:1px solid #9AA8B8;border-radius:6px;box-shadow:0 6px 24px rgba(20,40,63,.18);overflow:hidden;font-size:12.5px;position:relative}
+.tb{background:var(--head);color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.tb i{font-style:normal;opacity:.75;font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:10px 12px;display:grid;gap:7px;align-content:start}
+.card h3{margin:0;font-size:12px;color:var(--head);text-transform:uppercase;letter-spacing:.06em}
+.hint{color:var(--winMuted);font-size:11.5px}
+.row{display:flex;gap:6px;align-items:center}
+.in{border:1px solid var(--input);border-radius:4px;background:#fff;padding:3px 7px;min-height:24px;flex:1;color:var(--winInk);display:flex;align-items:center;justify-content:space-between;min-width:0}
+.in.focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(45,108,223,.15)}
+.in .dd{color:var(--winMuted);font-size:10px}
+.sel::after{content:"▾";color:var(--winMuted);margin-left:6px}
+.btn{border:1px solid var(--input);background:#fff;border-radius:4px;padding:3px 10px;color:var(--winInk);white-space:nowrap;font-size:12px}
+.btn.pri{background:var(--head);border-color:var(--head);color:#fff;font-weight:600}
+.btn.sm{padding:0 6px;font-size:10px}
+.chk::before{content:"☑ ";color:var(--blue)}
+.unchk::before{content:"☐ ";color:var(--winMuted)}
+.rad::before{content:"◉ ";color:var(--blue)}
+.unrad::before{content:"○ ";color:var(--winMuted)}
+.trow{border-bottom:1px solid var(--sep);padding:5px 0;display:grid;gap:4px}
+.ind{margin-left:20px}
+.pt{width:62px;flex:none;color:var(--winMuted);align-self:flex-start;padding-top:4px}
+.status{font-size:10.5px;color:var(--winMuted);margin:2px 0 0 2px}
+.status.newv{color:var(--warn)}
+.dis{opacity:.5}
+.typed{font-family:var(--font)}
+.caret{display:inline-block;width:1px;height:13px;background:var(--winInk);vertical-align:-2px;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.caret{animation:none}}
+/* inline dropdown */
+.boxwrap{position:relative;flex:1;min-width:0}
+.drop{position:absolute;left:0;right:0;top:27px;z-index:3;background:#fff;border:1px solid #9AA8B8;border-radius:4px;box-shadow:0 6px 18px rgba(20,40,63,.22);padding:2px;min-width:320px}
+.opt{display:grid;grid-template-columns:82px 1fr;gap:6px;padding:4px 6px;border-radius:3px}
+.opt.hi{background:var(--blueSoft)}
+.ref{font-family:var(--mono);font-size:11px;border:1px solid var(--line);background:#F7F9FB;border-radius:3px;padding:0 4px;justify-self:start;align-self:start;white-space:nowrap}
+.ref.none{color:var(--winMuted)}
+.opt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt span{display:block;font-size:10.5px;color:var(--winMuted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnt{font-size:10.5px;color:var(--winMuted);padding:3px 6px 2px;border-top:1px solid var(--sep);margin-top:2px}
+mark{background:#FFF1B8;color:inherit;border-radius:2px;padding:0 1px}
+/* picker panel */
+.overlay{background:var(--scrim);padding:22px}
+.dlg{background:var(--card);border-radius:8px;box-shadow:0 10px 30px rgba(20,40,63,.3);padding:16px 18px;display:grid;gap:10px;color:var(--winInk)}
+.dlg h4{margin:0;font-size:15px}
+.cols{display:grid;grid-template-columns:300px 1fr;gap:14px;min-height:0}
+.lbl{font-size:11px;color:var(--head);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:4px}
+.slots{border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.slot{padding:6px 8px;border-bottom:1px solid var(--sep)}
+.slot:last-child{border-bottom:0}
+.slot.on{background:var(--blueSoft);box-shadow:inset 3px 0 0 var(--blue)}
+.slot.off{opacity:.5}
+.slot b{display:block}
+.slot .v{display:block}
+.slot .s{display:block;font-size:10.5px;color:var(--winMuted)}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);border-radius:12px;padding:1px 10px;font-size:11px;background:#F3F5F7}
+.chip.on{background:#2D6CDF;border-color:#2D6CDF;color:#fff}
+.grid{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:12px}
+.grid th{background:var(--hdr);text-align:left;font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line);font-size:11.5px;white-space:nowrap}
+.grid td{padding:4px 6px;border-bottom:1px solid var(--sep);white-space:nowrap}
+.grid tr.sel td{background:var(--blueSoft)}
+.grid td.m{color:var(--winMuted)}
+.dfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* ribbon */
+.ribbon{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.rpanel{background:#fff;border:1px solid #9AA8B8;border-radius:4px;color:var(--winInk);font-size:11.5px;width:200px;overflow:hidden}
+.rpanel .rb{padding:8px;display:grid;justify-items:center;gap:2px;text-align:center}
+.rpanel .rt{background:var(--hdr);text-align:center;padding:2px;color:var(--winMuted);font-size:11px}
+.rmenu{border-top:1px solid var(--line)}
+.rmenu div{padding:5px 10px;border-bottom:1px solid var(--sep)}
+.rmenu div:first-child{background:var(--blueSoft)}
+.ico{width:32px;height:32px;position:relative}
+.ico::before{content:"";position:absolute;left:3px;right:3px;bottom:4px;height:10px;background:linear-gradient(180deg,#2D6CDF 0 28%,#1E3A5F 28% 100%);border-radius:1px}
+.ico::after{content:"";position:absolute;left:12px;top:3px;width:8px;height:8px;background:#5B8DEF;border-radius:0 50% 50% 50%;transform:rotate(45deg)}
+.tip{width:360px;max-width:100%;background:#fff;color:var(--winInk);border:1px solid #9AA8B8;padding:10px;font-size:12px;box-shadow:0 3px 10px rgba(0,0,0,.15);display:grid;gap:4px}
+/* diagrams */
+.diagram{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:12px}
+pre.mermaid{margin:0;background:transparent;font-family:var(--font)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px;border:1px solid var(--line)}
+
+/* ── 2.2.0 step layout (prefixed sx-) ── */
+.sx-body{padding:10px;display:grid;gap:6px}
+.sx-stage{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sx-sh{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:8px 14px}
+.sx-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#EAF1F8;background:#C3CFDB}
+.sx-stage.done .sx-num{background:var(--ok)}
+.sx-stage.skip .sx-num{background:#8FA3B8}
+.sx-stage.active{border-color:var(--head);box-shadow:0 0 0 1px var(--head)}
+.sx-stage.active .sx-num{background:var(--head)}
+.sx-st{font-size:13.5px;font-weight:600}
+.sx-ss{font-size:11.5px;color:var(--winMuted)}
+.sx-stage.done .sx-ss{color:var(--ok)}
+.sx-sb{border-top:1px solid var(--sep);padding:10px 14px 12px;display:grid;gap:8px}
+.sx-cnt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sx-tile{border:1px solid var(--line);border-radius:5px;background:#fff;padding:6px 9px}
+.sx-tile span{display:block;font-size:11px;color:var(--winMuted)}
+.sx-tile b{font-variant-numeric:tabular-nums}
+.sx-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sx-grid{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.sx-grid th{background:var(--hdr);text-align:left;font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line);font-size:11.5px;white-space:nowrap}
+.sx-grid td{padding:3px 6px;border-bottom:1px solid var(--sep);white-space:nowrap}
+.sx-grid tr.grp td{background:#F7F9FB;font-weight:600;color:var(--head)}
+.sx-grid tr.off td{color:#9AA8B8}
+.sx-pill{border-radius:3px;padding:0 6px;font-size:11px;border:1px solid;white-space:nowrap}
+.sx-new{background:var(--okSoft);color:var(--ok);border-color:var(--okBd)}
+.sx-rep{background:var(--infoSoft);color:var(--info);border-color:var(--infoBd)}
+.sx-keep{background:var(--warnSoft);color:var(--warn);border-color:var(--warnBd)}
+.sx-skip{background:#F3F5F7;color:var(--winMuted);border-color:var(--line)}
+.sx-err{background:#FBE8E7;color:#B23A35;border-color:#EDA5A1}
+.sx-foot{border-top:1px solid var(--line);background:var(--card);padding:8px 12px;display:flex;gap:8px;align-items:center}
+.sx-foot .g{flex:1;color:var(--winMuted)}
+/* ── 2.3.0 step 4: settings column + section targets grid + details (scoped .g23) ── */
+.g23{--off:#9AA8B8;--white:#FFFFFF;--winBd:#9AA8B8;--err:#B3261E}
+.g23 .win{min-width:1320px;color-scheme:light}
+.g23 .body{padding:10px;display:grid;gap:6px}
+.g23 .step{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 14px;display:flex;align-items:center;gap:10px}
+.g23 .step.active{border-color:var(--head);display:block;padding:0}
+.g23 .dot{width:22px;height:22px;border-radius:11px;background:var(--ok);color:var(--white);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.g23 .step.active .dot{background:var(--head)}
+.g23 .stt{font-weight:600}
+.g23 .ss{font-size:11.5px;color:var(--ok)}
+.g23 .shead{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.g23 .shead .ss{color:var(--winMuted)}
+.g23 .sbody{padding:0 14px 12px;display:grid;grid-template-columns:330px 1fr;gap:12px}
+.g23 .row label{width:96px;color:var(--winMuted);flex:none}
+.g23 .s,.g23 .i{border:1px solid var(--input);background:var(--white);border-radius:3px;padding:2px 6px;min-height:22px;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.g23 .s{justify-content:space-between}
+.g23 .s::after{content:"▾";color:var(--winMuted);margin-left:6px}
+.g23 .s.dis{color:var(--off);background:var(--hdr)}
+.g23 .i.mm{width:56px;justify-content:flex-end}
+.g23 .u{color:var(--winMuted);font-size:11px}
+.g23 .cb{width:13px;height:13px;border:1px solid var(--input);border-radius:2px;display:inline-grid;place-items:center;font-size:10px;background:var(--white);flex:none;vertical-align:-2px}
+.g23 .cb.on{background:var(--blue);border-color:var(--blue);color:var(--white)}
+.g23 .cb.on::after{content:"✓"}
+.g23 .cb.mix{background:var(--blue);border-color:var(--blue)}
+.g23 .cb.mix::after{content:"";width:7px;height:2px;background:var(--white)}
+.g23 .exp{color:var(--head);font-weight:600;font-size:12px}
+.g23 .exp::before{content:"▸ ";color:var(--winMuted)}
+.g23 .exp.open::before{content:"▾ "}
+.g23 .chip{border:1px solid var(--input);border-radius:10px;padding:0 8px;font-size:11px;background:var(--white);white-space:nowrap}
+.g23 .chip.on{background:var(--head);border-color:var(--head);color:var(--white)}
+.g23 .search{border:1px solid var(--input);background:var(--white);border-radius:3px;padding:2px 8px;color:var(--off);min-width:170px}
+.g23 .radio{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.g23 .radio::before{content:"";width:11px;height:11px;border:1px solid var(--input);border-radius:50%;background:var(--white)}
+.g23 .radio.on::before{background:radial-gradient(var(--blue) 0 3px,var(--white) 3.5px)}
+.g23 .dg{border:1px solid var(--line);border-radius:4px;background:var(--card);display:grid;align-content:start;overflow-x:auto}
+.g23 .bar1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;border-bottom:1px solid var(--line)}
+.g23 .bar1 .sp{flex:1}
+.g23 .bulk{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--blueSoft);border-bottom:1px solid var(--line);font-size:12px}
+.g23 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:12px}
+.g23 th{background:var(--hdr);text-align:left;font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line);border-right:1px solid var(--sep);font-size:11.5px;white-space:nowrap}
+.g23 th.srt::after{content:" ▲";color:var(--blue);font-size:9px}
+.g23 td{padding:3px 6px;border-bottom:1px solid var(--sep);white-space:nowrap;vertical-align:middle}
+.g23 tr.off td{color:var(--off)}
+.g23 tr.cur td{background:var(--blueSoft)}
+.g23 td.r{text-align:right}
+.g23 .drag{color:var(--off);letter-spacing:-2px}
+.g23 .prio{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;background:var(--hdr);color:var(--head);font-size:10.5px;font-weight:700}
+.g23 .st{display:inline-block;border-radius:3px;padding:0 6px;font-size:10.5px;font-weight:600;border:1px solid}
+.g23 .st.ok{color:var(--ok);background:var(--okSoft);border-color:var(--okBd)}
+.g23 .st.warn{color:var(--warn);background:var(--warnSoft);border-color:var(--warnBd)}
+.g23 .st.info{color:var(--info);background:var(--infoSoft);border-color:var(--infoBd)}
+.g23 .st.off{color:var(--winMuted);background:var(--hdr);border-color:var(--line)}
+.g23 .ref{font-family:var(--mono);font-size:10.5px;color:var(--info);background:var(--infoSoft);border-radius:2px;padding:0 4px;margin-left:6px}
+.g23 .ref.new{color:var(--warn);background:var(--warnSoft)}
+.g23 .own{color:var(--off);font-style:italic}
+.g23 .pb{display:inline-block;height:6px;border-radius:3px;background:var(--sep);width:44px;vertical-align:middle;overflow:hidden}
+.g23 .pb i{display:block;height:100%;background:var(--ok)}
+.g23 .gfoot{display:flex;gap:14px;justify-content:space-between;padding:5px 10px;font-size:11.5px;color:var(--winMuted);border-top:1px solid var(--line)}
+.g23 .detail{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;gap:16px;border:1px solid var(--line);border-top:2px solid var(--head);border-radius:5px;padding:10px 12px;background:var(--card);margin-top:8px}
+.g23 .detail h4{margin:0 0 6px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--head)}
+.g23 .detail .row{margin-bottom:5px}
+.g23 .detail label{width:72px}
+.g23 .warnt{color:var(--warn);font-size:11.5px}
+</style>
+
+<div class="wrap">
+<header style="display:grid;gap:8px">
+  <h1>Wet Area Waterproofing <span class="ver">v2.3.0 · V002</span></h1>
+  <p class="note">V002 is V001 (v1.2.5) with a new way to assign drafting views in <b>4 · Section targets</b>: you can now type and search instead of scrolling a long list. Rooms, roofs, plans, sections and the Excel report work as before. Both versions sit in one ribbon pulldown and share settings, tags and reports. Every view, sheet and room name on this page is <b>sample data</b>.</p>
+  <p class="note"><span class="new">NEW in 2.3.0</span> Step 4's <b>section targets</b> are a grid on the right, with the settings in a column on the left and a details pane for the selected target: sort, filter, drag to reorder, change several at once, and see how many rooms each target finds and how many sections it makes.</p>
+  <p class="note"><span class="new">NEW in 2.2.0</span> The window is <b>six steps</b> with a <b>Review</b> table: see every roof, plan and section, untick any single one, then <b>Create</b>. Nothing is created before that.</p>
+  <p class="note"><span class="new">NEW in 2.1.0</span> The <b>Mode</b> list has two more choices, <b>Section</b> (makes a section view) and <b>Ref. Callout</b> (points to a drafting view), with a new <b>Section settings</b> block. <span class="new">FIXED in 2.1.0</span> A second run no longer adds a second callout for the same room; a callout or section view you have drawn in is kept.</p>
+</header>
+
+
+
+<section class="g23">
+  <h2>Step 4 · Section targets grid <span class="new">NEW in 2.3.0</span></h2>
+  <p class="note">Step 4 now has the settings on the left (<b>Plans</b>, then <b>Sections</b> with Section settings, Callout settings, Search targets in and Fixture keywords) and the <b>section targets grid</b> on the right. Click a header to sort, filter with <b>All / On / Problems</b> or the search box, hide columns with <b>Columns ▾</b> (remembered next time the window opens). Drag a row by <b>⋮⋮</b> to change its priority. Tick rows to <b>Set for ticked</b>. The selected row's details sit under the grid. <b>Rooms found</b>, <b>Will make</b> and <b>Status</b> are counted from the rooms ticked in step 1. What the run makes is unchanged; old settings files still load. Sample data.</p>
+  <div class="scroll"><div class="win">
+    <div class="tb"><span>Wet Area Waterproofing</span><i>v2.3.0 <span class="new">NEW</span></i></div>
+    <div class="body">
+      <div class="step"><div class="dot">✓</div><div><div class="stt">Find rooms</div><div class="ss">24 room(s) ticked · 1 model(s) · L01, L02, L03</div></div></div>
+      <div class="step"><div class="dot">✓</div><div><div class="stt">Roof</div><div class="ss">WP-Membrane 3 mm · workset Waterproofing</div></div></div>
+      <div class="step active"><div class="shead"><div class="dot">4</div><div style="flex:1"><div class="stt">Plans and sections</div><div class="ss">Plan settings, section targets and drafting views</div></div></div>
+      <div class="sbody">
+        <div style="display:grid;gap:10px;align-content:start">
+          <div class="card"><h3>Plans</h3>
+            <div class="row"><span class="cb on"></span><b>Create plans</b></div>
+            <div class="row"><label>Plan type</label><span class="s" style="flex:1">Floor Plan</span></div>
+            <div class="row"><label>View template</label><span class="s" style="flex:1">WP - Room Plan</span></div>
+            <div class="row"><label>Scale 1:</label><span class="i mm">50</span><span class="u" style="margin-left:8px">Crop margin</span><span class="i mm">500</span><span class="u">mm</span></div>
+            <div class="row"><label>Plan name</label><span class="i" style="flex:1">WP - {Level} - {Number} {Name}</span></div>
+          </div>
+          <div class="card"><h3>Sections <span class="new">MOVED</span></h3>
+            <div class="hint">5 target(s) on · at most 6 sections per room · rows higher up win</div>
+            <div class="exp open">Section settings</div>
+            <div class="row"><label>Section view type</label><span class="s" style="flex:1">Building Section</span></div>
+            <div class="row"><label>Scale 1 :</label><span class="i mm">20</span></div>
+            <div class="row"><label>Depth (far clip)</label><span class="i mm">600</span><span class="u">mm</span></div>
+            <div class="row"><label>Crop: below level</label><span class="i mm">300</span><span class="u">above</span><span class="i mm">1200</span><span class="u">mm</span></div>
+            <div class="exp">Callout settings</div>
+            <div class="exp">Search targets in</div>
+            <div class="exp">Fixture keywords</div>
+          </div>
+        </div>
+        <div style="min-width:0">
+          <div class="dg">
+            <div class="bar1"><span class="cb on"></span><b>Create sections</b><span class="u" style="margin-left:12px">Drafting view</span><span class="radio">One for all</span><span class="radio on">One per target</span><span class="sp"></span><span class="chip on">All 8</span><span class="chip">On 5</span><span class="chip">Problems 2</span><span class="search">Search…</span><span class="btn">Columns ▾</span><span class="btn">Reset to defaults</span></div>
+            <div class="bulk"><b>2 ticked</b><span class="u">Set for ticked:</span><span class="btn">Mode ▾</span><span class="btn">Per item ▾</span><span class="u">Length</span><span class="i mm"></span><span class="btn">Set</span><span class="btn">Turn on</span><span class="btn">Turn off</span><span class="btn">Assign drafting views…</span><span class="btn">Untick all</span></div>
+            <table><thead><tr><th><span class="cb mix"></span></th><th></th><th class="srt">#</th><th>On</th><th>Target</th><th>Mode</th><th>Per item</th><th>Length mm</th><th>Points to (drafting view · sheet / bubble)</th><th>Rooms found</th><th>Will make</th><th>Status</th></tr></thead>
+            <tbody><tr class=""><td><span class="cb"></span></td><td class="drag">⋮⋮</td><td><span class="prio">1</span></td><td><span class="cb on"></span></td><td><b>Full room – horizontal</b></td><td><span class="s" style="width:100px">Ref. Section</span></td><td><span class="s dis" style="width:140px">One (nearest centre)</span></td><td><span class="i mm">300</span></td><td>WP Detail - Typical Wet Area<span class="ref">A-501 / 1</span></td><td><span class="pb"><i style="width:100%"></i></span> 24 / 24</td><td class="r">24</td><td><span class="st ok">24 sections</span></td></tr><tr class=""><td><span class="cb"></span></td><td class="drag">⋮⋮</td><td><span class="prio">2</span></td><td><span class="cb on"></span></td><td><b>Full room – vertical</b></td><td><span class="s" style="width:100px">Ref. Section</span></td><td><span class="s dis" style="width:140px">One (nearest centre)</span></td><td><span class="i mm">300</span></td><td>WP Detail - Typical Wet Area<span class="ref">A-501 / 1</span></td><td><span class="pb"><i style="width:100%"></i></span> 24 / 24</td><td class="r">24</td><td><span class="st ok">24 sections</span></td></tr><tr class=""><td><span class="cb on"></span></td><td class="drag">⋮⋮</td><td><span class="prio">3</span></td><td><span class="cb on"></span></td><td><b>Door / threshold</b></td><td><span class="s" style="width:100px">Callout</span></td><td><span class="s" style="width:140px">One (nearest centre)</span></td><td><span class="i mm">1500</span></td><td><span class="own">Callout: makes its own detail view</span></td><td><span class="pb"><i style="width:100%"></i></span> 24 / 24</td><td class="r">24</td><td><span class="st info">Makes own view</span></td></tr><tr class="cur"><td><span class="cb on"></span></td><td class="drag">⋮⋮</td><td><span class="prio">4</span></td><td><span class="cb on"></span></td><td><b>Floor drain</b></td><td><span class="s" style="width:100px">Ref. Callout</span></td><td><span class="s" style="width:140px">All matches</span></td><td><span class="i mm">1200</span></td><td>WP Detail - Floor Drain<span class="ref">A-501 / 3</span></td><td><span class="pb"><i style="width:92%"></i></span> 22 / 24</td><td class="r">25</td><td><span class="st warn">1 room at limit</span></td></tr><tr class=""><td><span class="cb"></span></td><td class="drag">⋮⋮</td><td><span class="prio">5</span></td><td><span class="cb on"></span></td><td><b>Shower / bath</b></td><td><span class="s" style="width:100px">Section</span></td><td><span class="s" style="width:140px">One (nearest centre)</span></td><td><span class="i mm">1200</span></td><td><span class="own">Section: makes its own section view</span></td><td><span class="pb"><i style="width:58%"></i></span> 14 / 24</td><td class="r">14</td><td><span class="st warn">10 rooms: none</span></td></tr><tr class="off"><td><span class="cb"></span></td><td class="drag">⋮⋮</td><td><span class="prio">6</span></td><td><span class="cb"></span></td><td><b>WC / closet</b></td><td><span class="s" style="width:100px">Ref. Section</span></td><td><span class="s" style="width:140px">One (nearest centre)</span></td><td><span class="i mm">1200</span></td><td>WP Detail - WC Base<span class="ref">A-502 / 2</span></td><td><span class="pb"><i style="width:79%"></i></span> 19 / 24</td><td class="r">–</td><td><span class="st off">Off</span></td></tr><tr class="off"><td><span class="cb"></span></td><td class="drag">⋮⋮</td><td><span class="prio">7</span></td><td><span class="cb"></span></td><td><b>Wall corner</b></td><td><span class="s" style="width:100px">Ref. Section</span></td><td><span class="s" style="width:140px">One (nearest centre)</span></td><td><span class="i mm">1000</span></td><td>WP Detail - Wall Corner<span class="ref new">new at run</span></td><td><span class="pb"><i style="width:100%"></i></span> 24 / 24</td><td class="r">–</td><td><span class="st off">Off</span></td></tr><tr class="off"><td><span class="cb"></span></td><td class="drag">⋮⋮</td><td><span class="prio">8</span></td><td><span class="cb"></span></td><td><b>Wall–floor</b></td><td><span class="s" style="width:100px">Ref. Section</span></td><td><span class="s dis" style="width:140px">One (nearest centre)</span></td><td><span class="i mm">1000</span></td><td>WP Detail - Wall Upturn<span class="ref">A-502 / 4</span></td><td><span class="pb"><i style="width:100%"></i></span> 24 / 24</td><td class="r">–</td><td><span class="st off">Off</span></td></tr></tbody></table>
+            <div class="gfoot"><span>5 of 8 targets on · 111 section(s) in 24 room(s)</span><span class="warnt">1 room(s) hit the 6-section limit: lower rows are dropped there</span></div>
+          </div>
+          <div class="detail">
+            <div><div class="row" style="justify-content:space-between"><h4 style="margin:0">Floor drain</h4><span><span class="btn sm">▲</span> <span class="btn sm">▼</span></span></div>
+              <div class="row"><label>On</label><span class="cb on"></span><span class="hint">priority 4 of 8</span></div>
+              <div class="row"><label>Mode</label><span class="s" style="flex:1">Ref. Callout</span></div>
+              <div class="row"><label>Per item</label><span class="s" style="flex:1">All matches</span></div>
+              <div class="row"><label>Length</label><span class="i mm">1200</span><span class="u">mm</span></div></div>
+            <div><h4>Points to</h4>
+              <span class="i" style="width:100%">WP Detail - Floor Drain</span>
+              <div class="hint" style="margin-top:4px">A-501 / 3 · Waterproofing Details</div>
+              <div class="hint">Type a view name, title, sheet number, sheet name or bubble (A-501/3). A name that does not exist is created at the run.</div>
+              <div style="margin-top:8px"><span class="btn">Assign drafting views…</span></div></div>
+            <div><h4>Found in rooms</h4>
+              <div class="row"><span class="pb" style="width:70px"><i style="width:92%"></i></span><b>22 of 24 rooms · 26 match(es) · makes 25</b></div>
+              <div class="hint">No match: L02 · 2.14 Bath, L03 · 3.07 Laundry</div>
+              <div class="warnt">Six-section limit: L01 · 1.03 Ensuite: 1 dropped</div>
+              <div class="hint" style="margin-top:6px">Counted from the rooms ticked in step 1, as last read from the model. The Review lists every section exactly.</div></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="sx-foot"><span class="g">Step 4 of 6</span><span class="btn">Back</span><span class="btn">Run without review</span><span class="btn pri">Next: Review</span></div>
+  </div></div>
+</section>
+
+<section>
+  <h2>Six steps and a Review <span class="new">NEW in 2.2.0</span></h2>
+  <p class="note">One step is open at a time; finished steps fold into one green line with <b>Change</b>. Step 2 (<b>Check outlines</b>) is skipped when every ticked room's outline closed. Step 4 has <b>Run without review</b> for repeat runs. The settings below in "Layout 1", "Layout 2" and "Mode list" are now inside step 4.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  S0["Ribbon: Wet Area Waterproofing V002"] --> S1
+  subgraph ST1 ["Step 1 · Find rooms"]
+    S1["Host and links, wet keywords, level buttons, tick rooms"]
+  end
+  S1 -- Next --> S2
+  subgraph ST2 ["Step 2 · Check outlines"]
+    S2["Repair each ticked room: snap, bridge, merge, 3D shape, approximate"] --> S2b{"Any room failed or approximate?"}
+    S2b -- yes --> S2c["Show only those rooms: fix in Revit, change repair settings, or untick"]:::warn
+    S2c --> S2
+  end
+  S2b -- no --> S3
+  subgraph ST3 ["Step 3 · Roof"]
+    S3["Roof type, workset, slab search, or untick Roofs"]
+  end
+  S3 -- Next --> S4
+  subgraph ST4 ["Step 4 · Plans and sections"]
+    S4["Plan type, template, scale, name"] --> S4b["Section targets: on/off, mode, length, order"]
+    S4b --> S4c["Drafting views: search box or Assign panel"]
+  end
+  S4c -- "Next: build the plan, nothing is created yet" --> S5
+  subgraph ST5 ["Step 5 · Review"]
+    S5["Table of every roof, plan and section per room"]:::new --> S5b["Each row says: New, Replaces run X, Kept (you drew in it), or Skipped (no drain found)"]:::new
+    S5b --> S5c["Untick any single row; filter by New, Replaces, Kept, Problems"]:::new
+  end
+  S5c -- "Back to any step" --> S1
+  S5c -- "Create N items" --> S6
+  subgraph ST6 ["Step 6 · Run and report"]
+    S6["Create in one TransactionGroup, only the ticked rows"]:::model --> S6b["Result: counts, problems, Excel report"]
+    S6b --> S6c["Open report · Show problem rooms · Start again"]
+  end
+  classDef new fill:#E6F4EC,stroke:#2E7D4F,color:#1A2B3C
+  classDef model fill:#E6EEFB,stroke:#1F5FBF,color:#1A2B3C
+  classDef warn fill:#FDF1E1,stroke:#9A5B00,color:#1A2B3C
+</pre>
+  </div>
+  <div class="scroll">
+    <div class="win" style="width:1080px">
+      <div class="tb"><span>Wet Area Waterproofing</span><i>v2.3.0</i></div>
+      <div class="sx-body">
+        <div class="sx-stage done"><div class="sx-sh"><div class="sx-num"><span>✓</span></div><div><div class="sx-st">Find rooms</div><div class="sx-ss">4 rooms ticked · Host + Tower A - ARCH · L01, L02</div></div><span class="btn sm">Change</span></div></div>
+        <div class="sx-stage done"><div class="sx-sh"><div class="sx-num"><span>✓</span></div><div><div class="sx-st">Check outlines</div><div class="sx-ss">4 closed · 1 repaired (snap 12 mm) · 0 approximate</div></div><span class="btn sm">Change</span></div></div>
+        <div class="sx-stage done"><div class="sx-sh"><div class="sx-num"><span>✓</span></div><div><div class="sx-st">Roof</div><div class="sx-ss">WP Membrane 3 mm · workset Waterproofing · slab top</div></div><span class="btn sm">Change</span></div></div>
+        <div class="sx-stage done"><div class="sx-sh"><div class="sx-num"><span>✓</span></div><div><div class="sx-st">Plans and sections</div><div class="sx-ss">Plans 1:50 · 5 targets on · drafting views: one per target</div></div><span class="btn sm">Change</span></div></div>
+        <div class="sx-stage active">
+          <div class="sx-sh"><div class="sx-num"><span>5</span></div><div><div class="sx-st">Review</div><div class="sx-ss">Nothing has been created yet. Untick what you do not want.</div></div><span></span></div>
+          <div class="sx-sb">
+            <div class="sx-cnt">
+              <div class="sx-tile"><b>4</b><span>Roofs: 3 new, 1 replaces</span></div>
+              <div class="sx-tile"><b>4</b><span>Plans: 3 new, 1 kept and updated</span></div>
+              <div class="sx-tile"><b>13</b><span>Sections ticked of 15</span></div>
+              <div class="sx-tile"><b>1</b><span>Kept view (you drew in it)</span></div>
+              <div class="sx-tile"><b>2</b><span>Skipped: nothing to cut</span></div>
+            </div>
+            <div class="sx-row">
+              <span class="chip" style="background:#2D6CDF;color:#fff;border-color:#2D6CDF">All <b>23</b></span><span class="chip">New <b>17</b></span><span class="chip">Replaces <b>3</b></span><span class="chip">Kept <b>1</b></span><span class="chip">Problems <b>2</b></span>
+              <span class="in" style="flex:none" style="margin-left:auto;width:220px;color:var(--winMuted)">Search room, target, view…</span>
+              <span class="btn sm">Tick all</span><span class="btn sm">Untick all</span>
+            </div>
+            <div class="">
+              <table class="sx-grid">
+                <thead><tr><th>☑</th><th>What</th><th>Target</th><th>Cuts through</th><th>Mode</th><th>Points to / makes</th><th>What happens</th></tr></thead>
+                <tbody>
+                  <tr class="grp"><td colspan="7">L01 · 101 Toilet · Host</td></tr>
+                  <tr><td>☑</td><td class="what">Roof</td><td>—</td><td>Slab +103.150</td><td>—</td><td>WP Membrane 3 mm</td><td><span class="sx-pill sx-rep">Replaces run 20261124-1015</span></td></tr>
+                  <tr><td>☑</td><td class="what">Plan</td><td>—</td><td>—</td><td>—</td><td>WP Plan - L01 - 101 Toilet</td><td><span class="sx-pill sx-rep">Kept, crop updated</span></td></tr>
+                  <tr><td>☑</td><td class="what">Section</td><td>Floor drain</td><td>FD : 100 mm</td><td>Ref. Section</td><td>WP Detail - Floor Drain · A-501 / 3</td><td><span class="sx-pill sx-rep">Replaces marker</span></td></tr>
+                  <tr><td>☑</td><td class="what">Section</td><td>Door / threshold</td><td>Single Flush : 900 x 2100</td><td>Ref. Section</td><td>WP Detail - Door Threshold · A-502 / 13</td><td><span class="sx-pill sx-rep">Replaces marker</span></td></tr>
+                  <tr><td>☑</td><td class="what">Section</td><td>WC / closet</td><td>WC Wall Hung : Std</td><td>Callout</td><td>WP Callout - WC / closet</td><td><span class="sx-pill sx-keep">Old callout kept: 4 items drawn in it</span></td></tr>
+                  <tr class="grp"><td colspan="7">L01 · 102 Accessible WC · Host</td></tr>
+                  <tr><td>☑</td><td class="what">Roof</td><td>—</td><td>Slab +103.150</td><td>—</td><td>WP Membrane 3 mm</td><td><span class="sx-pill sx-new">New</span></td></tr>
+                  <tr><td>☑</td><td class="what">Section</td><td>Door / threshold</td><td>Single Flush : 1000 x 2100</td><td>Ref. Section</td><td>WP Detail - Door Threshold · A-502 / 13</td><td><span class="sx-pill sx-new">New</span></td></tr>
+                  <tr class="off"><td>☐</td><td class="what">Section</td><td>Door / threshold 2</td><td>Double Swing : 1600 x 2100</td><td>Ref. Section</td><td>WP Detail - Door Threshold</td><td><span class="sx-pill sx-skip">Unticked by you</span></td></tr>
+                  <tr class="off"><td>—</td><td class="what">Section</td><td>Floor drain</td><td>—</td><td>Ref. Section</td><td>—</td><td><span class="sx-pill sx-err">No floor drain found in the room</span></td></tr>
+                  <tr class="grp"><td colspan="7">L02 · 201 Bathroom · Tower A - ARCH</td></tr>
+                  <tr><td>☑</td><td class="what">Section</td><td>Shower / bath</td><td>Shower Tray : 900</td><td>Section</td><td>WP Section - Shower / bath (new view, 1:20)</td><td><span class="sx-pill sx-new">New</span></td></tr>
+                  <tr><td>☑</td><td class="what">Section</td><td>Floor drain</td><td>Linear Drain : 800</td><td>Ref. Callout</td><td>WP Detail - Floor Drain · A-501 / 3</td><td><span class="sx-pill sx-new">New</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="hint">Unticking a roof row keeps the room’s old roof as it is. Unticking a plan row also leaves out that room’s sections, since they sit on its plan. Your unticks are kept when you go back and return, unless the row changes.</div>
+          </div>
+        </div>
+        <div class="sx-stage"><div class="sx-sh"><div class="sx-num"><span>6</span></div><div><div class="sx-st">Run and report</div><div class="sx-ss">Create, then the result and the Excel report</div></div><span></span></div></div>
+      </div>
+      <div class="sx-foot"><span class="g">21 items ticked · one Undo step</span><span class="btn">Back</span><span class="btn pri">Create 21 items</span></div>
+    </div>
+  </div>
+
+</section>
+
+<section>
+  <h2>Mode list <span class="new">NEW in 2.1.0</span></h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Mode</th><th>Places on the room plan</th><th>Points to / makes</th><th>Size</th></tr></thead>
+      <tbody>
+        <tr><td>Ref. Section</td><td>Reference section marker</td><td>The row’s drafting view (“Points to”)</td><td>Line = row’s Length</td></tr>
+        <tr><td>Callout</td><td>Callout</td><td>A new detail view, <code>WP Callout - Floor drain</code></td><td>Cut line + callout crop margin</td></tr>
+        <tr><td>Section <span class="new">NEW</span></td><td>Section marker</td><td>A new section view, <code>WP Section - Floor drain</code></td><td>Width = Length · crop 300 below to 1500 above level · depth 500 · 1:20</td></tr>
+        <tr><td>Ref. Callout <span class="new">NEW</span></td><td>Reference callout</td><td>The row’s drafting view (“Points to”)</td><td>Cut line + callout crop margin</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="scroll">
+    <div class="win" style="width:470px">
+      <div class="tb"><span>Wet Area Waterproofing</span><i>v2.3.0</i></div>
+      <div style="padding:10px;display:grid;gap:10px">
+        <div class="card">
+          <h3>4 · Section targets</h3>
+          <div class="trow">
+            <div class="row"><b class="chk">Floor drain</b></div>
+            <div class="row ind" style="align-items:flex-start">
+              <div class="boxwrap" style="flex:none;width:104px">
+                <div class="in focus"><span>Section</span><span class="dd">▾</span></div>
+                <div class="drop" style="min-width:150px" role="listbox" aria-label="Mode choices">
+                  <div class="opt" style="grid-template-columns:1fr"><b style="font-weight:400">Ref. Section</b></div>
+                  <div class="opt" style="grid-template-columns:1fr"><b style="font-weight:400">Callout</b></div>
+                  <div class="opt hi" style="grid-template-columns:1fr"><b>Section <span class="new">NEW</span></b></div>
+                  <div class="opt" style="grid-template-columns:1fr"><b style="font-weight:400">Ref. Callout <span class="new">NEW</span></b></div>
+                </div>
+              </div>
+              <span class="in sel" style="flex:none;width:150px">One (nearest centre)</span><span class="hint" style="margin-left:auto">Length</span><span class="in" style="flex:none;width:58px;justify-content:flex-end">1200</span><span class="hint">mm</span>
+            </div>
+            <div class="row ind dis" style="margin-top:96px"><span class="pt">Points to</span><div class="boxwrap"><div class="in"><span>WP Detail - Floor Drain</span><span class="dd">⏷</span></div><div class="status">Section: makes its own section view</div></div></div>
+          </div>
+          <div class="hint" style="margin-top:6px">Section settings <span class="new">NEW</span></div>
+          <div class="hint">Targets set to "Section" create a section view along the cut line, as wide as the row's Length.</div>
+          <div class="row"><span class="hint" style="width:110px">Section view type</span><span class="in sel">Building Section</span></div>
+          <div class="row"><span class="hint" style="width:110px">Scale  1 :</span><span class="in" style="flex:none;width:60px;justify-content:flex-end">20</span></div>
+          <div class="row"><span class="hint" style="width:110px">Depth (far clip)</span><span class="in" style="flex:none;width:60px;justify-content:flex-end">500</span><span class="hint">mm</span></div>
+          <div class="row"><span class="hint" style="width:110px">Crop: below level</span><span class="in" style="flex:none;width:60px;justify-content:flex-end">300</span><span class="hint" style="margin-left:10px">above</span><span class="in" style="flex:none;width:60px;justify-content:flex-end">1500</span><span class="hint">mm</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>What you can type in “Points to”</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>You type</th><th>Finds</th><th>Works when</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>View name</td><td>Any part of the drafting view’s name</td><td class="yes">Always</td><td><code>drain</code></td></tr>
+        <tr><td>Title on Sheet</td><td>The view’s “Title on Sheet” text</td><td class="part">When it is filled in</td><td><code>kerb</code></td></tr>
+        <tr><td>Bubble number</td><td>The detail number in the view’s bubble. The exact number is listed first.</td><td class="part">View is on a sheet</td><td><code>3</code> or <code>d:3</code></td></tr>
+        <tr><td>Sheet number</td><td>Views placed on that sheet</td><td class="part">View is on a sheet</td><td><code>A-501</code> or <code>s:A-501</code></td></tr>
+        <tr><td>Sheet name</td><td>Views on sheets with that name</td><td class="part">View is on a sheet</td><td><code>wet area</code></td></tr>
+        <tr><td>Sheet / bubble</td><td>Exactly one view. Leaving the box with it typed picks that view; it never becomes a new name.</td><td class="part">View is on a sheet</td><td><code>A-501/3</code></td></tr>
+        <tr><td>Several words</td><td>Views matching every word</td><td class="yes">Always</td><td><code>A-501 drain</code></td></tr>
+        <tr><td>A new name</td><td>No match: the name is kept and the view is created at the run, as in V001</td><td class="yes">Always</td><td><code>WP Detail - Ramp</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Not possible: a bubble number alone cannot point to one view, because every sheet has its own 1, 2, 3… So the sheet is always shown beside it. A drafting view sits on one sheet at most. Sheet and bubble are read when the window opens and on <b>Refresh</b>.</p>
+</section>
+
+<section>
+  <h2>Layout 1 · Search in each “Points to” box</h2>
+  <p class="note">In 2.3.0 this box sits in the details pane under the targets grid (shown above); it works the same. The editable list is now a search box. Typing <code>A-501</code> drops down the matches; ↑/↓ move, Enter or a click picks, Esc closes, and ⏷ lists every view. The grey line under each box says where the view is, or that it will be created.</p>
+  <div class="scroll">
+    <div class="win" style="width:470px">
+      <div class="tb"><span>Wet Area Waterproofing</span><i>v2.3.0</i></div>
+      <div style="padding:10px">
+        <div class="card">
+          <h3>4 · Section targets</h3>
+          <div class="hint">4 target(s) on · at most 6 sections per room · rows higher up win</div>
+
+          <div class="trow">
+            <div class="row" style="justify-content:space-between"><b class="chk">Floor drain</b><span><span class="btn sm">▲</span> <span class="btn sm">▼</span></span></div>
+            <div class="row ind"><span class="in sel" style="flex:none;width:100px">Ref. Section</span><span class="in sel" style="flex:none;width:150px">One (nearest centre)</span><span class="hint" style="margin-left:auto">Length</span><span class="in" style="flex:none;width:58px;justify-content:flex-end">1200</span><span class="hint">mm</span></div>
+            <div class="row ind">
+              <span class="pt">Points to</span>
+              <div class="boxwrap">
+                <div class="in focus"><span class="typed">A-501<span class="caret"></span></span><span class="dd">⏷</span></div>
+                <div class="drop" role="listbox" aria-label="Sample matches">
+                  <div class="opt hi"><span class="ref">A-501 / 3</span><div><b>WP Detail - Floor Drain</b><span>FLOOR DRAIN DETAIL · <mark>A-501</mark> / 3 · Wet area details</span></div></div>
+                  <div class="opt"><span class="ref">A-501 / 4</span><div><b>WP Detail - Shower Kerb</b><span>SHOWER KERB · <mark>A-501</mark> / 4 · Wet area details</span></div></div>
+                  <div class="opt"><span class="ref">A-501 / 7</span><div><b>WP Detail - Wall-Floor Junction</b><span>UPSTAND AT WALL · <mark>A-501</mark> / 7 · Wet area details</span></div></div>
+                  <div class="cnt">3 match(es) · ↑↓ move · Enter picks · Esc closes</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:150px"></div>
+
+          <div class="trow">
+            <div class="row"><b class="chk">Door / threshold</b></div>
+            <div class="row ind"><span class="pt">Points to</span><div class="boxwrap"><div class="in"><span>WP Detail - Door Threshold</span><span class="dd">⏷</span></div><div class="status">A-502 / 13 · Wet area details 2 <span class="new">NEW</span></div></div></div>
+          </div>
+          <div class="trow">
+            <div class="row"><b class="chk">Shower / bath</b></div>
+            <div class="row ind"><span class="pt">Points to</span><div class="boxwrap"><div class="in"><span>WP Detail - Shower Upturn</span><span class="dd">⏷</span></div><div class="status newv">New view: created at the run</div></div></div>
+          </div>
+          <div class="trow">
+            <div class="row"><b class="chk">WC / closet</b></div>
+            <div class="row ind"><span class="in sel" style="flex:none;width:100px">Callout</span><span class="hint">Callout makes its own detail view</span></div>
+            <div class="row ind dis"><span class="pt">Points to</span><div class="boxwrap"><div class="in"><span>WP Detail - WC</span><span class="dd">⏷</span></div><div class="status">Not on a sheet</div></div></div>
+          </div>
+
+          <div class="hint" style="margin-top:4px">Drafting view</div>
+          <div class="row"><span class="unrad">One view for all targets</span><span class="rad" style="margin-left:14px">One view per target</span></div>
+          <div class="row" style="align-items:flex-start;gap:10px">
+            <span class="hint" style="flex:1">Type a view name, title, sheet number, sheet name or bubble number (A-501/3 = sheet A-501, bubble 3) and pick from the list. A name that does not exist is created at the run.</span>
+            <span class="btn">Assign drafting views… <span class="new">NEW</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Layout 2 · “Assign drafting views” picker panel <span class="new">NEW</span></h2>
+  <p class="note">This is the alternate layout. It assigns every target from one screen: targets on the left, all drafting views in a table on the right. Pick a target, then double-click a view or press Enter. The next target is selected for you, so four targets take four double-clicks. <b>Use as new name</b> points the target to the typed text. Both layouts edit the same values, so you can switch between them freely.</p>
+  <div class="scroll">
+    <div class="win" style="width:1060px">
+      <div class="tb"><span>Wet Area Waterproofing</span><i>v2.3.0</i></div>
+      <div class="overlay">
+        <div class="dlg">
+          <h4>Assign drafting views</h4>
+          <div class="hint">Pick a target on the left, then double-click a drafting view (or press Assign). The next target is picked for you. Search by view name, title on sheet, sheet number, sheet name or bubble number; A-501/3 = sheet A-501, bubble 3.</div>
+          <div class="cols">
+            <div>
+              <div class="lbl">Targets</div>
+              <div class="slots">
+                <div class="slot"><b>Floor drain</b><span class="v">WP Detail - Floor Drain</span><span class="s">A-501 / 3 · Wet area details</span></div>
+                <div class="slot on"><b>Door / threshold</b><span class="v">WP Detail - Door Threshold</span><span class="s">A-502 / 13 · Wet area details 2</span></div>
+                <div class="slot"><b>Shower / bath</b><span class="v">WP Detail - Shower Upturn</span><span class="s" style="color:var(--warn)">New view: created at the run</span></div>
+                <div class="slot off"><b>WC / closet</b><span class="v">WP Detail - WC</span><span class="s">Callout: makes its own detail view</span></div>
+                <div class="slot off"><b>Wall–floor</b><span class="v">WP Detail - Wall-Floor Junction</span><span class="s">Off: no section is placed</span></div>
+              </div>
+            </div>
+            <div style="display:grid;gap:6px;align-content:start;min-width:0">
+              <div class="lbl">Drafting views</div>
+              <div class="row"><div class="in focus"><span>wet area<span class="caret"></span></span></div><span class="btn">Assign</span><span class="btn">Use as new name</span></div>
+              <div class="chips"><span class="chip on">All</span><span class="chip">On a sheet</span><span class="chip">Not on a sheet</span></div>
+              <table class="grid">
+                <thead><tr><th>Sheet</th><th>Bubble</th><th>Sheet name</th><th>View name</th><th>Title on sheet</th></tr></thead>
+                <tbody>
+                  <tr><td>A-501</td><td>3</td><td>Wet area details</td><td>WP Detail - Floor Drain</td><td>FLOOR DRAIN DETAIL</td></tr>
+                  <tr><td>A-501</td><td>4</td><td>Wet area details</td><td>WP Detail - Shower Kerb</td><td>SHOWER KERB</td></tr>
+                  <tr><td>A-501</td><td>7</td><td>Wet area details</td><td>WP Detail - Wall-Floor Junction</td><td>UPSTAND AT WALL</td></tr>
+                  <tr class="sel"><td>A-502</td><td>13</td><td>Wet area details 2</td><td>WP Detail - Door Threshold</td><td class="m">—</td></tr>
+                  <tr><td>A-510</td><td>1</td><td>Typical details</td><td>WP Detail - Typical Wet Area</td><td>TYPICAL WET AREA</td></tr>
+                  <tr><td class="m">—</td><td class="m">—</td><td class="m">—</td><td>WP Detail - Wet Area Upturn (old)</td><td class="m">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="dfoot"><span class="hint">6 of 48 drafting views · 31 on a sheet</span><span class="btn pri">Done</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Ribbon <span class="new">CHANGED</span></h2>
+  <p class="note">The large button on the <b>Waterproofing</b> panel is now a pulldown. V002 comes first and supplies the button’s icon, and V001 is listed below it unchanged.</p>
+  <div class="ribbon">
+    <div class="rpanel">
+      <div class="rb"><div class="ico"></div><span>Wet Area<br>Waterproofing ▾</span></div>
+      <div class="rmenu"><div>Wet Area Waterproofing V002 <span class="new">NEW</span></div><div>Wet Area Waterproofing</div></div>
+      <div class="rt">Waterproofing</div>
+    </div>
+    <div class="tip">
+      <b>Wet Area Waterproofing — v2.3.0 (build V002)</b>
+      <span>Six steps with a Review table of every roof, plan and section before anything is created. Drafting-view search: type a view name, title on sheet, sheet number, sheet name or bubble number (A-501/3 = sheet A-501, bubble 3) in "Points to" and pick from the list, or open "Assign drafting views…" to assign every target from one searchable table. Each target can be a Ref. Section, Callout, Section or Ref. Callout.</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Flowchart · what a run does per room</h2>
+  <p class="note">From the ribbon click to the report. The two drafting-view steps added in V002 are the green boxes.</p>
+  <div class="legend"><span><i style="background:#E6F4EC;border-color:#9FCFB2"></i>New in V002</span><span><i style="background:#E6EEFB;border-color:#A9C3EE"></i>Revit model change (one Undo step)</span><span><i style="background:#FDF1E1;border-color:#E8B66B"></i>Stop with a message</span></div>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  A["Ribbon: Wet Area Waterproofing ▾ V002"] --> B{"Project open, not a family, not read-only?"}
+  B -- no --> B1["Message and stop"]:::stop
+  B -- yes --> C["Load settings.json, shared with V001"]
+  C --> D["Read model: rooms in host and links, slabs, doors, drains, fixtures, plan types, templates"]
+  D --> D2["Read drafting views with sheet, sheet name, bubble and Title on Sheet"]:::new
+  D2 --> E["Match wet rooms by name keywords"]
+  E --> F["Repair each outline: other boundary, clean, merge, snap, bridge, overlaps, 3D shape, skip hole, approximate"]
+  F --> G["Rooms grid: level buttons, search, filters, groups, tick rooms"]
+  G --> H["Settings: roof type, workset, boundary repair, plans, section targets, Excel report"]
+  H --> I["Assign drafting views: search box in each row, or the picker panel"]:::new
+  I --> J{"Run for N rooms"}
+  J --> K["Per room, in one TransactionGroup"]
+  K --> K0["Remove this room's earlier markers, callout and section views; keep views you drew in"]:::new
+  K0 --> K1["Roof on top of the slab within 500 mm, else level + offset; an earlier run's roof is replaced"]:::model
+  K1 --> K2["Plan cropped to the room plus margin; an existing plan keeps its annotations"]:::model
+  K2 --> K3["Up to 6 cuts: doors, drains, corners, WC, shower, full room"]:::model
+  K3 --> K4{"Target mode"}
+  K4 -- "Ref. Section" --> K5["Reference section to the drafting view; the view is created if the name is new"]:::model
+  K4 -- Callout --> K6["Cropped callout detail view"]:::model
+  K4 -- Section --> K7["New section view: width = Length, crop below / above level, depth"]:::new
+  K4 -- "Ref. Callout" --> K8["Reference callout to the drafting view"]:::new
+  K7 --> L
+  K8 --> L
+  K5 --> L["Tag: Comments on roofs, Extensible Storage on views"]
+  K6 --> L
+  L --> M{"Room failed?"}
+  M -- yes --> M1["Roll back that room, log the reason, carry on"]:::stop
+  M -- no --> N["Next room"]
+  M1 --> N
+  N --> O["Excel report: Summary, Rooms, Boundary repair, Sections, Issues"]
+  O --> P["Result card"]
+  G -. "Remove a run…" .-> R["Delete that run's roofs, plans and markers; drafting views are kept"]:::model
+  classDef new fill:#E6F4EC,stroke:#2E7D4F,color:#1A2B3C
+  classDef model fill:#E6EEFB,stroke:#1F5FBF,color:#1A2B3C
+  classDef stop fill:#FDF1E1,stroke:#9A5B00,color:#1A2B3C
+</pre>
+  </div>
+</section>
+
+<section>
+  <h2>Mind map · the whole tool</h2>
+  <div class="diagram">
+<pre class="mermaid">
+mindmap
+  root((Wet Area Waterproofing V002))
+    Rooms
+      Host model and links
+      Wet keywords
+      Level buttons and search
+      Column filters and groups
+      Status: repaired, approximate, no slab, owned
+    Outline repair
+      Snap and bridge gaps
+      Merge and clean
+      Remove overlaps
+      Room 3D shape
+      Approximate hull, off by default
+      Area check
+    Roof
+      Footprint roof types only
+      On the slab top
+      Workset
+      Replaces an earlier run's roof
+    Plans
+      Plan type and template
+      Scale and crop margin
+      Name pattern
+    Section targets
+      Doors, drains, corners
+      WC and shower
+      Full room H and V
+      Max 6 per room, top rows win
+      Ref. Section, Callout, Section or Ref. Callout
+    Drafting views
+      One for all or one per target
+      Search: name and title
+      Search: sheet number and name
+      Search: bubble number
+      A-501/3 picks one view
+      Picker panel
+      New name is created at the run
+    Tracking
+      Comments on roofs
+      Extensible Storage on views
+      Remove a run
+    Report
+      Excel after each run
+      Summary, Rooms, Repairs, Sections, Issues
+</pre>
+  </div>
+</section>
+</div>

@@ -1,0 +1,711 @@
+<!--
+=======================================================
+File: SectionRoofDetailLinesWindow.xaml  (Section Roof Detail Lines V002)
+ToolWindowShell layout:
+  HEADER  metric cards (sections ticked / roof types / wall types / elements / lines last run)
+  BODY    top:    the sections grid — sortable, filterable per column, groupable; the source
+                  picker, the "include sections already placed on a sheet" tick box and the
+                  bulk ticks sit above it
+          left:   everything the ticked sections show — host model and each link,
+                  by category and type; roofs and walls can be ticked
+          right:  what to draw, line styles, adjacency tolerance
+          below:  activity log
+  FOOTER  Draw Detail Lines → Close
+=======================================================
+-->
+<Window x:Class="Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.Views.SectionRoofDetailLinesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:Revit26_Plugin_Revised.Shared.Services"
+        xmlns:converters="clr-namespace:Revit26_Plugin_Revised.Shared.Models"
+        xmlns:local="clr-namespace:Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.Converters"
+        xmlns:shell="clr-namespace:Revit26_Plugin_Revised.Shared.Controls"
+        xmlns:behaviors="clr-namespace:Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.Behaviors"
+        Title="Section Roof Detail Lines"
+        Height="900" Width="1380"
+        MinHeight="660" MinWidth="1120"
+        WindowStartupLocation="CenterOwner">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Revit26_Plugin_Revised;component/Shared/SharedStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <converters:LogLevelToColorConverter x:Key="LogLevelToColorConverter"/>
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+            <local:ElementRoleChipConverter x:Key="RoleChip"/>
+            <local:ElementRoleBrushConverter x:Key="RoleBrush"/>
+            <local:EnumMatchConverter x:Key="EnumMatch"/>
+            <local:SectionSourceLabelConverter x:Key="SourceLabel"/>
+
+            <!-- Status chip in the grid. Coloured from StatusKind ("ok" / "info" / "warn" /
+                 "error") with the semantic BrushStatus* tokens, not the deprecated BrushTile*
+                 aliases SharedStyles still carries for older tools. -->
+            <Style x:Key="StatusChip" TargetType="Border">
+                <Setter Property="CornerRadius" Value="3"/>
+                <Setter Property="Padding" Value="6,1"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Background" Value="{StaticResource BrushStatusInfoSoft}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource BrushStatusInfoBorder}"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding StatusKind}" Value="ok">
+                        <Setter Property="Background" Value="{StaticResource BrushStatusOkSoft}"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource BrushStatusOkBorder}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding StatusKind}" Value="warn">
+                        <Setter Property="Background" Value="{StaticResource BrushStatusWarnSoft}"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource BrushStatusWarnBorder}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding StatusKind}" Value="error">
+                        <Setter Property="Background" Value="{StaticResource BrushStatusErrorSoft}"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource BrushStatusErrorBorder}"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="StatusChipText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="10.5"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{StaticResource BrushStatusInfo}"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding StatusKind}" Value="ok">
+                        <Setter Property="Foreground" Value="{StaticResource BrushStatusOk}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding StatusKind}" Value="warn">
+                        <Setter Property="Foreground" Value="{StaticResource BrushStatusWarn}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding StatusKind}" Value="error">
+                        <Setter Property="Foreground" Value="{StaticResource BrushStatusError}"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- Every filterable column's header: its name, a sort arrow the code-behind fills in,
+                 and the button that opens the column's filter pop-up. The column's SortMemberPath
+                 is its logical name, so one handler serves them all. -->
+            <DataTemplate x:Key="FilterHeader">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="SortMark" Text="" FontSize="9" Margin="3,0,0,0" VerticalAlignment="Center"/>
+                    <Button Content="&#x23F7;" Margin="3,0,0,0" Padding="2,0" FontSize="8"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                            Foreground="{StaticResource BrushTextSecondary}"
+                            Click="FilterButton_Click" ToolTip="Filter this column"/>
+                </StackPanel>
+            </DataTemplate>
+
+            <Style x:Key="CenterHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource DataGridColumnHeaderStyle}">
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            </Style>
+
+            <Style x:Key="RightCell" TargetType="TextBlock">
+                <Setter Property="TextAlignment" Value="Right"/>
+            </Style>
+
+            <Style x:Key="CardBody" TargetType="StackPanel">
+                <Setter Property="Margin" Value="12,0,12,10"/>
+            </Style>
+
+            <Style x:Key="MmBox" TargetType="TextBox" BasedOn="{StaticResource BoxedTextInput}">
+                <Setter Property="Width" Value="64"/>
+                <Setter Property="MaxLength" Value="7"/>
+                <Setter Property="HorizontalContentAlignment" Value="Right"/>
+            </Style>
+
+            <!-- One line-style picker: type to narrow the list, then pick (FilterComboBehavior). -->
+            <Style x:Key="StylePicker" TargetType="ComboBox" BasedOn="{StaticResource StandardComboBox}">
+                <Setter Property="Margin" Value="0,2,0,8"/>
+                <Setter Property="DisplayMemberPath" Value="Label"/>
+                <Setter Property="MaxDropDownHeight" Value="320"/>
+                <Setter Property="behaviors:FilterComboBehavior.IsFilterable" Value="True"/>
+                <Setter Property="ToolTip" Value="Type part of a line style name to narrow the list, then pick one. Typed text that matches no style is not kept."/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid x:Name="Root">
+    <shell:ToolWindowShell Title="Section Roof Detail Lines"
+                           Subtitle="List the sections — this sheet, the whole model, or your selection — then draw the roofs' cut profile and a line on the walls beside them, in the sections themselves"
+                           Version="{Binding Source={x:Static svc:ToolCatalog.SectionRoofDetailLinesV002}, Path=Version, StringFormat=v{0}}"
+                           IsRunning="{Binding IsBusy}"
+                           IsIndeterminate="True"
+                           IsCancellable="True"
+                           SummaryText="{Binding SummaryText}">
+
+        <!-- ═══ HEADER ═══════════════════════════════════════════ -->
+        <shell:ToolWindowShell.HeaderContent>
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource MetricCard}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Sections" Style="{StaticResource MetricLabel}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding TickedSectionsText}" Style="{StaticResource MetricNumberAccent}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="ticked, of those listed" Style="{StaticResource MetricUnit}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource MetricCard}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Roof Types" Style="{StaticResource MetricLabel}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding RoofTypesTicked}" Style="{StaticResource MetricNumberSuccess}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="cut profile traced" Style="{StaticResource MetricUnit}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource MetricCard}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Wall Types" Style="{StaticResource MetricLabel}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding WallTypesTicked}" Style="{StaticResource MetricNumber}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="line where next to a roof" Style="{StaticResource MetricUnit}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="6" Style="{StaticResource MetricCard}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Elements" Style="{StaticResource MetricLabel}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding ElementCountText}" Style="{StaticResource MetricNumber}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="shown in the sections read" Style="{StaticResource MetricUnit}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="8" Style="{StaticResource MetricCard}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Lines" Style="{StaticResource MetricLabel}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding LinesCreatedText}" Style="{StaticResource MetricNumberSuccess}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="drawn by the last run" Style="{StaticResource MetricUnit}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </shell:ToolWindowShell.HeaderContent>
+
+        <!-- ═══ BODY ═════════════════════════════════════════════ -->
+        <shell:ToolWindowShell.BodyContent>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="330"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="300"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- ── Sections: the advanced grid ────────────── -->
+                <Border Grid.Row="0" Grid.ColumnSpan="5" Style="{StaticResource SectionCard}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <Grid Margin="0,0,12,0">
+                            <TextBlock Text="Sections" Style="{StaticResource SectionTitle}"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,6,0,0">
+                                <Button Content="Columns" Margin="0,0,6,0"
+                                        Style="{StaticResource SmallSecondaryButton}" Click="ColumnsButton_Click"
+                                        ToolTip="Show or hide columns. Status is always shown."/>
+                                <Button Content="Clear filters" Margin="0,0,6,0"
+                                        Style="{StaticResource SmallSecondaryButton}" Command="{Binding ClearFiltersCommand}"
+                                        ToolTip="Takes every column filter and the search off, and lists placed sections again."/>
+                                <Button Content="Read elements" Margin="0,0,6,0"
+                                        Style="{StaticResource SmallSecondaryButton}" Command="{Binding ReadElementsCommand}"
+                                        ToolTip="Read what the ticked sections show. Ticking a section starts this on its own after a moment."/>
+                                <Button Content="Refresh"
+                                        Style="{StaticResource SmallSecondaryButton}" Command="{Binding RefreshCommand}"
+                                        ToolTip="List the sections again from the source chosen."/>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Style="{StaticResource CardBody}">
+                            <TextBlock Style="{StaticResource FieldLabel}" TextTrimming="CharacterEllipsis">
+                                <Run Text="Sheet"/> <Run Text="{Binding SheetLabel, Mode=OneWay}" FontWeight="SemiBold"/>
+                            </TextBlock>
+                            <TextBlock Text="{Binding SectionSourceNote}" Style="{StaticResource HintText}"
+                                       Margin="0,2,0,8" TextWrapping="Wrap"/>
+
+                            <!-- Row 1: where the sections come from, and which of them are listed -->
+                            <WrapPanel Margin="0,0,0,6">
+                                <TextBlock Text="List from" Style="{StaticResource FieldLabel}"
+                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox Width="190" Margin="0,0,14,0" VerticalAlignment="Center"
+                                          Style="{StaticResource StandardComboBox}"
+                                          ItemsSource="{Binding SectionSourceOptions}"
+                                          SelectedItem="{Binding SectionSource}"
+                                          ToolTip="This sheet lists the active sheet's sections, as version 1 did. The other two reach sections that are on no sheet.">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource SourceLabel}}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <CheckBox VerticalAlignment="Center" Margin="0,0,14,0"
+                                          Content="Include sections already placed on a sheet"
+                                          IsChecked="{Binding IncludePlacedSections}"
+                                          IsEnabled="{Binding CanChoosePlacedSections}"
+                                          ToolTip="{Binding PlacedSectionsHint}"/>
+
+                                <TextBlock Text="Group by" Style="{StaticResource FieldLabel}"
+                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox Width="120" VerticalAlignment="Center"
+                                          Style="{StaticResource StandardComboBox}"
+                                          ItemsSource="{Binding GroupByOptions}"
+                                          SelectedItem="{Binding GroupBy}"
+                                          ToolTip="Puts the rows under a header for the column chosen."/>
+                            </WrapPanel>
+
+                            <!-- Row 2: search and the bulk ticks -->
+                            <DockPanel Margin="0,0,0,6">
+                                <Button DockPanel.Dock="Right" Content="Invert" Margin="6,0,0,0"
+                                        Style="{StaticResource SmallSecondaryButton}" Command="{Binding InvertVisibleCommand}"
+                                        ToolTip="Ticks what is unticked and unticks what is ticked, among the rows shown."/>
+                                <Button DockPanel.Dock="Right" Content="Untick shown" Margin="6,0,0,0"
+                                        Style="{StaticResource SmallSecondaryButton}" Command="{Binding UntickVisibleCommand}"
+                                        ToolTip="Unticks every row the grid is showing. A row a filter hides keeps its tick."/>
+                                <Button DockPanel.Dock="Right" Content="Tick shown" Margin="6,0,0,0"
+                                        Style="{StaticResource SmallSecondaryButton}" Command="{Binding TickVisibleCommand}"
+                                        ToolTip="Ticks every row the grid is showing that can be drawn in."/>
+                                <Grid>
+                                    <TextBox Style="{StaticResource StyledTextInput}" MaxLength="60"
+                                             Text="{Binding SectionSearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                                             ToolTip="Shows the rows that carry this text in any column. A ticked section a filter hides is still drawn."/>
+                                    <TextBlock Text="Search any column…" IsHitTestVisible="False" Margin="8,0,0,0"
+                                               VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource BrushTextTertiary}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SectionSearchText}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DockPanel>
+
+                            <DataGrid x:Name="SectionsGrid" MinHeight="200"
+                                      ItemsSource="{Binding SectionsView}"
+                                      shell:ShellBehaviors.MaxHeightRatio="0.46"
+                                      shell:ShellBehaviors.ForwardMouseWheel="True"
+                                      Style="{StaticResource StandardDataGrid}"
+                                      ColumnHeaderStyle="{StaticResource DataGridColumnHeaderStyle}"
+                                      CellStyle="{StaticResource DataGridCellStyle}"
+                                      RowStyle="{StaticResource DataGridRowStyle}"
+                                      AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                                      CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
+                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                      SelectionMode="Extended" SelectionUnit="FullRow"
+                                      EnableRowVirtualization="True"
+                                      VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                                      VirtualizingPanel.ScrollUnit="Pixel"
+                                      Sorting="SectionsGrid_Sorting">
+                                <DataGrid.GroupStyle>
+                                    <GroupStyle>
+                                        <GroupStyle.ContainerStyle>
+                                            <Style TargetType="GroupItem">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="GroupItem">
+                                                            <Expander IsExpanded="True" Margin="0,2,0,0"
+                                                                      Background="{StaticResource BrushSystemSecondaryBackground}">
+                                                                <Expander.Header>
+                                                                    <StackPanel Orientation="Horizontal">
+                                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"/>
+                                                                        <TextBlock Text="{Binding ItemCount, StringFormat=' · {0} section(s)'}"
+                                                                                   FontSize="11" Foreground="{StaticResource BrushTextSecondary}"/>
+                                                                    </StackPanel>
+                                                                </Expander.Header>
+                                                                <ItemsPresenter/>
+                                                            </Expander>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </GroupStyle.ContainerStyle>
+                                    </GroupStyle>
+                                </DataGrid.GroupStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Width="30" CanUserSort="False" CanUserReorder="False"
+                                                            HeaderStyle="{StaticResource CenterHeader}">
+                                        <DataGridTemplateColumn.Header>
+                                            <CheckBox IsThreeState="True" HorizontalAlignment="Center"
+                                                      IsChecked="{Binding DataContext.AllTicked, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
+                                                      ToolTip="Ticks or unticks every row the grid is showing."/>
+                                        </DataGridTemplateColumn.Header>
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}"
+                                                          IsEnabled="{Binding CanDraw}"
+                                                          ToolTip="Tick to draw the lines in this section."/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTextColumn Header="Sheet" SortMemberPath="Sheet" Width="170" IsReadOnly="True"
+                                                        Binding="{Binding Sheet}" HeaderTemplate="{StaticResource FilterHeader}"/>
+                                    <DataGridTextColumn Header="Detail no." SortMemberPath="Detail" Width="70" IsReadOnly="True"
+                                                        Binding="{Binding Detail}" HeaderTemplate="{StaticResource FilterHeader}"/>
+                                    <DataGridTextColumn Header="Section" SortMemberPath="Section" Width="*" IsReadOnly="True"
+                                                        Binding="{Binding Name}" HeaderTemplate="{StaticResource FilterHeader}"/>
+                                    <DataGridTextColumn Header="Type" SortMemberPath="Type" Width="72" IsReadOnly="True"
+                                                        Binding="{Binding TypeName}" HeaderTemplate="{StaticResource FilterHeader}"/>
+                                    <DataGridTextColumn Header="Scale" SortMemberPath="Scale" Width="76" IsReadOnly="True"
+                                                        Binding="{Binding ScaleText}" HeaderTemplate="{StaticResource FilterHeader}"
+                                                        ElementStyle="{StaticResource RightCell}"/>
+                                    <DataGridTextColumn Header="Crop" SortMemberPath="Crop" Width="62" IsReadOnly="True"
+                                                        Binding="{Binding CropText}" HeaderTemplate="{StaticResource FilterHeader}"/>
+                                    <DataGridTextColumn Header="On sheet" SortMemberPath="OnSheet" Width="72" IsReadOnly="True"
+                                                        Binding="{Binding OnSheetText}" HeaderTemplate="{StaticResource FilterHeader}"/>
+                                    <DataGridTextColumn Header="Elements" SortMemberPath="Elements" Width="130" IsReadOnly="True"
+                                                        Binding="{Binding ElementsText}" HeaderTemplate="{StaticResource FilterHeader}"/>
+
+                                    <DataGridTemplateColumn Header="Status" SortMemberPath="Status" Width="140"
+                                                            HeaderTemplate="{StaticResource FilterHeader}">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource StatusChip}" ToolTip="{Binding StatusDetail}">
+                                                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource StatusChipText}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTextColumn Header="Result" SortMemberPath="Result" Width="190" IsReadOnly="True"
+                                                        Binding="{Binding ResultText}" HeaderTemplate="{StaticResource FilterHeader}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <TextBlock Text="{Binding ListingNote}" Style="{StaticResource HintText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource HintText}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                       Foreground="{StaticResource BrushTextSecondary}"
+                                       Text="No section matches the filters. Clear filters puts them all back."
+                                       Visibility="{Binding NoSectionMatches, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Style="{StaticResource HintText}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                       Text="Click a header to sort, Shift+click to add a column. The arrow beside a header opens its filter. Elements fills in for ticked sections only. A section owned by someone else, or changed in central, cannot be ticked."/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Left: what the sections show ───────────── -->
+                <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,10,0,0"
+                        Style="{StaticResource SectionCard}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <Grid Margin="0,0,12,0">
+                            <TextBlock Text="Elements In These Sections" Style="{StaticResource SectionTitle}"/>
+                            <Button Content="List all to log" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,6,0,0"
+                                    Style="{StaticResource SmallSecondaryButton}" Command="{Binding ListElementsToLogCommand}"
+                                    ToolTip="Write every element the sections show to the activity log — one line each, with its section, source, category, type and id — then Copy All to take it out."/>
+                        </Grid>
+                        <StackPanel Style="{StaticResource CardBody}">
+                            <DockPanel Margin="0,0,0,6">
+                                <Button DockPanel.Dock="Right" Content="Untick all" Margin="6,0,0,0"
+                                        Style="{StaticResource SmallSecondaryButton}" Command="{Binding UntickAllTypesCommand}"/>
+                                <Button DockPanel.Dock="Right" Content="Tick roofs &amp; walls" Margin="6,0,0,0"
+                                        Style="{StaticResource SmallSecondaryButton}" Command="{Binding TickRoofsAndWallsCommand}"
+                                        ToolTip="Tick every roof and wall type the filters show."/>
+                                <Grid>
+                                    <TextBox Style="{StaticResource StyledTextInput}" MaxLength="60"
+                                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                                             ToolTip="Shows the rows whose source, category or type name contains this text. A ticked row that is hidden is still drawn."/>
+                                    <TextBlock Text="Filter by category, family or type…" IsHitTestVisible="False" Margin="8,0,0,0"
+                                               VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource BrushTextTertiary}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SearchText}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DockPanel>
+
+                            <CheckBox Content="Show every category, not only roofs and walls" Margin="0,0,0,6"
+                                      IsChecked="{Binding ShowAllCategories}"
+                                      ToolTip="The tool draws lines from roofs and walls only. Every other category is listed so you can read what the section shows."/>
+
+                            <TreeView ItemsSource="{Binding Sources}" MinHeight="300"
+                                      shell:ShellBehaviors.MaxHeightRatio="0.58"
+                                      shell:ShellBehaviors.ForwardMouseWheel="True"
+                                      BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                                <TreeView.ItemContainerStyle>
+                                    <Style TargetType="TreeViewItem">
+                                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                        <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource BoolToVis}}"/>
+                                    </Style>
+                                </TreeView.ItemContainerStyle>
+                                <TreeView.Resources>
+                                    <!-- Type leaf: ticked only for roofs and walls. -->
+                                    <Style x:Key="TypeItemStyle" TargetType="TreeViewItem">
+                                        <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource BoolToVis}}"/>
+                                    </Style>
+                                    <HierarchicalDataTemplate x:Key="CategoryTemplate" ItemsSource="{Binding Types}"
+                                                              ItemContainerStyle="{StaticResource TypeItemStyle}">
+                                        <DockPanel Margin="0,1">
+                                            <Border DockPanel.Dock="Right" CornerRadius="8" Padding="7,1" Margin="8,0,0,0"
+                                                    Background="{Binding Role, Converter={StaticResource RoleBrush}}">
+                                                <TextBlock Text="{Binding Role, Converter={StaticResource RoleChip}}" FontSize="10"
+                                                           Foreground="{Binding Role, Converter={StaticResource RoleBrush}, ConverterParameter=Foreground}"/>
+                                            </Border>
+                                            <CheckBox IsThreeState="True" VerticalAlignment="Center" Margin="0,0,6,0"
+                                                      IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                      IsEnabled="{Binding IsSelectable}"/>
+                                            <TextBlock Text="{Binding CategoryName}" FontSize="12.5" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" Foreground="{StaticResource BrushTextPrimary}"/>
+                                            <TextBlock Text="{Binding Meta}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                       Foreground="{StaticResource BrushTextSecondary}"/>
+                                        </DockPanel>
+                                        <HierarchicalDataTemplate.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,1" ToolTip="{Binding Hint}">
+                                                    <CheckBox VerticalAlignment="Center" Margin="0,0,6,0"
+                                                              IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                              IsEnabled="{Binding IsSelectable}"/>
+                                                    <TextBlock Text="{Binding Label}" FontSize="12" VerticalAlignment="Center"
+                                                               Foreground="{StaticResource BrushTextPrimary}"/>
+                                                    <TextBlock Text="{Binding Meta}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                               Foreground="{StaticResource BrushTextTertiary}"/>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </HierarchicalDataTemplate.ItemTemplate>
+                                    </HierarchicalDataTemplate>
+                                </TreeView.Resources>
+                                <TreeView.ItemTemplate>
+                                    <HierarchicalDataTemplate ItemsSource="{Binding Categories}"
+                                                              ItemTemplate="{StaticResource CategoryTemplate}">
+                                        <DockPanel Margin="0,2">
+                                            <CheckBox IsThreeState="True" VerticalAlignment="Center" Margin="0,0,6,0"
+                                                      IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                      ToolTip="Tick every roof and wall type of this source."/>
+                                            <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" Foreground="{StaticResource BrushNavyPrimary}"/>
+                                            <TextBlock Text="{Binding Meta}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                       Foreground="{StaticResource BrushTextSecondary}"/>
+                                        </DockPanel>
+                                    </HierarchicalDataTemplate>
+                                </TreeView.ItemTemplate>
+                            </TreeView>
+                            <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="The host model is read with Revit's own view visibility, so the crop, the far clip, visibility/graphics and anything hidden by hand all count. A link is read by geometry against the same crop box instead, which Revit gives no visibility query for — so a link set to &quot;By linked view&quot; may list a little more than the section draws. Untick what you do not want."/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Right: what to draw ─────────────────────── -->
+                <Border Grid.Row="1" Grid.Column="4" Margin="0,10,0,0"
+                        Style="{StaticResource SectionCard}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Lines To Draw" Style="{StaticResource SectionTitle}" Margin="0,0,12,0"/>
+                        <StackPanel Style="{StaticResource CardBody}">
+                            <CheckBox Content="Roofs — trace the cut profile" Margin="0,0,0,2"
+                                      IsChecked="{Binding DrawRoofProfile}"
+                                      ToolTip="The profile the section cuts through the roof. Pick the sides below: all four is the whole profile, top, bottom, ends and any opening it passes through."/>
+                            <StackPanel Margin="20,2,0,8" IsEnabled="{Binding DrawRoofProfile}">
+                                <TextBlock Text="Sides to draw" Style="{StaticResource FieldLabel}"/>
+                                <WrapPanel Margin="0,2,0,0">
+                                    <CheckBox Content="Top" Margin="0,0,12,2" IsChecked="{Binding RoofTop}"
+                                              ToolTip="The edges that face up — the roof's top surface."/>
+                                    <CheckBox Content="Bottom" Margin="0,0,12,2" IsChecked="{Binding RoofBottom}"
+                                              ToolTip="The edges that face down — the underside, and the soffit over an opening the section passes through."/>
+                                    <CheckBox Content="Left" Margin="0,0,12,2" IsChecked="{Binding RoofLeft}"
+                                              ToolTip="The edges that face left across the view — usually the cut end on that side."/>
+                                    <CheckBox Content="Right" Margin="0,0,0,2" IsChecked="{Binding RoofRight}"
+                                              ToolTip="The edges that face right across the view — usually the cut end on that side."/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding RoofSidesNote}" Style="{StaticResource HintText}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Style="{StaticResource HintText}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                           Text="A side is read from where the roof's material lies, not from where the edge sits — so Bottom is the underside on a flat, sloped or stepped roof alike."/>
+                            </StackPanel>
+
+                            <TextBlock Text="Roof line style" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox Style="{StaticResource StylePicker}"
+                                      ItemsSource="{Binding RoofLineStyleView}"
+                                      SelectedItem="{Binding RoofLineStylePick}"/>
+
+                            <CheckBox Content="Walls — line over the visible height" Margin="0,4,0,2"
+                                      IsChecked="{Binding DrawWallLines}"
+                                      ToolTip="A vertical line on the wall face next to a ticked roof, over the wall's whole height in the section."/>
+                            <TextBlock Style="{StaticResource HintText}" Margin="20,0,0,8" TextWrapping="Wrap"
+                                       Text="Only walls whose cut profile comes within the tolerance below of a ticked roof's."/>
+
+                            <TextBlock Text="Wall line style" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox Style="{StaticResource StylePicker}"
+                                      ItemsSource="{Binding WallLineStyleView}"
+                                      SelectedItem="{Binding WallLineStylePick}"/>
+
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock DockPanel.Dock="Left" Text="Adjacency tolerance" Style="{StaticResource FieldLabel}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock DockPanel.Dock="Right" Text="mm" Style="{StaticResource UnitLabel}"
+                                           VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                <TextBox DockPanel.Dock="Right" Style="{StaticResource MmBox}"
+                                         Text="{Binding AdjacencyToleranceMm, StringFormat=F0, UpdateSourceTrigger=LostFocus}"
+                                         ToolTip="How close a wall's cut profile has to come to a roof's to count as next to it. 0.1 to 1000 mm."/>
+                            </DockPanel>
+
+                            <TextBlock Text="Wall face to draw on" Style="{StaticResource FieldLabel}"/>
+                            <WrapPanel Margin="0,2,0,8" IsEnabled="{Binding DrawWallLines}">
+                                <RadioButton GroupName="WallFace" Style="{StaticResource ChipToggle}" Margin="0,0,6,6"
+                                             Content="Nearer the roof"
+                                             IsChecked="{Binding WallFace, Converter={StaticResource EnumMatch}, ConverterParameter=NearerRoof}"
+                                             ToolTip="Only the face closer to the ticked roof's cut profile. This is what the tool did in 1.0.0."/>
+                                <RadioButton GroupName="WallFace" Style="{StaticResource ChipToggle}" Margin="0,0,6,6"
+                                             Content="Both faces"
+                                             IsChecked="{Binding WallFace, Converter={StaticResource EnumMatch}, ConverterParameter=BothFaces}"
+                                             ToolTip="Every face of the wall's cut profile."/>
+                                <RadioButton GroupName="WallFace" Style="{StaticResource ChipToggle}" Margin="0,0,6,6"
+                                             Content="Left"
+                                             IsChecked="{Binding WallFace, Converter={StaticResource EnumMatch}, ConverterParameter=LeftOnly}"
+                                             ToolTip="Only the leftmost face across the view, whichever side the roof is on."/>
+                                <RadioButton GroupName="WallFace" Style="{StaticResource ChipToggle}" Margin="0,0,0,6"
+                                             Content="Right"
+                                             IsChecked="{Binding WallFace, Converter={StaticResource EnumMatch}, ConverterParameter=RightOnly}"
+                                             ToolTip="Only the rightmost face across the view, whichever side the roof is on."/>
+                            </WrapPanel>
+
+                            <CheckBox Content="Leave out lines the view already has" Margin="0,0,0,8"
+                                      IsChecked="{Binding SkipExistingLines}"
+                                      ToolTip="A line whose ends match one already in that view, in the same style, is not created again — so running the tool twice does not stack duplicates."/>
+
+                            <Border Style="{StaticResource BaseCard}" Padding="10,8" Margin="0,2,0,0"
+                                    Background="{StaticResource BrushBannerInfoBackground}"
+                                    BorderBrush="{StaticResource BrushBannerInfoBorder}">
+                                <TextBlock FontSize="11.5" TextWrapping="Wrap" Foreground="{StaticResource BrushTextSecondary}"
+                                           Text="Detail lines belong to the view they are drawn in, so the lines go into the sections themselves, not onto the sheet. The whole run is one Undo step."/>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Activity log ────────────────────────────── -->
+                <Border Grid.Row="2" Grid.ColumnSpan="5" Margin="0,10,0,0" CornerRadius="8"
+                        Background="{StaticResource BrushLogBg}">
+                    <Grid Margin="12,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Activity Log" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushLogText}" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Content="Copy All" Style="{StaticResource DarkGhostButton}" Command="{Binding CopyAllLogCommand}"/>
+                                <Button Content="Copy Selected" Style="{StaticResource DarkGhostButton}" Margin="6,0,0,0" Click="CopySelectedLogs_Click"/>
+                                <Button Content="Clear" Style="{StaticResource DarkGhostButton}" Margin="6,0,0,0" Command="{Binding ClearLogCommand}"/>
+                            </StackPanel>
+                        </Grid>
+                        <ListBox Grid.Row="1" x:Name="LogListBox"
+                                 ItemsSource="{Binding LogEntries}"
+                                 SelectionMode="Extended"
+                                 Background="Transparent" BorderThickness="0"
+                                 MinHeight="90" Padding="0"
+                                 shell:ShellBehaviors.MaxHeightRatio="0.2"
+                                 shell:ShellBehaviors.ForwardMouseWheel="True"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Time, StringFormat='{}{0:HH:mm:ss}'}"
+                                                   Foreground="{StaticResource BrushLogTextDim}"
+                                                   FontFamily="Consolas" FontSize="11" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding Level}"
+                                                   Foreground="{Binding Level, Converter={StaticResource LogLevelToColorConverter}}"
+                                                   FontFamily="Consolas" FontSize="11" FontWeight="SemiBold"
+                                                   Width="58" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding Message}"
+                                                   Foreground="{StaticResource BrushLogText}"
+                                                   FontFamily="Consolas" FontSize="11" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+            </Grid>
+        </shell:ToolWindowShell.BodyContent>
+
+        <!-- ═══ FOOTER ═══════════════════════════════════════════ -->
+        <shell:ToolWindowShell.FooterContent>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Draw Detail Lines" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"
+                        Command="{Binding CreateCommand}"
+                        ToolTip="Draw the lines in every ticked section — one Undo step for the whole run."/>
+                <Button Content="Close" Style="{StaticResource SecondaryButton}" Click="CloseButton_Click"/>
+            </StackPanel>
+        </shell:ToolWindowShell.FooterContent>
+    </shell:ToolWindowShell>
+
+    <!-- ═══ COLUMN FILTER POP-UP ═════════════════════════════ -->
+    <!-- One pop-up serves every column: the view model puts the column's own filter in
+         ActiveFilter, and its Kind decides which of the three bodies below is shown. -->
+    <Popup x:Name="FilterPopup" StaysOpen="False" Placement="Bottom" AllowsTransparency="True"
+           Closed="FilterPopup_Closed">
+        <Border Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushSeparator}"
+                BorderThickness="1" CornerRadius="5" Padding="10" Width="240"
+                DataContext="{Binding ActiveFilter}">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+
+                <StackPanel Visibility="{Binding IsTicks, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <Button Content="All" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,6,0"
+                                Command="{Binding DataContext.FilterSelectAllCommand, ElementName=Root}" CommandParameter="all"/>
+                        <Button Content="None" Style="{StaticResource SmallSecondaryButton}"
+                                Command="{Binding DataContext.FilterSelectAllCommand, ElementName=Root}" CommandParameter="none"/>
+                    </StackPanel>
+                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Value}" IsChecked="{Binding IsTicked}" Margin="0,2"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsContains, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Contains" Style="{StaticResource FieldLabel}" Margin="0,0,0,3"/>
+                    <TextBox Style="{StaticResource BoxedTextInput}" MaxLength="60"
+                             Text="{Binding ContainsText, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsRange, Converter={StaticResource BoolToVis}}" Orientation="Horizontal">
+                    <TextBlock Text="1 :" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox Width="56" Style="{StaticResource BoxedTextInput}" MaxLength="6"
+                             Text="{Binding MinText, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="to 1 :" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="8,0,6,0"/>
+                    <TextBox Width="56" Style="{StaticResource BoxedTextInput}" MaxLength="6"
+                             Text="{Binding MaxText, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                    <Button Content="Clear" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,6,0"
+                            Command="{Binding DataContext.ClearFilterCommand, ElementName=Root}"/>
+                    <Button Content="OK" Style="{StaticResource SmallSecondaryButton}" IsDefault="True"
+                            Command="{Binding DataContext.ApplyFilterCommand, ElementName=Root}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Popup>
+    </Grid>
+</Window>

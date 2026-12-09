@@ -1,0 +1,114 @@
+<title>Roof Detail Line Intersect</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- UI preview (CLAUDE.md "UI previews"): Roof Detail Line Intersect 14.2.1 (V014). Tool was 14.2.0.
+     Plugin 8.2.1.
+     14.2.1 is a fix with no new controls: shape points are now placed on the roof's current top surface
+     at each X/Y instead of all at the lowest shape-point height (or level elevation), which raised
+     "Slab Shape Edit failed. The Floor or Roof or Toposolid is too thin for its given type."
+     Shown: the tool window after a run on a sloped roof, with the new Run Log lines tagged.
+     Mirrors: Menu/RoofTools/Points/RoofDetailLineIntersect_V014/UI/Views/RoofDetailLineIntersectWindow.xaml
+              (+ UI/ViewModels/RoofDetailLineIntersectViewModel.cs; version from Shared/Services/ToolCatalog.cs).
+     Artifact: https://claude.ai/artifact/BKNf8rwa31ceHpsUYZjQtk (republish to this URL on every update)
+     Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
+<style>
+/* Layout: one column; the fixed-width WPF window scrolls inside its own box, notes sit under it. */
+:root{
+  color-scheme:light;
+  --page:#E9EDF1; --window:#F3F5F7; --card:#FFFFFF; --border:#D6DCE3; --sep:#E6EAEF;
+  --navy:#1E3A5F; --navy-dark:#14283F; --on-dark:#EAF1F8;
+  --text:#1A2B3C; --text2:#5B7185; --text3:#8FA3B8;
+  --ok:#2E7D4F; --ok-soft:#E6F4EC; --ok-border:#9FCFB2;
+  --warn:#9A5B00; --info:#1F5FBF; --blue:#2D6CDF;
+  --log-text:#C9D6E3;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:Consolas,"Cascadia Mono",ui-monospace,monospace;
+}
+body{background:var(--page);color:var(--text);font-family:var(--font);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:18px;margin:0;text-wrap:balance}
+.note{font-size:13px;color:var(--text2);margin:0;line-height:1.5}
+.scroll{overflow-x:auto;border-radius:8px;box-shadow:0 4px 18px rgba(20,40,63,.18)}
+.win{width:720px;background:var(--window);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.titlebar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--border);font-size:12px}
+.titlebar .x{color:var(--text3)}
+.header{background:var(--navy);color:var(--on-dark);padding:14px 16px}
+.header b{font-size:16px;display:block}
+.header span{font-size:12px;opacity:.8}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px 16px}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:8px 10px}
+.metric small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2)}
+.metric strong{font-size:18px;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)} .warn{color:var(--warn)}
+.body{display:grid;grid-template-columns:260px 1fr;gap:12px;padding:0 16px 12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2)}
+.chip{background:var(--navy);color:var(--on-dark);border-radius:4px;padding:8px;font-size:12px}
+.chip small{font-size:10px;font-weight:700;display:block}
+.cb{display:flex;gap:6px;align-items:flex-start;font-size:13px}
+.cb i{width:14px;height:14px;border:1px solid var(--blue);background:var(--blue);border-radius:3px;flex:none;margin-top:2px}
+.hint{font-size:11px;color:var(--text2);line-height:1.4}
+.log{background:var(--navy-dark);border-radius:6px;color:var(--log-text);font-family:var(--mono);font-size:11px;padding:10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.log .hd{display:flex;justify-content:space-between;font-family:var(--font);font-size:12px;margin-bottom:4px}
+.log .row{display:grid;grid-template-columns:60px 62px 1fr;gap:6px}
+.lv-Info{color:#8FB8F0}.lv-Success{color:#7CCB9B}.lv-Warning{color:#E8B66B}
+.new{display:inline-block;background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-border);border-radius:10px;font:600 10px var(--font);padding:0 6px;margin-left:6px;vertical-align:1px}
+.foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--border);background:var(--card)}
+.btn{border-radius:5px;padding:6px 16px;font-size:13px;border:1px solid var(--border);background:var(--card);color:var(--text)}
+.btn.primary{background:var(--navy);color:var(--on-dark);border-color:var(--navy)}
+ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--text)}
+</style>
+
+<div class="wrap">
+  <h1>Roof Detail Line Intersect 14.2.1 <span class="new">Fixed</span></h1>
+  <p class="note">Sample data. The window has no new controls; what changed is the height each shape point is placed at, shown in the Run Log.</p>
+
+  <div class="scroll">
+    <div class="win">
+      <div class="titlebar"><span>Roof Detail Line Intersect — v14.2.1 <span class="new">14.2.0 → 14.2.1</span></span><span class="x">✕</span></div>
+      <div class="header"><b>Roof Detail Line Intersect</b><span>Places roof shape points where detail lines cross the roof boundary and each other</span></div>
+      <div class="metrics">
+        <div class="metric"><small>Lines</small><strong>6</strong></div>
+        <div class="metric"><small>Boundary</small><strong class="ok">14</strong></div>
+        <div class="metric"><small>Line×Line</small><strong class="ok">5</strong></div>
+        <div class="metric"><small>Pts Placed</small><strong class="ok">18</strong></div>
+        <div class="metric"><small>Skipped</small><strong class="warn">1</strong></div>
+      </div>
+      <div class="body">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <h3>Selection</h3>
+            <div class="chip"><small>ROOF</small>Basic Roof : Flat 250 mm<br><span style="opacity:.75">Id 412977</span></div>
+            <div class="chip"><small>6 LINES</small>Detail Lines selected<br><span style="opacity:.75">Level 03 – Roof Plan</span></div>
+          </div>
+          <div class="card">
+            <h3>Options</h3>
+            <div class="cb"><i></i><span>Include Line × Line Intersections</span></div>
+            <div class="hint">Also places a shape point wherever two of the selected detail lines cross each other, not just where they cross the roof boundary.</div>
+          </div>
+        </div>
+        <div class="log">
+          <div class="hd"><span>Run Log</span><span>Copy All · Copy Selected</span></div>
+          <div class="row"><span>10:42:07</span><span class="lv-Info">Info</span><span>Roof id 412977: 4 outer edges, 1 inner loops (4 edges).</span></div>
+          <div class="row"><span>10:42:07</span><span class="lv-Info">Info</span><span>Point height: current roof top surface at each point.<span class="new">New</span></span></div>
+          <div class="row"><span>10:42:07</span><span class="lv-Success">Success</span><span>Line 1 → (12.400, 3.150) m — placed.</span></div>
+          <div class="row"><span>10:42:07</span><span class="lv-Success">Success</span><span>Line 1 → (12.400, 18.900) m — placed (nudged 1 mm inward).</span></div>
+          <div class="row"><span>10:42:08</span><span class="lv-Success">Success</span><span>Line 2 → (4.800, 9.600) m — placed.</span></div>
+          <div class="row"><span>10:42:08</span><span class="lv-Warning">Warning</span><span>Line 4 → (8.200, 11.050) m — skipped: point is not on the roof's top surface<span class="new">New</span></span></div>
+          <div class="row"><span>10:42:08</span><span class="lv-Success">Success</span><span>Line×Line 2∩5 → (9.300, 6.700) m — placed.</span></div>
+          <div class="row"><span>10:42:08</span><span class="lv-Info">Info</span><span>Done — 18 placed, 1 skipped, 0 errors.</span></div>
+        </div>
+      </div>
+      <div class="foot"><span class="btn primary">▶  Run</span><span class="btn">Close</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>What changed in 14.2.1</h3>
+    <ul>
+      <li>Was: every point placed at one height, the lowest existing shape point (or the level elevation on a roof with none). On a sloped roof, or a roof with a base offset, that pulled the roof down and Revit stopped with <em>"Slab Shape Edit failed… too thin for its given type."</em></li>
+      <li>Now: each point is placed on the roof's current top surface at that spot, so the roof shape does not change. Set point heights afterwards.</li>
+      <li>A point over an opening (not on the top surface) is skipped and logged instead.</li>
+    </ul>
+  </div>
+</div>

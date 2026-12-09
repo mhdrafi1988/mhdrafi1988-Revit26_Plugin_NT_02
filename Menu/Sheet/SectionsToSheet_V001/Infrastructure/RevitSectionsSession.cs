@@ -152,7 +152,7 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.Infrastructure
 
             try
             {
-                var measure = FootprintMeasurer.Measure(_doc, request.TitleBlockKey, request.ViewportTypeKey, ticked);
+                var measure = FootprintMeasurer.Measure(_doc, request.TitleBlockKey, request.ViewportTypeKey, ticked, "Step 1 of 2 ·");
                 var plan = SectionPlanner.Build(new PlanRequest
                 {
                     Sections = ticked,

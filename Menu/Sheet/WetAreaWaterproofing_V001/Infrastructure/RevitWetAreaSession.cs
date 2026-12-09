@@ -1,4 +1,4 @@
-using Autodesk.Revit.DB;
+﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Revit26_Plugin_Revised.Shared.Services;
 using Revit26_Plugin_Revised.WetAreaWaterproofing.V001.Core.Models;
@@ -83,11 +83,11 @@ namespace Revit26_Plugin_Revised.WetAreaWaterproofing.V001.Infrastructure
             WorksetId worksetId = null;
             if (doRoofs)
             {
-                roofType = new FilteredElementCollector(_doc).OfClass(typeof(RoofType)).Cast<RoofType>()
+                roofType = RoofCreator.FootPrintTypes(_doc)
                     .OrderBy(t => t.Name == s.RoofTypeName ? 0 : 1).ThenBy(t => t.Name).FirstOrDefault();
-                if (roofType == null) return new RunOutcome { Error = "The project has no roof type. Load or create one first." };
+                if (roofType == null) return new RunOutcome { Error = "The project has no roof type a footprint roof can be made from. Sloped glazing types cannot be used: load or create a basic roof type first." };
                 if (!string.IsNullOrEmpty(s.RoofTypeName) && roofType.Name != s.RoofTypeName)
-                    return new RunOutcome { Error = $"Roof type \"{s.RoofTypeName}\" is not in the project any more. Pick another." };
+                    return new RunOutcome { Error = $"Roof type \"{s.RoofTypeName}\" is not in the project any more, or no footprint roof can be made from it. Press Refresh and pick another." };
 
                 if (_doc.IsWorkshared && !string.IsNullOrEmpty(s.WorksetName))
                 {
@@ -135,13 +135,19 @@ namespace Revit26_Plugin_Revised.WetAreaWaterproofing.V001.Infrastructure
                         {
                             try
                             {
-                                (long roofId, double areaM2) = RoofCreator.Create(_doc, job, roofType, worksetId);
+                                (long roofId, double areaM2, int holesSkipped) = RoofCreator.Create(_doc, job, roofType, worksetId);
                                 created[job.RoomKey] = new CreatedRoof(roofId, areaM2, job.ReplaceRoofIds.Count > 0);
+                                if (holesSkipped > 0)
+                                    issues.Add(new Issue("Warning", "Roof", job.RoomKey, job.Number,
+                                        $"Revit would not cut {holesSkipped} hole(s) in the roof: the roof covers them.",
+                                        "Cut the openings by hand where they matter."));
                             }
                             catch (OperationCanceledException) { throw; }
                             catch (Exception ex)
                             {
                                 // One room failing must not lose the others; its transaction is already rolled back.
+                                // The full exception goes to the log as well: the row below holds one line of it.
+                                ToolGuard.Log(typeof(RoofCreator), ex, $"Roof for room {job.Number} {job.Name}");
                                 issues.Add(new Issue("Error", "Roof", job.RoomKey, job.Number,
                                     $"The roof could not be created: {ex.Message}", "Check the room's outline and the roof type."));
                             }
@@ -157,6 +163,7 @@ namespace Revit26_Plugin_Revised.WetAreaWaterproofing.V001.Infrastructure
                             catch (OperationCanceledException) { throw; }
                             catch (Exception ex)
                             {
+                                ToolGuard.Log(typeof(ViewCreator), ex, $"Views for room {job.Number} {job.Name}");
                                 issues.Add(new Issue("Error", "Views", job.RoomKey, job.Number,
                                     $"The plan or its sections could not be created: {ex.Message}", "Check the plan type, the view template and the drafting view names."));
                             }

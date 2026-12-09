@@ -1,6 +1,9 @@
 <title>Sections To Sheet</title>
+<meta name="claude:search" content="UI mock-up of the Sections To Sheet Revit add-in window. Shows placing sections on an existing sheet with a live sheet preview and three layout modes, the confirm card, and the status bar that fills while views are measured and placed.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Sections To Sheet 1.2.0 (V001), was 1.1.0. Plugin 7.28.0.
+<!-- UI preview (CLAUDE.md "UI previews"): Sections To Sheet 1.3.0 (V001), was 1.2.0. Plugin 8.14.0.
+     Rev 4: renumbered 1.3.0 (plugin 8.14.0) on merge with main, whose 1.2.0 was the counted status bar;
+     that status-bar section is kept below the header (Shared/Controls/ToolWindowShellTemplate.xaml).
      Rev 3 (owner request): three modes for an existing sheet: Use free space / Re-arrange, existing first /
      Re-arrange all, mixed (sorted together by Order); pinned views are moved and left unpinned.
      Rev 2: matches the built window (labels from SectionsToSheetWindow.xaml and SectionsToSheetViewModel.cs).
@@ -124,6 +127,12 @@ button.chip:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 .btn{height:30px;padding:0 16px;border-radius:5px;display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--bg2)}
 .btn.p{background:var(--navy);color:#FFFFFF;border-color:var(--navy)}
 
+/* Status strip (ToolWindowShellTemplate footer) */
+.stat{background:var(--window);border-top:1px solid var(--border);padding:8px 12px}
+.sline{display:grid;grid-template-columns:1fr 220px auto;gap:10px;align-items:center;font-size:11.5px;color:var(--text2)}
+.pbar{display:block;height:6px;background:var(--sep);border-radius:3px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--info)}
+
 /* Confirm */
 .dlg{width:520px;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 18px rgba(16,32,48,.3)}
 .dlg h3{margin:0;padding:14px 18px 4px;font-size:15px;color:var(--navy)}
@@ -140,14 +149,38 @@ button.chip:focus-visible{outline:2px solid var(--info);outline-offset:2px}
 <div class="page">
   <header>
     <h1>Sections To Sheet: place on an existing sheet</h1>
-    <p class="muted">Version 1.2.0. The tool can now target an existing sheet as well as a new one. On an existing sheet it uses the free space, or re-arranges every view on the sheet (its own views first, or all mixed in the chosen order). Green tags mark what is new or changed. Click the three chips in <b>Target Sheet</b> to switch between the modes.</p>
+    <p class="muted">Version 1.3.0. The tool can now target an existing sheet as well as a new one. On an existing sheet it uses the free space, or re-arranges every view on the sheet (its own views first, or all mixed in the chosen order). Green tags mark what is new or changed. Click the three chips in <b>Target Sheet</b> to switch between the modes.</p>
     <p style="margin-top:8px"><span class="sample">Sample data: sheet, view and schedule names are made up.</span></p>
   </header>
 
   <section>
+    <h2>Status bar while measuring and placing (since 1.2.0)</h2>
+    <p class="muted" style="margin-bottom:8px">The bottom strip of the window while a run is going. The bar now fills as views are measured and placed, and the text says which view and sheet it is on. Cancel (or Esc) asks first, then undoes everything the run did. Refresh and Pick still show the moving bar, because they have no count.</p>
+    <div class="frame"><div class="win" style="width:720px" role="img" aria-label="Window footer while placing views">
+      <div class="tbar"><span style="letter-spacing:0;color:var(--text)">Sections To Sheet</span><span>— ▢ ✕</span></div>
+      <div class="hdr"><div><b>Sections To Sheet</b><span class="s">Pick sections from a view, take them off their old sheets, and lay them out on a new or existing sheet</span></div><span class="badge">v1.3.0</span></div>
+      <div class="wbody" style="opacity:.45"><div class="hint">(window content greyed out while the run is going)</div></div>
+      <div class="stat">
+        <div class="sline"><span>Step 1 of 2 · Measuring view 6 of 8…</span><i class="pbar"><i style="width:62%"></i></i><span class="sbtn">Cancel</span></div>
+        <div class="foot" style="border:none;padding:6px 0 0;background:none;opacity:.45"><span class="btn p">Create Sheet &amp; Place</span><span class="btn">Close</span></div>
+      </div>
+      <div class="stat" style="border-top:1px dashed var(--border)">
+        <div class="sline"><span>Step 2 of 2 · Placing view 5 of 8 on sheet A-302…</span><i class="pbar"><i style="width:65%"></i></i><span class="sbtn">Cancel</span></div>
+      </div>
+    </div></div>
+    <p class="hint" style="margin-top:6px">Each step fills the bar from empty to full. Step 2 also shows <i>Taking view 2 of 3 off its old sheet (A-210)…</i>, <i>Checking empty sheet A-210…</i> and, last, <i>Saving the changes…</i>.</p>
+    <div class="frame" style="margin-top:10px"><div class="dlg" style="width:420px">
+      <h3>Sections To Sheet</h3>
+      <div class="d">Cancel the process?<br>All changes made by this run will be undone. Files already exported are kept.</div>
+      <div class="ft"><span class="btn">Yes</span><span class="btn p">No</span></div>
+    </div></div>
+    <p class="hint" style="margin-top:6px">Yes: the run stops, the model is left as it was, and the log says <i>Cancelled by user. Nothing was changed.</i> No: the run carries on.</p>
+  </section>
+
+  <section>
     <h2>Ribbon tooltip <span class="tag">changed</span></h2>
     <div class="frame"><div class="tip">
-      <b>Sections To Sheet (v1.2.0)</b>
+      <b>Sections To Sheet (v1.3.0)</b>
       Lists the section markers shown in the active view (or the selected ones, or picked ones), takes them off the sheet they are on, and lays them out on a new sheet <u>or an existing one, in its free space or re-arranging every view on it</u>: columns that line up, or justified rows, in plan order, bottom-aligned so titles line up. Live preview before anything changes; one Undo step.
     </div></div>
   </section>
@@ -158,7 +191,7 @@ button.chip:focus-visible{outline:2px solid var(--info);outline-offset:2px}
       <div class="tbar"><span style="letter-spacing:0;color:var(--text)">Sections To Sheet</span><span>— ▢ ✕</span></div>
       <div class="hdr">
         <div><b>Sections To Sheet</b><span class="s">Pick sections from a view, take them off their old sheets, and lay them out on a new <u>or existing</u> sheet</span><span class="tag">changed</span></div>
-        <span class="badge">v1.2.0</span>
+        <span class="badge">v1.3.0</span>
       </div>
       <div class="wbody">
         <div class="cards">
@@ -300,7 +333,7 @@ button.chip:focus-visible{outline:2px solid var(--info);outline-offset:2px}
   </section>
 
   <section>
-    <h2>What changed in 1.2.0</h2>
+    <h2>What changed in 1.3.0</h2>
     <ul>
       <li><b>Target Sheet</b> card (was <i>New Sheet</i>): New sheet or Existing sheet, with a sheet picker. The existing sheet's own title block sets the frame.</li>
       <li><b>Use free space</b>: everything already on the sheet stays put. The new sections go into the largest empty rectangle inside the margins, using the chosen layout.</li>

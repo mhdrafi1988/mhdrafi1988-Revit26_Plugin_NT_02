@@ -14,16 +14,17 @@ record and not current.
     `RoofToolsRibbon.BuildUtilities`.
   - **Rafi_Pro_Floors** (floors + waterproofing): `FloorToolsRibbon.Build`,
     `SheetToolsRibbon.BuildWaterproofingPanel`.
-  - **Rafi_Pro_Model** (model): `CoordinationRibbon.Build`, `ManageRibbon.Build`, `SetupRibbon.Build`.
+  - **Rafi_Pro_Model** (model): `CoordinationRibbon.Build`, `ManageRibbon.Build`, `SetupRibbon.Build`,
+    `QARibbon.Build`.
   - **Rafi_Pro_Docs** (docs): `ViewToolsRibbon.Build`, `SheetToolsRibbon.Build`, `TaggingRibbon.Build`,
     `DetailLInesRibbon.Build`.
 - `Menu/00_Push_Button_Menu_items/Ribbon/`: `RoofToolsRibbon.cs`, `FloorRibbon.cs` (class `FloorToolsRibbon`),
   `DetailLInesRibbon.cs`, `DimensionsRibbon.cs`, `ViewToolsRibbon.cs`, `TaggingRibbon.cs`, `SheetToolsRibbon.cs`,
-  `SetupRibbon.cs`, `ManageRibbon.cs`, and `RibbonLayoutHelper.cs`. There is no `QuickAcces.cs` any more.
+  `SetupRibbon.cs`, `ManageRibbon.cs`, `QARibbon.cs`, and `RibbonLayoutHelper.cs`. There is no `QuickAcces.cs` any more.
 - Some builders only return a pulldown for another file's panel: `FloorToolsRibbon.CreateFromRoomsPulldown` (Floor
   Create panel) and `DimensionsRibbon.CreateDetailLineDimPulldown` (Detail Lines panel).
 - `Resources/Icons/<Category>/<Name>_<16|32>.png`, with one subfolder per category: `RoofTools`, `FloorTools`,
-  `DetailLiner`, `Dimensions`, `ViewTools`, `Tagging`, `SheetTools`, `SetupTools`, `Manage`.
+  `DetailLiner`, `Dimensions`, `ViewTools`, `Tagging`, `SheetTools`, `SetupTools`, `Manage`, `QA`.
 - `Utilities/ImageUtils.cs`: `ImageUtils.Load(resourcePath)` loads an embedded PNG by its dotted
   manifest-resource name, and throws `FileNotFoundException` if it isn't embedded.
 
@@ -37,7 +38,7 @@ Each item is a pulldown unless marked *button*. A pulldown lists its versions hi
 | Tab | Panel | Items | Builder |
 |---|---|---|---|
 | Rafi_Pro_Roof | Roof Slope | By Point (V034, V033, V032, V030, Ridge V003, Multi Copies 30) · By Drain (V013, V012, V011, V007) · Points & Slope (V001) · Roof Slope Builder (large; V002, V001) | `RoofToolsRibbon.Build` |
-| Rafi_Pro_Roof | Shape Points | Inner Loops · Outer Curve · Line Intersect · Loops + Perp. ▸ Vertex Reducer · Multi Points · Shape From Link | `RoofToolsRibbon.Build` |
+| Rafi_Pro_Roof | Shape Points | Inner Loops (V013, V012, V011, V010) · Outer Curve (V006, V005) · Line Intersect (V014, V013) · Loops + Perp. (V008, V007, V006) ▸ Vertex Reducer · Multi Points · Shape From Link | `RoofToolsRibbon.Build` |
 | Rafi_Pro_Roof | Roof Tools | Creaser Adv · Roof Tag · Shape From Link | `RoofToolsRibbon.Build` |
 | Rafi_Pro_Roof | Roof Edit | Name Builder · Island Splitter · Merge Roofs · Split Roof | `BuildEditComparePanels` |
 | Rafi_Pro_Roof | Roof Plan View | Island Splitter (large *button*) | `BuildEditComparePanels` |
@@ -53,22 +54,23 @@ Floor panels built by `FloorToolsRibbon.Build`; Waterproofing panel built by `Sh
 |---|---|---|---|
 | Rafi_Pro_Floors | Floor Create | Floor From Rooms (V013, V012, Rooms Plan View V006, V005) | `FloorToolsRibbon.BuildCreatePanel` |
 | Rafi_Pro_Floors | Floor Slope | By Drain *button* (Floor Slope By Drain V001) · By Point (By Point V001, Ridge V001, Multi Copies V001) · Points & Slope *button* (Floor Points & Slope V001) | `FloorToolsRibbon.BuildSlopePanel` |
-| Rafi_Pro_Floors | Floor Points | Inner Loops *button* · Outer Curve *button* · Line Intersect *button* · Loops + Perp. *button* · Vertex Reducer *button* · Multi Points *button* · Shape From Link (large *button*) — each V001 | `FloorToolsRibbon.BuildPointsPanel` |
+| Rafi_Pro_Floors | Floor Points | Inner Loops (V002, V001) · Outer Curve *button* · Line Intersect *button* · Loops + Perp. (V002, V001) · Vertex Reducer *button* · Multi Points *button* · Shape From Link (large *button*) — the plain buttons each V001 | `FloorToolsRibbon.BuildPointsPanel` |
 | Rafi_Pro_Floors | Floor Lines | Crease By Openings *button* · Crease By Points *button* · Floor Creaser *button* — each V001 | `FloorToolsRibbon.BuildLinesPanel` |
 | Rafi_Pro_Floors | Floor Edit | Floor Types *button* · Name Builder *button* · Floor Tag *button* · Comparison *button* · Elevation Sync *button* · Floor EPS *button* — each V001 | `FloorToolsRibbon.BuildEditPanel` |
 | Rafi_Pro_Floors | Floor Views | Floor Around Edges *button* · Floor Edge Element *button* · Floor Focus *button* — each V001 | `FloorToolsRibbon.BuildViewsPanel` |
-| Rafi_Pro_Floors | Waterproofing | Wet Area Waterproofing *button* (large) | `SheetToolsRibbon.BuildWaterproofingPanel` |
+| Rafi_Pro_Floors | Waterproofing | Wet Area Waterproofing (large *pulldown*: V003, V002) | `SheetToolsRibbon.BuildWaterproofingPanel` |
 
 ### Model (`Rafi_Pro_Model`)
 
 | Tab | Panel | Items | Builder |
 |---|---|---|---|
-| Rafi_Pro_Model | Coordination | Void Openings (large *button*) · Base Level to Parameter (large *button*) | `CoordinationRibbon` |
+| Rafi_Pro_Model | Coordination | Void Openings (large *button*) · Base Level to Parameter (large *button*) · Base and Nearest Level (large *button*) | `CoordinationRibbon` |
 | Rafi_Pro_Model | Manage | Overlaps (V007, V006) · Overlap Report *button* · ParaManager · Shared Params *button* · Schedule I/O · Link Check (8 entries: V007, V006, then V004 and V003 scan modes) ▸ Del. Line Styles · Bulk Rename · Bulk Delete · Tracker ID | `ManageRibbon` |
 | Rafi_Pro_Model | Worksets | WS Browser · WS Creator · WS Renamer ▸ WS Renamer XL · Delete Workset | `ManageRibbon` |
 | Rafi_Pro_Model | Memory | WS Memory (large *button*) · Link Memory (large; V002, V001) | `ManageRibbon` |
 | Rafi_Pro_Model | DWG Tools | DWG To DL(P) · Export DWG · DWG Manager · DWG Statistics | `SetupRibbon` |
 | Rafi_Pro_Model | Family Tools | Batch Link DWG · DWG To Lines | `SetupRibbon` |
+| Rafi_Pro_Model | QA | Model Change Tracker (large *button*) | `QARibbon` |
 
 ### Documents (`Rafi_Pro_Docs`)
 
@@ -78,12 +80,35 @@ Floor panels built by `FloorToolsRibbon.Build`; Waterproofing panel built by `Sh
 | Rafi_Pro_Docs | View Place | Place Sections · Callout To Section · Head Placer · View Tagger | `ViewToolsRibbon` |
 | Rafi_Pro_Docs | View Manage | Plan Region Manager (large *button*) | `ViewToolsRibbon` |
 | Rafi_Pro_Docs | View Rename | Bubble Renumber *button* · Section Renamer *button* · Auto Renamer *button* | `ViewToolsRibbon` |
-| Rafi_Pro_Docs | Sheet Create | Scope Box · Sheet Placer · Section Placer · Sections To Sheet *button* · Combine Sheets *button* ▸ Rearrange (V030, V029, V028) · Arrange Views *button* | `SheetToolsRibbon` |
+| Rafi_Pro_Docs | Sheet Create | Scope Box · Sheet Placer · Section Placer · Sections To Sheet *button* · Combine Sheets *button* ▸ Rearrange (V031, V030, V029, V028) · Arrange Views *button* · Scope Box From Lines *button* | `SheetToolsRibbon` |
 | Rafi_Pro_Docs | Sheet Edit | Text Replace *button* (large) · Align & Distribute *button* (large) | `SheetToolsRibbon` |
 | Rafi_Pro_Docs | Tagging | Tag To Text, Align Spot Elevations, Align to Detail Line, Distribute Spot Elev. (large *buttons*) · 3 small *split buttons* (last used item runs, kept across restarts): Quick Align Vertical ▾ (tags / ends / bends) · Quick Align Horizontal ▾ (tags / ends / bends) · Quick Align to Tag ▾ (ends / bends / bends horizontal / bends vertical) · 2 small *split buttons* (same memory): Quick Distribute Vertical ▾ (tags / ends / bends) · Quick Distribute Horizontal ▾ (tags / ends / bends) | `TaggingRibbon` |
-| Rafi_Pro_Docs | Detail Lines | From Links · Closed Loop · Line Dims · Line Manager (large) | `DetailLInesRibbon.Build` |
+| Rafi_Pro_Docs | Detail Lines | From Links · Closed Loop · Line Dims · Line Manager (large) · Section Lines (large, V002 + V001) | `DetailLInesRibbon.Build` |
 
-The latest change was plugin 7.26.3, which reorganised five tabs into four: **Rafi_Pro_MOds** and **Rafi_Pro_MOds2**
+The latest change was plugin 8.6.0: **Scope Box From Lines** (Scope Box From Detail Lines V001,
+`Btn_ScopeBoxFromDetailLines_V001`) was added to the **Sheet Create** panel's existing slide-out, as a third item
+after Rearrange and Arrange Views. It went in the slide-out rather than the visible stack because the five visible
+items are what the panel can show at full width, and the new tool is used after the setting-out is drawn, like the
+other two in there; the panel's one slide-out already existed, so none was added. Its icons are
+`Resources/Icons/SheetTools/ScopeBoxFromDetailLines_16/32.png` (a scope box with corner grips and the blue detail
+line running through it on the diagonal). Preview: `Claude/Previews/ScopeBoxFromDetailLines_V001_Window.html`.
+Plugin 8.12.0 turned the large **Section Lines** button on the **Detail Lines** panel into a large pulldown
+(`Pulldown_SectionRoofDetailLines`) holding **Section Lines** (`Btn_SectionRoofDetailLines_V002`, first, its icon
+on the button) and **Section Lines (classic)** (`Btn_SectionRoofDetailLines_V001`, unchanged internal name). Both
+use `Resources/Icons/DetailLiner/SectionRoofDetailLines_16/32.png`. Preview:
+`Claude/Previews/SectionRoofDetailLines_V002_Window.html`. Before it, plugin 8.0.0: the **Wet Area Waterproofing** pulldown (`Pulldown_WetAreaWaterproofing`) now holds **Wet Area Waterproofing V003** (`Btn_WetAreaWaterproofing_V003`, first, its icon on the button) and **V002**; the V001 button (`Btn_WetAreaWaterproofing_V001`) is off the ribbon, its code kept. Preview: `Claude/Previews/WetAreaWaterproofing_V003_Window.html`. Before it, plugin 7.41.1, which gave four more buttons their own icons. **DWG Manager**, **DWG Statistics** and **Export DWG** had all been drawing **DWG To DL(P)**'s picture: the four are stacked pulldowns on the **DWG Tools** panel and all render at 16 px there, so the panel showed one icon four times and only the labels separated them. **Section Placer** had been drawing **Sheet Placer**'s, sitting directly under it in the **Sheet Create** stack; the source carried a `// TODO: swap for a dedicated icon` against it, now removed. The new assets are `Resources/Icons/SetupTools/DwgManager_16/32.png` (a drawing with a tick), `DwgStatistics_16/32.png` (a bar chart), `ExportDwgToFolder_16/32.png` (a drawing with an arrow leaving it) and `Resources/Icons/SheetTools/AutomatedSectionPlacer_16/32.png` (a sheet with two views placed on it). DWG To DL(P) and Sheet Placer keep theirs. Previews: `Claude/Previews/SetupRibbon_Panels.html` (new) and `Claude/Previews/SheetRibbon_Panels.html`. Before it, plugin 7.30.0 turned the large **Wet Area Waterproofing** button on the
+**Waterproofing** panel into a large pulldown (`Pulldown_WetAreaWaterproofing`) holding **Wet Area Waterproofing V002**
+(`Btn_WetAreaWaterproofing_V002`, first, its icon on the button) and V001 (`Btn_WetAreaWaterproofing_V001`, unchanged).
+Both use `Resources/Icons/SheetTools/WetAreaWaterproofing_16/32.png`. Before it, plugin 7.29.1 gave **Section Lines** (Section Roof Detail Lines V001) its own icons,
+`Resources/Icons/DetailLiner/SectionRoofDetailLines_16/32.png`: a roof slab cut in section meeting a wall that
+carries on up past it, with an amber line running along the roof and turning up the wall face — what the tool
+draws. It had borrowed `CreateDetailLines_16.png` and `Addlines_32.png` since it was added in 7.28.0, so on the
+Detail Lines panel it was indistinguishable from Line Manager. The icons follow the panel's own style (a
+full-bleed `#2E6E91` tile with a white glyph and a warm accent), not the monochrome brief at the top of
+`Claude/LOGO PROMPT FOLDER/Icon_Prompts.md`, which describes an earlier direction that the shipped icons do not
+follow: 81 of the 120 `_32.png` icons are full-bleed tiles, including all five on this panel. Before it, plugin
+7.28.0 added **Section Lines** to the **Detail Lines** panel as a large button of its own, after the Line Manager
+dropdown. Before it, plugin 7.26.3 reorganised five tabs into four: **Rafi_Pro_MOds** and **Rafi_Pro_MOds2**
 merged into **Rafi_Pro_Roof** (all roof panels); **Rafi_Pro_Floors** gained the **Waterproofing** panel (moved from
 Docs, built by `SheetToolsRibbon.BuildWaterproofingPanel`); a new **Rafi_Pro_Model** tab took Coordination, Manage,
 Worksets, Memory, DWG Tools and Family Tools; and **Rafi_Pro_Docs** (the only surviving Docs tab) now holds Views,

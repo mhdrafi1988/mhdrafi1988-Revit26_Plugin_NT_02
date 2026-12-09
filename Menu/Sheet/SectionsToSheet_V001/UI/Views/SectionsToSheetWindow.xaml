@@ -69,7 +69,7 @@ The preview canvas is drawn in code-behind from ViewModel.Plan.
                                Subtitle="Pick sections from a view, take them off their old sheets, and lay them out on a new or existing sheet"
                                Version="{Binding Source={x:Static svc:ToolCatalog.SectionsToSheet}, Path=Version, StringFormat=v{0}}"
                                IsRunning="{Binding IsBusy}"
-                               IsIndeterminate="True"
+                               IsIndeterminate="{Binding IsProgressIndeterminate}"
                                SummaryText="{Binding StatusText}">
 
             <!-- ═══ HEADER ═══════════════════════════════════════════ -->

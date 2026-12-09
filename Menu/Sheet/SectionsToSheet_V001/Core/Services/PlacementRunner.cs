@@ -53,6 +53,9 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.Core.Services
         /// <summary>Name of the step in Revit's Undo list.</summary>
         public const string TransactionName = "Sections To Sheet";
 
+        /// <summary>Status-bar prefix for this phase (measuring is step 1 of a run).</summary>
+        public const string StepPrefix = "Step 2 of 2 ·";
+
         /// <summary>
         /// Applies <paramref name="plan"/> (the caller has checked <see cref="SectionPlan.CanApply"/>).
         /// <paramref name="activeViewId"/> is never deleted.
@@ -79,11 +82,23 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.Core.Services
                 if (tx.Start() != TransactionStatus.Started)
                     return new RunResult { Error = "Revit could not start the change." };
 
+                // Progress: one step per view taken off, per view placed and per empty sheet checked.
+                int toPlace = plan.Sheets.Sum(s => s.Viewports.Count);
+                int toDelete = deleteEmptySheets ? plan.SheetsLeftEmpty.Count : 0;
+                int total = plan.Moves.Count + toPlace + toDelete;
+                int step = 0;
+
                 // 1. Off the old sheets (a view can be on one sheet only).
                 int removed = 0;
+                int moveNo = 0;
                 foreach (var move in plan.Moves)
+                {
+                    ToolCancellation.ReportCurrent(step++, total,
+                        $"{StepPrefix} Taking view {++moveNo} of {plan.Moves.Count} off its old sheet ({move.Section.CurrentSheetNumber})…");
+                    ToolCancellation.CheckCurrent();
                     if (FootprintMeasurer.RemoveExistingViewport(doc, new ElementId(move.Section.Key)))
                         removed++;
+                }
                 doc.Regenerate();
 
                 // 2. The existing target sheet and new sheets, with their viewports.
@@ -114,6 +129,8 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.Core.Services
                     var viewports = new List<(Viewport Viewport, int Detail)>();
                     foreach (var planned in plannedSheet.Viewports)
                     {
+                        ToolCancellation.ReportCurrent(step++, total,
+                            $"{StepPrefix} Placing view {placed + 1} of {toPlace} on sheet {plannedSheet.Number}…");
                         ToolCancellation.CheckCurrent();
                         if (planned.IsRearranged)
                         {
@@ -145,6 +162,8 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.Core.Services
                 {
                     foreach (var content in plan.SheetsLeftEmpty)
                     {
+                        ToolCancellation.ReportCurrent(step++, total, $"{StepPrefix} Checking empty sheet {content.Number}…");
+                        ToolCancellation.CheckCurrent();
                         if (doc.GetElement(new ElementId(content.Key)) is not ViewSheet old)
                             continue;
                         string why = content.LockReason
@@ -160,6 +179,9 @@ namespace Revit26_Plugin_Revised.SectionsToSheet.V001.Core.Services
                     }
                 }
 
+                // Last chance to cancel: after the commit the run is kept.
+                ToolCancellation.ReportCurrent(total, total, $"{StepPrefix} Saving the changes…");
+                ToolCancellation.CheckCurrent();
                 if (tx.Commit() != TransactionStatus.Committed)
                     return new RunResult
                     {

@@ -1,0 +1,495 @@
+<!--
+=======================================================
+File: ModelChangeTrackerWindow.xaml  (Model Change Tracker V001)
+ToolWindowShell layout:
+  HEADER  metric tiles (Elements / Unchanged / Modified / Added / Deleted)
+  BODY    scope mode selector, element class filter, snapshot list,
+          ignore list, compare controls, results DataGrid, accept panel, log
+  FOOTER  Reset, Color View, Close
+Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
+=======================================================
+-->
+<Window x:Class="Revit26_Plugin_Revised.ModelChangeTracker.V001.UI.Views.ModelChangeTrackerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:Revit26_Plugin_Revised.Shared.Services"
+        xmlns:converters="clr-namespace:Revit26_Plugin_Revised.Shared.Models"
+        xmlns:shell="clr-namespace:Revit26_Plugin_Revised.Shared.Controls"
+        Title="{Binding Source={x:Static svc:ToolCatalog.ModelChangeTracker}, Path=Title}"
+        Height="920" Width="1340" MinHeight="660" MinWidth="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BrushSurfaceWindow}"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Revit26_Plugin_Revised;component/Shared/SharedStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <shell:ToolWindowShell Title="Model Change Tracker"
+                           Subtitle="Snapshot &amp; compare the host model to detect unintended changes"
+                           Version="{Binding Source={x:Static svc:ToolCatalog.ModelChangeTracker}, Path=Version, StringFormat=v{0}}"
+                           IsRunning="{Binding IsRunning}"
+                           Progress="{Binding Progress}"
+                           SummaryText="{Binding SummaryText}"
+                           CancelCommand="{Binding RequestCancelRunCommand}">
+
+        <!-- ═══ HEADER: METRIC TILES ═══ -->
+        <shell:ToolWindowShell.HeaderContent>
+            <UniformGrid Rows="1" Columns="5">
+                <Border Style="{StaticResource MetricTile}" Margin="0,0,4,0">
+                    <StackPanel>
+                        <TextBlock Text="ELEMENTS" Style="{StaticResource MetricLabel}"/>
+                        <TextBlock Text="{Binding MetricsTotal, StringFormat=N0}" Style="{StaticResource MetricValue}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource MetricTile}" Margin="2,0">
+                    <StackPanel>
+                        <TextBlock Text="UNCHANGED" Style="{StaticResource MetricLabel}"/>
+                        <TextBlock Text="{Binding MetricsUnchanged, StringFormat=N0}" Style="{StaticResource MetricValue}"
+                                   Foreground="{StaticResource BrushSuccess}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource MetricTile}" Margin="2,0">
+                    <StackPanel>
+                        <TextBlock Text="MODIFIED" Style="{StaticResource MetricLabel}"/>
+                        <TextBlock Text="{Binding MetricsModified, StringFormat=N0}" Style="{StaticResource MetricValue}"
+                                   Foreground="{StaticResource BrushWarning}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource MetricTile}" Margin="2,0">
+                    <StackPanel>
+                        <TextBlock Text="ADDED" Style="{StaticResource MetricLabel}"/>
+                        <TextBlock Text="{Binding MetricsAdded, StringFormat=N0}" Style="{StaticResource MetricValue}"
+                                   Foreground="{StaticResource BrushInfo}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource MetricTile}" Margin="4,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="DELETED" Style="{StaticResource MetricLabel}"/>
+                        <TextBlock Text="{Binding MetricsDeleted, StringFormat=N0}" Style="{StaticResource MetricValue}"
+                                   Foreground="{StaticResource BrushDanger}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+        </shell:ToolWindowShell.HeaderContent>
+
+        <!-- ═══ BODY ═══ -->
+        <shell:ToolWindowShell.BodyContent>
+            <StackPanel>
+
+                <!-- SCOPE + ELEMENT CLASSES side-by-side -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Scope Mode -->
+                    <Border Grid.Column="0" Background="{StaticResource BrushCardBackground}"
+                            BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
+                            CornerRadius="4" Padding="12,10">
+                        <StackPanel>
+                            <TextBlock Text="SCOPE MODE" FontSize="10" FontWeight="Bold"                                       Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
+                            <UniformGrid Rows="1" Columns="3" Margin="0,0,0,8">
+                                <RadioButton Content="Sheets" GroupName="Scope"
+                                             IsChecked="{Binding IsScopeSheets}" Margin="0,0,4,0"/>
+                                <RadioButton Content="3D View" GroupName="Scope"
+                                             IsChecked="{Binding IsScope3DView}" Margin="2,0"/>
+                                <RadioButton Content="Categories" GroupName="Scope"
+                                             IsChecked="{Binding IsScopeCategories}" Margin="4,0,0,0"/>
+                            </UniformGrid>
+
+                            <!-- Sheets detail -->
+                            <StackPanel Visibility="{Binding IsScopeSheets, Converter={StaticResource BoolToVis}}">
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Sheet Set:" FontWeight="SemiBold" VerticalAlignment="Center"
+                                               Margin="0,0,8,0" FontSize="11.5"/>
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding SheetSets}"
+                                              SelectedItem="{Binding SelectedSheetSet}" Height="26"/>
+                                </Grid>
+                                <TextBlock Text="{Binding SheetsSummary}" FontSize="11"
+                                           Foreground="{StaticResource BrushTextSecondary}"/>
+                            </StackPanel>
+
+                            <!-- 3D View detail -->
+                            <StackPanel Visibility="{Binding IsScope3DView, Converter={StaticResource BoolToVis}}">
+                                <ComboBox ItemsSource="{Binding Views3D}" SelectedItem="{Binding SelectedView3D}"
+                                          Height="26"/>
+                            </StackPanel>
+
+                            <!-- Categories detail -->
+                            <StackPanel Visibility="{Binding IsScopeCategories, Converter={StaticResource BoolToVis}}"
+                                        MaxHeight="200">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding CategoryItems}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}"
+                                                          Margin="0,1" FontSize="11.5"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Element Classes -->
+                    <Border Grid.Column="2" Background="{StaticResource BrushCardBackground}"
+                            BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
+                            CornerRadius="4" Padding="12,10">
+                        <StackPanel>
+                            <TextBlock Text="ELEMENT CLASSES" FontSize="10" FontWeight="Bold"                                       Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
+                            <CheckBox Content="Model Elements" IsChecked="{Binding FilterModel}" Margin="0,2"/>
+                            <CheckBox Content="Annotations" IsChecked="{Binding FilterAnnotation}" Margin="0,2"/>
+                            <CheckBox Content="Datums (grids, levels, ref planes)" IsChecked="{Binding FilterDatum}" Margin="0,2"/>
+                            <CheckBox Content="Sheets &amp; Revisions" IsChecked="{Binding FilterSheet}" Margin="0,2"/>
+                            <TextBlock Text="Classes are captured in every snapshot. Filter is applied at compare time."
+                                       FontSize="11" Foreground="{StaticResource BrushTextSecondary}" Margin="0,6,0,0"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- SNAPSHOTS -->
+                <Border Background="{StaticResource BrushCardBackground}"
+                        BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
+                        CornerRadius="4" Padding="12,10" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="SNAPSHOTS" FontSize="10" FontWeight="Bold"                                   Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <ListBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot}"
+                                     MinHeight="60" MaxHeight="180" BorderThickness="1"
+                                     BorderBrush="{StaticResource BrushCardBorder}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="4,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="11.5"/>
+                                                    <TextBlock Text="{Binding ScopeMode, StringFormat=' [{0}]'}"
+                                                               Foreground="{StaticResource BrushInfo}" FontSize="10"
+                                                               VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                                </StackPanel>
+                                                <TextBlock FontSize="10.5" Foreground="{StaticResource BrushTextSecondary}">
+                                                    <Run Text="{Binding SnapshotDate, StringFormat='yyyy-MM-dd HH:mm', Mode=OneWay}"/>
+                                                    <Run Text=" | "/>
+                                                    <Run Text="{Binding UserName, Mode=OneWay}"/>
+                                                    <Run Text=" | "/>
+                                                    <Run Text="{Binding ElementCount, StringFormat='{}{0:N0} elements', Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
+                                                <TextBlock Text="BASELINE" Foreground="{StaticResource BrushSuccess}"
+                                                           FontSize="11" FontWeight="SemiBold"
+                                                           Visibility="{Binding IsBaseline, Converter={StaticResource BoolToVis}}"
+                                                           Margin="0,0,4,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <StackPanel Grid.Column="1" Margin="8,0,0,0" Width="130">
+                                <TextBlock Text="Name:" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding SnapshotDisplayName, UpdateSourceTrigger=PropertyChanged}"
+                                         Height="26" Margin="0,0,0,6"/>
+                                <TextBlock Text="Notes:" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding SnapshotNotes, UpdateSourceTrigger=PropertyChanged}"
+                                         Height="26" Margin="0,0,0,6"/>
+                                <Button Content="Take Snapshot" Command="{Binding TakeSnapshotCommand}"
+                                        Style="{StaticResource PrimaryButton}" Margin="0,0,0,4"/>
+                                <Button Content="Set as Baseline" Command="{Binding SetBaselineCommand}"
+                                        Style="{StaticResource SecondaryButton}" Margin="0,0,0,4"/>
+                                <Button Content="Pin / Unpin" Command="{Binding TogglePinCommand}"
+                                        Style="{StaticResource SecondaryButton}" Margin="0,0,0,4"/>
+                                <Button Content="Delete" Command="{Binding DeleteSnapshotCommand}"
+                                        Foreground="{StaticResource BrushDanger}"
+                                        Style="{StaticResource SecondaryButton}"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- IGNORE LIST -->
+                <Expander Header="IGNORE LIST" IsExpanded="False" Margin="0,0,0,10"
+                          FontSize="10" FontWeight="SemiBold">
+                    <StackPanel Margin="0,6,0,0">
+                        <ItemsControl ItemsSource="{Binding IgnoreList}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BrushSystemSecondaryBackground}"
+                                            BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1"
+                                            CornerRadius="3" Padding="6,1" Margin="0,0,4,4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding}" FontSize="11" FontWeight="Normal"
+                                                       VerticalAlignment="Center"/>
+                                            <Button Content=" X" FontSize="9" Padding="0" Margin="4,0,0,0"
+                                                    Background="Transparent" BorderThickness="0"
+                                                    Command="{Binding DataContext.RemoveIgnoreCommand,
+                                                        RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding NewIgnoreParam, UpdateSourceTrigger=PropertyChanged}"
+                                     Height="22" FontSize="11" ToolTip="Parameter name to ignore"/>
+                            <Button Grid.Column="1" Content="Add" Command="{Binding AddIgnoreCommand}"
+                                    Style="{StaticResource SecondaryButton}" Height="22" Margin="4,0,0,0"
+                                    FontSize="11" Padding="8,0"/>
+                        </Grid>
+                    </StackPanel>
+                </Expander>
+
+                <!-- COMPARE BUTTON ROW -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="Compare vs Current Model" GroupName="CompareTarget"
+                                     IsChecked="{Binding CompareVsCurrent}" Margin="0,0,12,0"
+                                     ToolTip="Compare the baseline snapshot against the model as it is now."/>
+                        <RadioButton Content="Compare Two Snapshots" GroupName="CompareTarget"
+                                     IsChecked="{Binding CompareVsSnapshot}"
+                                     ToolTip="Compare two saved snapshots of this model — the current model is not read."/>
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding CompareVsSnapshot, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="A:" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Margin="8,0,4,0"/>
+                            <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SnapshotA}"
+                                      DisplayMemberPath="DisplayName" Width="150" Height="26"
+                                      ToolTip="Snapshot A — the 'before' side."/>
+                            <Button Content="&#x21C4;" Command="{Binding SwapSnapshotsCommand}"
+                                    Style="{StaticResource SecondaryButton}" Margin="4,0,0,0" Height="26"
+                                    Padding="8,0" FontSize="13"
+                                    ToolTip="Swap A and B"/>
+                            <TextBlock Text="B:" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Margin="8,0,4,0"/>
+                            <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SecondSnapshot}"
+                                      DisplayMemberPath="DisplayName" Width="150" Height="26"
+                                      ToolTip="Snapshot B — the 'after' side."/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <TextBlock Text="{Binding SyncAgeText}" FontSize="11" VerticalAlignment="Center"
+                                   Foreground="{StaticResource BrushWarning}" Margin="0,0,8,0"/>
+                        <Button Content="Compare" Command="{Binding CompareCommand}"
+                                Style="{StaticResource PrimaryButton}" Padding="16,5"/>
+                        <Button Content="Re-Compare" Command="{Binding ReCompareCommand}"
+                                Style="{StaticResource SecondaryButton}" Margin="4,0,0,0" Padding="10,5"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- RESULTS GRID -->
+                <Border Background="{StaticResource BrushCardBackground}"
+                        BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
+                        CornerRadius="4" Padding="12,10" Margin="0,0,0,10"
+                        Visibility="{Binding HasResults, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock FontSize="10" FontWeight="Bold"
+                                   Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,2">
+                            <Run Text="COMPARE RESULTS — "/>
+                            <Run Text="{Binding Results.Count, Mode=OneWay, StringFormat='{}{0} changes found'}"/>
+                        </TextBlock>
+                        <TextBlock Text="{Binding CompareTargetText}" FontSize="11" TextWrapping="Wrap"
+                                   Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,0,8"/>
+
+                        <!-- Toolbar -->
+                        <WrapPanel Margin="0,0,0,6">
+                            <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="200" Height="26" Margin="0,0,6,4"
+                                     ToolTip="Filter results..."/>
+                            <Button Content="Select All" Command="{Binding SelectAllCommand}"
+                                    Style="{StaticResource SecondaryButton}" Height="26" Margin="0,0,4,4"/>
+                            <Button Content="Clear" Command="{Binding ClearSelectionCommand}"
+                                    Style="{StaticResource SecondaryButton}" Height="26" Margin="0,0,4,4"/>
+                            <Button Content="Accept Selected" Command="{Binding AcceptCommand}"
+                                    Style="{StaticResource SecondaryButton}" Height="26" Margin="0,0,4,4"
+                                    Foreground="{StaticResource BrushSuccess}"/>
+                            <Button Content="View Diff" Command="{Binding ViewDiffCommand}"
+                                    Style="{StaticResource SecondaryButton}" Height="26" Margin="0,0,4,4"
+                                    Foreground="{StaticResource BrushInfo}"/>
+                            <Button Content="Export Excel" Command="{Binding ExportExcelCommand}"
+                                    Style="{StaticResource SecondaryButton}" Height="26" Margin="0,0,0,4"/>
+                        </WrapPanel>
+
+                        <!-- DataGrid -->
+                        <DataGrid ItemsSource="{Binding FilteredResults}" AutoGenerateColumns="False"
+                                  IsReadOnly="True" CanUserSortColumns="True"
+                                  SelectionMode="Extended" SelectionUnit="FullRow"
+                                  VirtualizingPanel.IsVirtualizing="True"
+                                  VirtualizingPanel.VirtualizationMode="Recycling"
+                                  MaxHeight="400" BorderThickness="1"
+                                  BorderBrush="{StaticResource BrushCardBorder}"
+                                  GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="{StaticResource BrushSeparatorThin}">
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                                        Width="30"/>
+                                <DataGridTextColumn Header="Element Id" Binding="{Binding ElementId}" Width="80"/>
+                                <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="110"/>
+                                <DataGridTextColumn Header="Class" Binding="{Binding ElementClass}" Width="80"/>
+                                <DataGridTextColumn Header="Change Type" Binding="{Binding ChangeType}" Width="90"/>
+                                <DataGridTextColumn Header="Parameter" Binding="{Binding ParameterName}" Width="120"/>
+                                <DataGridTextColumn Header="Old Value" Binding="{Binding OldValue}" Width="120"/>
+                                <DataGridTextColumn Header="New Value" Binding="{Binding NewValue}" Width="120"/>
+                                <DataGridTextColumn Header="Changed By" Binding="{Binding ChangedBy}" Width="100"/>
+                                <DataGridTextColumn Header="Sheet / View" Binding="{Binding SheetView}" Width="130"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- CATEGORY BREAKDOWN CHART -->
+                <Border Background="{StaticResource BrushCardBackground}"
+                        BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
+                        CornerRadius="4" Padding="12,10" Margin="0,0,0,10"
+                        Visibility="{Binding HasCategoryChart, Converter={StaticResource BoolToVis}}">
+                    <Expander Header="CATEGORY BREAKDOWN" IsExpanded="True"
+                              FontSize="10" FontWeight="Bold">
+                        <DataGrid ItemsSource="{Binding CategoryChartItems}" AutoGenerateColumns="False"
+                                  IsReadOnly="True" CanUserSortColumns="True"
+                                  MaxHeight="250" BorderThickness="0" Margin="0,6,0,0"
+                                  GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="{StaticResource BrushSeparatorThin}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="140"/>
+                                <DataGridTextColumn Header="Modified" Binding="{Binding ModifiedCount}" Width="70"/>
+                                <DataGridTextColumn Header="Added" Binding="{Binding AddedCount}" Width="60"/>
+                                <DataGridTextColumn Header="Deleted" Binding="{Binding DeletedCount}" Width="60"/>
+                                <DataGridTextColumn Header="Total" Binding="{Binding TotalCount}" Width="60">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Expander>
+                </Border>
+
+                <!-- PARAMETER DIFF VIEWER -->
+                <Border Background="{StaticResource BrushCardBackground}"
+                        BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
+                        CornerRadius="4" Padding="12,10" Margin="0,0,0,10"
+                        Visibility="{Binding HasDiffRows, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding DiffElementHeader}" FontSize="11" FontWeight="Bold"
+                                   Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
+                        <DataGrid ItemsSource="{Binding DiffRows}" AutoGenerateColumns="False"
+                                  IsReadOnly="True" CanUserSortColumns="True"
+                                  MaxHeight="300" BorderThickness="1"
+                                  BorderBrush="{StaticResource BrushCardBorder}"
+                                  GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="{StaticResource BrushSeparatorThin}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Parameter" Binding="{Binding ParameterName}" Width="160"/>
+                                <DataGridTextColumn Header="Baseline Value" Binding="{Binding OldValue}" Width="*"/>
+                                <DataGridTextColumn Header="Current Value" Binding="{Binding NewValue}" Width="*"/>
+                                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="80"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- ACCEPT NOTE -->
+                <Border Background="{StaticResource BrushCardBackground}"
+                        BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
+                        CornerRadius="4" Padding="12,8" Margin="0,0,0,10"
+                        Visibility="{Binding HasSelectedChanges, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Accept note:" FontSize="11" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding AcceptNote, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="26"/>
+                        <Button Grid.Column="2" Content="Accept Selected" Command="{Binding AcceptCommand}"
+                                Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"/>
+                    </Grid>
+                </Border>
+
+                <!-- LOG -->
+                <Border Background="{StaticResource BrushLogBg}" CornerRadius="6" Padding="10,6"
+                        Margin="0,0,0,4">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,4">
+                            <TextBlock Text="LOG" FontSize="10" FontWeight="SemiBold"                                       Foreground="{StaticResource BrushLogTextDim}"/>
+                            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                <Button Content="Copy All" Command="{Binding CopyAllLogCommand}"
+                                        FontSize="10" Background="Transparent" BorderThickness="0"
+                                        Foreground="{StaticResource BrushLogTextDim}" Padding="4,0"/>
+                                <Button Content="Copy Selected" Command="{Binding CopySelectedLogCommand}"
+                                        FontSize="10" Background="Transparent" BorderThickness="0"
+                                        Foreground="{StaticResource BrushLogTextDim}" Padding="4,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <ListBox ItemsSource="{Binding LogEntries}" MaxHeight="140"
+                                 Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 x:Name="LogList"
+                                 SelectionMode="Extended">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11"
+                                               Foreground="{StaticResource BrushLogText}"
+                                               TextWrapping="Wrap"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </shell:ToolWindowShell.BodyContent>
+
+        <!-- ═══ FOOTER ═══ -->
+        <shell:ToolWindowShell.FooterContent>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Reset" Command="{Binding ResetCommand}"
+                        Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
+                <Button Content="Color View" Command="{Binding ColorViewCommand}"
+                        Style="{StaticResource SecondaryButton}" Margin="0,0,4,0"/>
+                <Button Content="Close" Command="{Binding CloseCommand}"
+                        Style="{StaticResource PrimaryButton}"/>
+            </StackPanel>
+        </shell:ToolWindowShell.FooterContent>
+
+    </shell:ToolWindowShell>
+</Window>
