@@ -9,6 +9,50 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.11.0] — 2026-12-09
+
+### Added
+- **Model Change Tracker 1.3.0 (V001)** — snapshot A vs snapshot B comparison completed:
+  - **Swap A/B:** a swap button (⇄) next to the A and B pickers reverses the two sides.
+  - **Pre-flight validation:** the compare no longer starts until the selection is usable — both A
+    and B must be chosen, and the same snapshot on both sides is rejected with a clear message.
+  - **Ordering warning:** when snapshot A is newer than snapshot B the log warns that added and
+    deleted are reported relative to A, so the result reads backwards, and points at Swap A/B.
+  - **Scope-mismatch warning:** comparing snapshots taken with different scope modes or scope
+    details warns that elements outside both scopes are reported as added or deleted.
+  - **Compared-sides line:** the results grid now shows which two snapshots (with their dates), or
+    which baseline and the current model, produced the results; the Excel report header carries the
+    same line ("Compared: …").
+  - **Changed By for snapshot-to-snapshot compares:** snapshots do not store the last-changed-by
+    user, so it is read from the live model for elements that still exist there (the current owner
+    of the last change), with a log note saying where the values came from and how many elements
+    were not found.
+  - Switching to *Compare Two Snapshots* preselects the newest snapshot as B and the one before it
+    as A.
+
+### Fixed
+- **Model Change Tracker 1.3.0 (V001)**:
+  - **Accept wrote to the wrong snapshot:** in A/B mode, Accept recorded acceptances against the
+    snapshot flagged as baseline instead of snapshot A — they landed in the wrong file, or failed
+    with "No baseline set" when no snapshot carried the flag. Accept and the Excel export now both
+    use the left side of the comparison that produced the results.
+  - **Sync-staleness dialog in A/B mode:** the "last sync was …" warning was shown before a
+    snapshot-to-snapshot compare, which never reads the live model. It is now limited to compares
+    against the current model.
+  - **Color View on snapshot pairs:** elements were resolved by the ElementId stored in the
+    snapshot, which may belong to a different element in the current model (or to none). Elements
+    are now resolved by UniqueId first, and the log reports how many of the changed elements were
+    found in the current model.
+  - **A/B selection lost on refresh:** taking or deleting a snapshot rebuilt the snapshot list and
+    cleared snapshot A, snapshot B, the baseline flag and the selected snapshot. All four are now
+    restored by file path.
+  - **Compare-mode flags could both be set** when changed from code (the radio buttons kept the UI
+    consistent but the view model did not). The two flags are now mutually exclusive.
+
+### Changed
+- **Preview page** `Claude/Previews/ModelChangeTracker_V001_Window.html` no longer overflows at
+  phone width: the fixed-width window mock-ups stay inside their own scroll boxes.
+
 ## [8.10.1] — 2026-12-08
 
 ### Fixed
