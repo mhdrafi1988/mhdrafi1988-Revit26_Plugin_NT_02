@@ -160,13 +160,19 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Run
                     .ToList()
                 : new List<CutProfile>();
 
-            if (settings.DrawStructuralLines && settings.StructuralMode == StructuralLineMode.AdjacentToRoof
-                && roofsForAdjacency.Count > 0)
+            if (settings.DrawStructuralLines && settings.StructuralMode == StructuralLineMode.AdjacentToRoof)
             {
-                List<XYZ> roofPoints = roofsForAdjacency.SelectMany(p => p.Points).ToList();
-                structuralProfiles = structuralProfiles
-                    .Where(p => SectionLineBuilder.MinDistance(p.Points, roofPoints, toleranceFeet) <= toleranceFeet)
-                    .ToList();
+                if (roofsForAdjacency.Count == 0)
+                {
+                    structuralProfiles.Clear();
+                }
+                else
+                {
+                    List<XYZ> roofPoints = roofsForAdjacency.SelectMany(p => p.Points).ToList();
+                    structuralProfiles = structuralProfiles
+                        .Where(p => SectionLineBuilder.MinDistance(p.Points, roofPoints, toleranceFeet) <= toleranceFeet)
+                        .ToList();
+                }
             }
 
             var created = 0;
