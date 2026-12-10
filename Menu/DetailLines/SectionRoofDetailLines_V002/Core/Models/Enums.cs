@@ -25,7 +25,11 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Models
 
         /// <summary>Walls: one vertical line over the wall's visible height, when the wall is
         /// adjacent to a ticked roof's cut profile.</summary>
-        Wall
+        Wall,
+
+        /// <summary>Structural elements (linked walls, structural columns, structural framing):
+        /// the cut profile is traced on user-selected sides.</summary>
+        Structural
     }
 
     /// <summary>

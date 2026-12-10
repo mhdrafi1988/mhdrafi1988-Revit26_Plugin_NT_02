@@ -1,24 +1,21 @@
 <title>Section Roof Detail Lines V002</title>
-<meta name="claude:search" content="UI mock-up of the Section Roof Detail Lines Revit add-in window, version 2. Shows the Section Lines ribbon dropdown and tooltip, a source picker, and an advanced grid of sections with sorting, filtering, grouping and a per-section result column. Sample data only.">
+<meta name="claude:search" content="UI mock-up of the Section Roof Detail Lines Revit add-in window, version 2.1.0. Shows the Section Lines ribbon dropdown and tooltip, a source picker, an advanced grid of sections with sorting, filtering, grouping and a per-section result column, and the new structural section for linked walls, structural columns and framing. Sample data only.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Section Roof Detail Lines 2.0.0 (V002). Plugin 8.12.0.
-     Rev 1 (built as 2.0.0, 2026-12-04): first release of V002, alongside V001 1.2.0, which is
-     unchanged and keeps its own preview (SectionRoofDetailLines_V001_Window.html).
-     What V002 adds: a source picker (This sheet / All sections in model / Current selection), an
-     "Include sections already placed on a sheet" tick box that decides whether placed sections are
-     listed at all, an advanced sections DataGrid (sort, per-column filter, group, column chooser,
-     tri-state header tick), a per-section Result column, and a two-phase element read.
-     Shown: the Section Lines pulldown (V002 above V001) with the V002 tooltip; the window on
-     "All sections in model" with the box TICKED, grouped by Sheet, a sort arrow on Detail no., a
-     filter dot on Type, the open filter pop-up, a blocked row and a crop-off row, and em-dash
-     element counts awaiting phase 2; THE SAME WINDOW with the box UNTICKED, listing only the
-     unplaced sections with the "n listed · m on a sheet hidden" count line; the window after a run
-     with the Result column filled; and the activity log.
+<!-- UI preview (CLAUDE.md "UI previews"): Section Roof Detail Lines 2.1.0 (V002). Plugin 8.16.0.
+     Rev 1 (built as 2.0.0, 2026-12-04): first release of V002.
+     Rev 2 (bumped to 2.1.0, 2026-12-10): structural support — linked walls, structural columns
+     and structural framing get profile-traced lines on user-selected sides (top/left/right) with
+     a dedicated line style picker. Element counts now include structural. Orange "structural"
+     chip in the element tree.
+     Shown: the Section Lines pulldown with the V002 tooltip; the window on "All sections in model"
+     with structural section visible in the right panel; the same window with the tick box unticked;
+     the window after a run with structural counts in Result; and the activity log.
      Mirrors: Menu/DetailLines/SectionRoofDetailLines_V002/UI/Views/SectionRoofDetailLinesWindow.xaml
               (+ UI/ViewModels/ViewModel_SectionRoofDetailLines.cs, .Grid.cs, .Run.cs,
-              Core/Grid/{SectionRow,GridState,GridQuery,GridTicks}.cs; version from
-              Shared/Services/ToolCatalog.cs; ribbon label and tooltip from
-              Menu/00_Push_Button_Menu_items/Ribbon/DetailLInesRibbon.cs).
+              Core/Grid/{SectionRow,GridState,GridQuery,GridTicks}.cs,
+              Core/Models/SectionRoofLinesSettings.cs, Core/Services/VisibleElementCollector.cs,
+              Core/Run/SectionLineRunner.cs; version from Shared/Services/ToolCatalog.cs;
+              ribbon label and tooltip from Menu/00_Push_Button_Menu_items/Ribbon/DetailLInesRibbon.cs).
      Artifact: https://claude.ai/artifact/7AsEuLERYEmRNKMgVTWtPx (republish to this URL on every update)
      Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
 <style>
@@ -36,6 +33,7 @@
   --err:#B23A35; --err-soft:#FBE8E7; --err-border:#EDA5A1;
   --log-bg:#14283F; --log-text:#EAF1F8; --log-dim:#7E94AA; --log-ok:#4CC18A; --log-warn:#F0AE5C; --log-err:#F0837D;
   --new:#2E7D4F;
+  --struct:#BF6A1F; --struct-soft:#FDEEDB; --struct-border:#E8B66B;
   --ui:'Segoe UI',system-ui,-apple-system,sans-serif; --mono:Consolas,'Cascadia Mono',Menlo,monospace;
 }
 *{box-sizing:border-box}
@@ -154,6 +152,7 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
 .chip.o{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-border)}
 .chip.w{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-border)}
 .chip.e{background:var(--err-soft);color:var(--err);border-color:var(--err-border)}
+.chip.st{background:var(--struct-soft);color:var(--struct);border-color:var(--struct-border)}
 .gridwrap{position:relative}
 .pop{position:absolute;z-index:5;width:240px;background:var(--card);border:1px solid var(--input);border-radius:5px;
   box-shadow:0 6px 18px rgba(16,32,48,.22);padding:10px;display:grid;gap:6px;font-size:12px}
@@ -180,8 +179,8 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
 <div class="page">
 
   <header>
-    <h1>Section Roof Detail Lines <span class="tag">NEW 2.0.0 · V002</span></h1>
-    <p class="muted">Static mock-up of the shipped V002 window, plugin 8.12.0. Labels, tooltip and version come from
+    <h1>Section Roof Detail Lines <span class="tag">2.1.0 · V002</span></h1>
+    <p class="muted">Static mock-up of the shipped V002 window, plugin 8.16.0. Labels, tooltip and version come from
       the XAML, the view model and <code>ToolCatalog.cs</code>. <strong>V001 (1.2.0) is unchanged</strong> and keeps
       its own preview, <code>SectionRoofDetailLines_V001_Window.html</code>.</p>
     <p style="margin-top:8px"><span class="sample">Every sheet number, view name and count on this page is sample
@@ -240,17 +239,18 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
         <div class="di"><i style="width:16px;height:16px;background:var(--bg3);border:1px solid var(--input);border-radius:2px;display:block;flex:none"></i>Section Lines (classic)</div>
       </div>
       <div class="tip">
-        <b>Section Roof Detail Lines — v2.0.0 <span class="vn">(build V002)</span></b>
+        <b>Section Roof Detail Lines — v2.1.0 <span class="vn">(build V002)</span></b>
         Everything in V001, and the sections no longer have to be on a sheet: list them from the active sheet, from
         the whole model, or from what is selected in the project browser, with a tick box for whether sections
         already placed on a sheet are listed at all. A sortable, filterable, groupable grid shows each section's
-        sheet, detail number, scale, crop, status and what the last run did to it.
+        sheet, detail number, scale, crop, status and what the last run did to it. Linked walls, structural columns
+        and structural framing can now get profile-traced lines on user-selected sides.
       </div>
     </div>
   </section>
 
   <section>
-    <h2>The window — All sections in model, placed sections listed <span class="tag">NEW</span></h2>
+    <h2>The window — All sections in model, placed sections listed</h2>
     <p class="muted">Grouped by sheet, sorted on Detail no. (the arrow), with a filter on Type (the dot) and that
       column's filter pop-up open. The header tick box is in its third state, because some rows shown are ticked and
       some are not. Element counts read as an em dash: that is <strong>not read yet</strong>, not <em>nothing
@@ -262,9 +262,9 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
           <div>
             <b>Section Roof Detail Lines</b>
             <div class="s">List the sections — this sheet, the whole model, or your selection — then draw the roofs'
-              cut profile and a line on the walls beside them, in the sections themselves</div>
+              cut profile, a line on the walls beside them, and the structural cut profile, in the sections themselves</div>
           </div>
-          <span class="badge">v2.0.0</span>
+          <span class="badge">v2.1.0</span>
         </div>
         <div class="body">
           <div class="cards">
@@ -322,12 +322,12 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
                   <tr>
                     <td class="c"><span class="cb on"></span></td><td>A-301 — Roof Details</td><td>1</td>
                     <td>Section &mdash; Parapet East</td><td>Section</td><td class="n">1 : 10</td><td>Active</td>
-                    <td>Yes</td><td>2 roof(s), 3 wall(s)</td><td><span class="chip o">Ready</span></td><td></td>
+                    <td>Yes</td><td>2 roof(s), 3 wall(s), 1 structural</td><td><span class="chip o">Ready</span></td><td></td>
                   </tr>
                   <tr>
                     <td class="c"><span class="cb on"></span></td><td>A-301 — Roof Details</td><td>2</td>
                     <td>Section &mdash; Gutter Edge</td><td>Section</td><td class="n">1 : 10</td><td>Active</td>
-                    <td>Yes</td><td>1 roof(s), 1 wall(s)</td><td><span class="chip o">Ready</span></td><td></td>
+                    <td>Yes</td><td>1 roof(s), 1 wall(s), 2 structural</td><td><span class="chip o">Ready</span></td><td></td>
                   </tr>
                   <tr class="wrn">
                     <td class="c"><span class="cb"></span></td><td>A-301 — Roof Details</td><td>10</td>
@@ -347,16 +347,16 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
                     <td>Yes</td><td class="em">&mdash;</td><td><span class="chip e">Blocked</span></td><td></td>
                   </tr>
 
-                  <tr class="grp"><td colspan="11">Not on a sheet <span class="n2">· 3 section(s)</span><span class="tag">NEW</span></td></tr>
+                  <tr class="grp"><td colspan="11">Not on a sheet <span class="n2">· 3 section(s)</span></td></tr>
                   <tr>
                     <td class="c"><span class="cb on"></span></td><td class="em"></td><td class="em">&mdash;</td>
                     <td>Section &mdash; Rooflight Kerb</td><td>Section</td><td class="n">1 : 10</td><td>Active</td>
-                    <td>No</td><td>1 roof(s), 2 wall(s)</td><td><span class="chip o">Ready</span></td><td></td>
+                    <td>No</td><td>1 roof(s), 2 wall(s), 1 structural</td><td><span class="chip o">Ready</span></td><td></td>
                   </tr>
                   <tr>
                     <td class="c"><span class="cb on"></span></td><td class="em"></td><td class="em">&mdash;</td>
                     <td>Section &mdash; Verge Detail</td><td>Section</td><td class="n">1 : 5</td><td>Active</td>
-                    <td>No</td><td>1 roof(s), 1 wall(s)</td><td><span class="chip o">Ready</span></td><td></td>
+                    <td>No</td><td>1 roof(s), 1 wall(s), 0 structural</td><td><span class="chip o">Ready</span></td><td></td>
                   </tr>
                   <tr>
                     <td class="c"><span class="cb"></span></td><td class="em"></td><td class="em">&mdash;</td>
@@ -381,8 +381,29 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
             </div>
           </div>
 
+          <div class="sec">
+            <div class="st"><span>Structural — trace the cut profile <span class="tag">NEW</span></span></div>
+            <div class="sb">
+              <div class="row">
+                <span class="ckrow"><span class="cb on"></span>Structural — trace the cut profile</span>
+              </div>
+              <div class="hint">Linked walls, structural columns and structural framing: the cut profile is traced on the
+                sides you pick.</div>
+              <div class="row" style="margin-left:20px">
+                <span class="ckrow"><span class="cb on"></span>Top</span>
+                <span class="ckrow"><span class="cb on"></span>Left</span>
+                <span class="ckrow"><span class="cb on"></span>Right</span>
+              </div>
+              <div class="hint" style="margin-left:20px">Profile edges on these sides are drawn.</div>
+              <div class="row" style="margin-top:4px">
+                <span class="lbl">Structural line style</span>
+                <span class="combo" style="width:200px">Wide Lines <span class="cv">&#9662;</span></span>
+              </div>
+            </div>
+          </div>
+
           <div class="status">
-            <span>4 section(s) ticked &middot; 3 roof type(s), 5 wall type(s) &middot; reading elements for the
+            <span>4 section(s) ticked &middot; 3 roof type(s), 5 wall type(s), 4 structural &middot; reading elements for the
               ticked sections&hellip;</span>
             <span class="row"><span class="pbtn">Draw Detail Lines</span><span class="cbtn">Close</span></span>
           </div>
@@ -405,7 +426,7 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
   </section>
 
   <section>
-    <h2>The same window with the tick box <em>unticked</em> <span class="tag">NEW</span></h2>
+    <h2>The same window with the tick box <em>unticked</em></h2>
     <p class="muted">A section that is on a sheet is listed <strong>if and only if</strong> the box is ticked.
       Unticked, only the sections on no sheet are listed — the quick way to find exactly the ones V001 could never
       batch. The count line says how many are hidden, so nothing disappears silently. The box is a
@@ -415,7 +436,7 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
       <div class="win">
         <div class="hdr">
           <div><b>Section Roof Detail Lines</b><div class="s">Only sections that are on no sheet are listed</div></div>
-          <span class="badge">v2.0.0</span>
+          <span class="badge">v2.1.0</span>
         </div>
         <div class="body">
           <div class="sec">
@@ -441,12 +462,12 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
                 <tr>
                   <td class="c"><span class="cb on"></span></td><td class="em"></td><td class="em">&mdash;</td>
                   <td>Section &mdash; Rooflight Kerb</td><td>Section</td><td class="n">1 : 10</td><td>Active</td>
-                  <td>No</td><td>1 roof(s), 2 wall(s)</td><td><span class="chip o">Ready</span></td><td></td>
+                  <td>No</td><td>1 roof(s), 2 wall(s), 1 structural</td><td><span class="chip o">Ready</span></td><td></td>
                 </tr>
                 <tr>
                   <td class="c"><span class="cb on"></span></td><td class="em"></td><td class="em">&mdash;</td>
                   <td>Section &mdash; Verge Detail</td><td>Section</td><td class="n">1 : 5</td><td>Active</td>
-                  <td>No</td><td>1 roof(s), 1 wall(s)</td><td><span class="chip o">Ready</span></td><td></td>
+                  <td>No</td><td>1 roof(s), 1 wall(s), 0 structural</td><td><span class="chip o">Ready</span></td><td></td>
                 </tr>
                 <tr>
                   <td class="c"><span class="cb"></span></td><td class="em"></td><td class="em">&mdash;</td>
@@ -473,14 +494,14 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
   </section>
 
   <section>
-    <h2>After a run — the Result column <span class="tag">NEW</span></h2>
+    <h2>After a run — the Result column</h2>
     <p class="muted">Each row says what happened to it, instead of one count for the whole run. The grid is grouped
       by <strong>Status</strong> here. The run is still one transaction group: a single Ctrl+Z undoes all of it.</p>
     <div class="frame">
       <div class="win">
         <div class="hdr">
-          <div><b>Section Roof Detail Lines</b><div class="s">Run finished — 34 line(s) in 4 section(s)</div></div>
-          <span class="badge">v2.0.0</span>
+          <div><b>Section Roof Detail Lines</b><div class="s">Run finished — 42 line(s) in 4 section(s)</div></div>
+          <span class="badge">v2.1.0</span>
         </div>
         <div class="body">
           <div class="cards">
@@ -488,7 +509,7 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
             <div class="mc ok"><span>Roof Types</span><b>3</b><u>cut profile traced</u></div>
             <div class="mc"><span>Wall Types</span><b>5</b><u>line where next to a roof</u></div>
             <div class="mc"><span>Elements</span><b>126</b><u>shown in the sections read</u></div>
-            <div class="mc ok"><span>Lines</span><b>34</b><u>drawn by the last run</u></div>
+            <div class="mc ok"><span>Lines</span><b>42</b><u>drawn by the last run</u></div>
           </div>
           <div class="sec">
             <div class="st"><span>Sections</span>
@@ -513,34 +534,34 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
                 <tr>
                   <td class="c"><span class="cb on"></span></td><td>A-301 — Roof Details</td><td>1</td>
                   <td>Section &mdash; Parapet East</td><td>Section</td><td class="n">1 : 10</td><td>Active</td>
-                  <td>Yes</td><td>2 roof(s), 3 wall(s)</td><td><span class="chip o">Drawn</span></td>
-                  <td>14 line(s) &middot; 2 roof(s), 3 wall(s)</td>
+                  <td>Yes</td><td>2 roof(s), 3 wall(s), 1 structural</td><td><span class="chip o">Drawn</span></td>
+                  <td>16 line(s) &middot; 2 roof(s), 3 wall(s), 1 structural</td>
                 </tr>
                 <tr>
                   <td class="c"><span class="cb on"></span></td><td>A-301 — Roof Details</td><td>2</td>
                   <td>Section &mdash; Gutter Edge</td><td>Section</td><td class="n">1 : 10</td><td>Active</td>
-                  <td>Yes</td><td>1 roof(s), 1 wall(s)</td><td><span class="chip o">Drawn</span></td>
-                  <td>8 line(s) &middot; 1 roof(s), 1 wall(s) &middot; 3 already there</td>
+                  <td>Yes</td><td>1 roof(s), 1 wall(s), 2 structural</td><td><span class="chip o">Drawn</span></td>
+                  <td>12 line(s) &middot; 1 roof(s), 1 wall(s), 2 structural &middot; 3 already there</td>
                 </tr>
                 <tr>
                   <td class="c"><span class="cb on"></span></td><td class="em"></td><td class="em">&mdash;</td>
                   <td>Section &mdash; Rooflight Kerb</td><td>Section</td><td class="n">1 : 10</td><td>Active</td>
-                  <td>No</td><td>1 roof(s), 2 wall(s)</td><td><span class="chip o">Drawn</span></td>
-                  <td>12 line(s) &middot; 1 roof(s), 2 wall(s) &middot; 1 skipped</td>
+                  <td>No</td><td>1 roof(s), 2 wall(s), 1 structural</td><td><span class="chip o">Drawn</span></td>
+                  <td>14 line(s) &middot; 1 roof(s), 2 wall(s), 1 structural &middot; 1 skipped</td>
                 </tr>
                 <tr class="grp"><td colspan="11">Nothing to draw <span class="n2">· 1 section(s)</span></td></tr>
                 <tr>
                   <td class="c"><span class="cb on"></span></td><td class="em"></td><td class="em">&mdash;</td>
                   <td>Section &mdash; Verge Detail</td><td>Section</td><td class="n">1 : 5</td><td>Active</td>
-                  <td>No</td><td>1 roof(s), 1 wall(s)</td><td><span class="chip i">Nothing to draw</span></td>
-                  <td>0 line(s) &middot; 0 roof(s), 0 wall(s) &middot; 2 skipped</td>
+                  <td>No</td><td>1 roof(s), 1 wall(s), 0 structural</td><td><span class="chip i">Nothing to draw</span></td>
+                  <td>0 line(s) &middot; 0 roof(s), 0 wall(s), 0 structural &middot; 2 skipped</td>
                 </tr>
               </table>
               <div class="hint">9 section(s) listed</div>
             </div>
           </div>
           <div class="status">
-            <span>34 line(s) drawn in 4 section(s) &middot; 3 left alone, 3 skipped &middot; one Undo step</span>
+            <span>42 line(s) drawn in 4 section(s) &middot; 3 left alone, 3 skipped &middot; one Undo step</span>
             <span class="row"><span class="pbtn">Draw Detail Lines</span><span class="cbtn">Close</span></span>
           </div>
         </div>
@@ -565,13 +586,13 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
               <div><i>10:42:01</i> <span class="lv wn">Warning</span> Section &mdash; Upstand North: the crop box is switched off.</div>
               <div><i>10:42:02</i> <span class="lv inf">Info</span> Sections already on a sheet are listed.</div>
               <div><i>10:42:18</i> <span class="lv inf">Info</span> Reading what 4 ticked section(s) show&hellip;</div>
-              <div><i>10:42:20</i> <span class="lv ok">Success</span> 126 element(s) read &mdash; 3 roof type(s), 5 wall type(s).</div>
+              <div><i>10:42:20</i> <span class="lv ok">Success</span> 126 element(s) read &mdash; 3 roof type(s), 5 wall type(s), 4 structural.</div>
               <div><i>10:43:04</i> <span class="lv inf">Info</span> Drawing in 4 section(s), one Undo step.</div>
-              <div><i>10:43:05</i> <span class="lv ok">Success</span> Section &mdash; Parapet East: 14 line(s) &middot; 2 roof(s), 3 wall(s).</div>
-              <div><i>10:43:05</i> <span class="lv ok">Success</span> Section &mdash; Gutter Edge: 8 line(s), 3 already there.</div>
-              <div><i>10:43:06</i> <span class="lv ok">Success</span> Section &mdash; Rooflight Kerb: 12 line(s), 1 skipped.</div>
+              <div><i>10:43:05</i> <span class="lv ok">Success</span> Section &mdash; Parapet East: 16 line(s) &middot; 2 roof(s), 3 wall(s), 1 structural.</div>
+              <div><i>10:43:05</i> <span class="lv ok">Success</span> Section &mdash; Gutter Edge: 12 line(s), 3 already there.</div>
+              <div><i>10:43:06</i> <span class="lv ok">Success</span> Section &mdash; Rooflight Kerb: 14 line(s), 1 skipped.</div>
               <div><i>10:43:06</i> <span class="lv wn">Warning</span> Section &mdash; Verge Detail: nothing to draw &mdash; the section cuts no roof it can trace.</div>
-              <div><i>10:43:06</i> <span class="lv ok">Success</span> Done &mdash; 34 line(s) in 4 section(s).</div>
+              <div><i>10:43:06</i> <span class="lv ok">Success</span> Done &mdash; 42 line(s) in 4 section(s).</div>
             </div>
           </div>
         </div>
@@ -580,12 +601,22 @@ table.g{width:100%;border-collapse:collapse;font-size:11.5px}
   </section>
 
   <section class="note good">
-    <h3>Unchanged in V002</h3>
+    <h3>What 2.1.0 adds <span class="tag">NEW</span></h3>
     <ul>
-      <li>What is drawn, and how: the view's plane cuts the solid, the coplanar face is the cut, and the side of each
+      <li><strong>Structural elements</strong> — linked walls, structural columns (<code>OST_StructuralColumns</code>)
+        and structural framing (<code>OST_StructuralFraming</code>) now get profile-traced lines on user-selected
+        sides (top, left, right), with their own line style picker. Linked walls use profile tracing instead of the
+        host-wall adjacency logic.</li>
+      <li>Orange <span class="chip st">structural</span> chip in the element tree for structural categories.</li>
+      <li>Settings version 4 — migrates from earlier versions automatically.</li>
+      <li>Element counts in the grid include structural alongside roof and wall.</li>
+    </ul>
+    <h3>Unchanged from 2.0.0</h3>
+    <ul>
+      <li>What is drawn for roofs, and how: the view's plane cuts the solid, the coplanar face is the cut, and the side of each
         edge is decided by where the material is — <strong>Top</strong>, <strong>Bottom</strong>,
         <strong>Left</strong>, <strong>Right</strong>, all four by default.</li>
-      <li>Wall lines, the adjacency tolerance (50&nbsp;mm by default) and the <strong>Wall face to draw on</strong>
+      <li>Host-wall lines, the adjacency tolerance (50&nbsp;mm by default) and the <strong>Wall face to draw on</strong>
         choice — nearer the roof, both faces, left or right.</li>
       <li>Link visibility is still the deliberately generous bounding-box test: an element of a loaded link whose
         bounding box meets the section's extent is listed, whether or not Revit would draw it.</li>

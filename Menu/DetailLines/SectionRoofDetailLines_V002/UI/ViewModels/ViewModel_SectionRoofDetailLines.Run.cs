@@ -31,16 +31,19 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
 
             HashSet<TypeKey> roofTypes = TickedTypes(ElementRole.Roof);
             HashSet<TypeKey> wallTypes = TickedTypes(ElementRole.Wall);
+            HashSet<TypeKey> structuralTypes = TickedTypes(ElementRole.Structural);
 
-            if (roofTypes.Count == 0)
+            if (roofTypes.Count == 0 && structuralTypes.Count == 0)
             {
                 AddLog(LogLevel.Warning, DrawWallLines
-                    ? "Tick at least one roof type. Wall lines are placed where a wall meets a ticked roof, so a roof is needed either way."
-                    : "Tick at least one roof type to trace.");
+                    ? "Tick at least one roof or structural type. Wall lines need a roof to measure against."
+                    : "Tick at least one roof or structural type to trace.");
                 return;
             }
             if (DrawWallLines && wallTypes.Count == 0)
                 AddLog(LogLevel.Info, "No wall type is ticked, so only the roof profiles are drawn.");
+            if (DrawStructuralLines && structuralTypes.Count == 0)
+                AddLog(LogLevel.Info, "No structural type is ticked, so only roofs and walls are drawn.");
 
             if (sections.Count > MaxSectionsPerRun)
                 AddLog(LogLevel.Warning,
@@ -49,6 +52,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
 
             var selected = new HashSet<TypeKey>(roofTypes);
             foreach (TypeKey key in wallTypes) selected.Add(key);
+            foreach (TypeKey key in structuralTypes) selected.Add(key);
 
             var request = new RunRequest
             {
@@ -59,7 +63,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
 
             AddLog(LogLevel.Info,
                 $"Drawing in {sections.Count} section(s) from {roofTypes.Count} roof type(s)"
-                + (DrawWallLines ? $" and {wallTypes.Count} wall type(s)" : string.Empty)
+                + (DrawWallLines ? $", {wallTypes.Count} wall type(s)" : string.Empty)
+                + (DrawStructuralLines ? $", {structuralTypes.Count} structural type(s)" : string.Empty)
                 + $"; adjacency tolerance {AdjacencyToleranceMm:F0} mm.");
             if (DrawRoofProfile)
                 AddLog(LogLevel.Info, "Roof edges: " + RoofSidesNote);
@@ -89,7 +94,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
         private bool CanCreate()
             => !IsRunning
                && TickedRows().Count > 0
-               && TickedTypes(ElementRole.Roof).Count > 0;
+               && (TickedTypes(ElementRole.Roof).Count > 0 || TickedTypes(ElementRole.Structural).Count > 0);
 
         private HashSet<TypeKey> TickedTypes(ElementRole role)
             => new(Sources
@@ -111,6 +116,11 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
             DrawWallLines = DrawWallLines,
             AdjacencyToleranceMm = AdjacencyToleranceMm,
             WallFace = WallFace,
+            DrawStructuralLines = DrawStructuralLines,
+            StructuralLineStyleName = StructuralLineStyleName ?? string.Empty,
+            StructuralTop = StructuralTop,
+            StructuralLeft = StructuralLeft,
+            StructuralRight = StructuralRight,
             SkipExistingLines = SkipExistingLines,
             ShowAllCategories = ShowAllCategories
         }.Normalize();
@@ -131,6 +141,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
                 {
                     row.RoofsCut = result.RoofsCut;
                     row.WallsCut = result.WallsCut;
+                    row.StructuralCut = result.StructuralCut;
                     row.SkippedExisting = result.SkippedExisting;
                     row.Skipped = result.Skipped;
                 }
@@ -141,7 +152,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
 
             AddLog(report.LinesCreated > 0 ? LogLevel.Success : LogLevel.Warning,
                 $"Done — {report.LinesCreated} detail line(s) in {report.SectionsDone} section(s), "
-                + $"from {report.RoofsDrawn} roof cut(s) and {report.WallsDrawn} wall(s)"
+                + $"from {report.RoofsDrawn} roof cut(s), {report.WallsDrawn} wall(s) and {report.StructuralDrawn} structural"
                 + (report.LinesSkippedExisting > 0 ? $"; {report.LinesSkippedExisting} were already in the views" : string.Empty)
                 + (report.ElementsSkipped > 0 ? $"; {report.ElementsSkipped} element(s) had nothing to trace" : string.Empty)
                 + ". One Ctrl+Z undoes the whole run.");
@@ -159,6 +170,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
                 row.LinesDrawn = null;
                 row.RoofsCut = null;
                 row.WallsCut = null;
+                row.StructuralCut = null;
                 row.SkippedExisting = null;
                 row.Skipped = null;
             }

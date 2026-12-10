@@ -96,6 +96,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Services
                 target.ElementCount = read.Count;
                 target.RoofCount = Count(read, ElementRole.Roof);
                 target.WallCount = Count(read, ElementRole.Wall);
+                target.StructuralCount = Count(read, ElementRole.Structural);
             }
 
             return rows;

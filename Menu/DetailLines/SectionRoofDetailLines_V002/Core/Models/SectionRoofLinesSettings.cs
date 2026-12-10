@@ -22,12 +22,15 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Models
         /// <summary>
         /// Schema version of this file. 1 = what tool 1.0.0 wrote; 2 = adds the per-side roof
         /// choices and <see cref="WallFace"/>; 3 = adds <see cref="SectionSource"/> and
-        /// <see cref="Grid"/>. An older file is read and migrated by <see cref="Normalize"/>, never
+        /// <see cref="Grid"/>; 4 = adds the structural-line settings (<see cref="DrawStructuralLines"/>,
+        /// <see cref="StructuralLineStyleName"/>, <see cref="StructuralTop"/>,
+        /// <see cref="StructuralLeft"/>, <see cref="StructuralRight"/>).
+        /// An older file is read and migrated by <see cref="Normalize"/>, never
         /// rejected.
         /// <para>
         /// 0 is the default of a fresh instance — which is what the settings service hands back when
         /// there is no file to read. <see cref="Normalize"/> raises it to the current version, so
-        /// anything that has been normalized reads as 3 and only an unread instance reads as 0.
+        /// anything that has been normalized reads as 4 and only an unread instance reads as 0.
         /// That is how the command tells "V002 has no settings yet" from "V002 has settings", and so
         /// whether to seed itself from V001's file.
         /// </para>
@@ -92,6 +95,22 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Models
         /// within tolerance), so a second run does not stack duplicates.</summary>
         public bool SkipExistingLines { get; set; } = true;
 
+        /// <summary>Draw the cut profile of ticked structural elements (linked walls, structural
+        /// columns, structural framing) on the chosen sides.</summary>
+        public bool DrawStructuralLines { get; set; } = true;
+
+        /// <summary>Line style for the structural element lines. Empty = the view's default.</summary>
+        public string StructuralLineStyleName { get; set; } = string.Empty;
+
+        /// <summary>Draw the top edges of a structural element's cut profile.</summary>
+        public bool StructuralTop { get; set; } = true;
+
+        /// <summary>Draw the left edges of a structural element's cut profile.</summary>
+        public bool StructuralLeft { get; set; } = true;
+
+        /// <summary>Draw the right edges of a structural element's cut profile.</summary>
+        public bool StructuralRight { get; set; } = true;
+
         /// <summary>Show every category in the element list, not only roofs and walls.</summary>
         public bool ShowAllCategories { get; set; } = true;
 
@@ -103,6 +122,16 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Models
             if (RoofBottom) sides.Add(ProfileSide.Bottom);
             if (RoofLeft) sides.Add(ProfileSide.Left);
             if (RoofRight) sides.Add(ProfileSide.Right);
+            return sides;
+        }
+
+        /// <summary>The sides of a structural element's cut profile to draw, as a set.</summary>
+        public System.Collections.Generic.HashSet<ProfileSide> StructuralSides()
+        {
+            var sides = new System.Collections.Generic.HashSet<ProfileSide>();
+            if (StructuralTop) sides.Add(ProfileSide.Top);
+            if (StructuralLeft) sides.Add(ProfileSide.Left);
+            if (StructuralRight) sides.Add(ProfileSide.Right);
             return sides;
         }
 
@@ -126,6 +155,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Models
             // defaults above stand — which are V001's own behaviour, the active sheet with placed
             // sections listed. Nothing to carry over, so the bump is all this step does.
             if (Version < 3) Version = 3;
+
+            // Version 3 has no structural settings; the defaults above stand.
+            if (Version < 4) Version = 4;
 
             if (!System.Enum.IsDefined(typeof(SectionSourceKind), SectionSource))
                 SectionSource = SectionSourceKind.ActiveSheet;
@@ -153,6 +185,11 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Models
                 WallFace = WallFaceChoice.NearerRoof;
 
             WallLineOnBothFaces = WallFace == WallFaceChoice.BothFaces;
+
+            StructuralLineStyleName ??= string.Empty;
+            if (DrawStructuralLines && !StructuralTop && !StructuralLeft && !StructuralRight)
+                StructuralTop = StructuralLeft = StructuralRight = true;
+
             return this;
         }
     }

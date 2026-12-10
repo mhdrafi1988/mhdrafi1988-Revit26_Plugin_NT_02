@@ -189,7 +189,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Services
                 CategoryName = categoryName,
                 FamilyName = FamilyNameOf(typeElement, categoryName),
                 TypeName = typeElement?.Name ?? SafeTypeName(element),
-                Role = RoleOf(element.Category),
+                Role = RoleOf(element.Category, source),
                 ViewKey = frame.View.Id.Value,
                 ViewName = frame.View.Name
             };
@@ -197,15 +197,19 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Services
 
         /// <summary>
         /// What the tool can do with an element of this category: trace a roof's cut profile, put a
-        /// line on a wall, or list it and nothing more.
+        /// line on a wall, trace a structural element's cut profile, or list it and nothing more.
+        /// Linked walls are treated as structural so their profile can be traced on selected sides.
         /// </summary>
-        public static ElementRole RoleOf(Category category)
+        public static ElementRole RoleOf(Category category, ElementSourceKind source = ElementSourceKind.Host)
         {
             if (category?.Id == null) return ElementRole.Listed;
             return (BuiltInCategory)category.Id.Value switch
             {
                 BuiltInCategory.OST_Roofs => ElementRole.Roof,
+                BuiltInCategory.OST_Walls when source == ElementSourceKind.Link => ElementRole.Structural,
                 BuiltInCategory.OST_Walls => ElementRole.Wall,
+                BuiltInCategory.OST_StructuralColumns => ElementRole.Structural,
+                BuiltInCategory.OST_StructuralFraming => ElementRole.Structural,
                 _ => ElementRole.Listed
             };
         }

@@ -59,8 +59,11 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Run
 
             GraphicsStyle roofStyle = SectionDetailLineWriter.FindStyle(doc, settings.RoofLineStyleName);
             GraphicsStyle wallStyle = SectionDetailLineWriter.FindStyle(doc, settings.WallLineStyleName);
+            GraphicsStyle structuralStyle = SectionDetailLineWriter.FindStyle(doc, settings.StructuralLineStyleName);
             WarnMissingStyle(report, settings.RoofLineStyleName, roofStyle, "roof");
             WarnMissingStyle(report, settings.WallLineStyleName, wallStyle, "wall");
+            WarnMissingStyle(report, settings.StructuralLineStyleName, structuralStyle, "structural");
+            HashSet<ProfileSide> structuralSides = settings.StructuralSides();
 
             Dictionary<long, LinkSource> links = ReadLinks(doc);
 
@@ -77,7 +80,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Run
                     {
                         ToolCancellation.CheckCurrent();
                         RunOneView(doc, viewKey, request, settings, links,
-                            roofStyle, wallStyle, roofSides, toleranceFeet, shortCurve, report);
+                            roofStyle, wallStyle, structuralStyle,
+                            roofSides, structuralSides, toleranceFeet, shortCurve, report);
                     }
 
                     ToolCancellation.CheckCurrent(); // last chance before the commit
@@ -113,7 +117,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Run
         private void RunOneView(
             Document doc, long viewKey, RunRequest request, SectionRoofLinesSettings settings,
             Dictionary<long, LinkSource> links, GraphicsStyle roofStyle, GraphicsStyle wallStyle,
-            HashSet<ProfileSide> roofSides, double toleranceFeet, double shortCurve, RunReport report)
+            GraphicsStyle structuralStyle, HashSet<ProfileSide> roofSides,
+            HashSet<ProfileSide> structuralSides, double toleranceFeet, double shortCurve, RunReport report)
         {
             if (doc.GetElement(new ElementId(viewKey)) is not ViewSection view)
             {
@@ -152,6 +157,10 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Run
                 ? ReadProfiles(doc, frame, rows, request.SelectedTypes, ElementRole.Wall, links, report)
                 : new List<CutProfile>();
 
+            List<CutProfile> structurals = settings.DrawStructuralLines
+                ? ReadProfiles(doc, frame, rows, request.SelectedTypes, ElementRole.Structural, links, report)
+                : new List<CutProfile>();
+
             var created = 0;
             var skippedExisting = 0;
             var failedHere = 0;
@@ -187,6 +196,19 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Run
                 report.ElementsSkipped += write.Failed;
             }
 
+            if (settings.DrawStructuralLines && structurals.Count > 0)
+            {
+                List<Curve> curves = _builder.BuildRoofCurves(frame, structurals, structuralSides, shortCurve,
+                    message => report.Details.Add(new LogEntry(LogLevel.Info, $"'{view.Name}': {message}")));
+                WriteResult write = _writer.Write(doc, view, curves, structuralStyle, settings.SkipExistingLines,
+                    message => report.Details.Add(new LogEntry(LogLevel.Warning, $"'{view.Name}': {message}")));
+                created += write.Created;
+                skippedExisting += write.SkippedExisting;
+                failedHere += write.Failed;
+                report.StructuralDrawn += structurals.Count;
+                report.ElementsSkipped += write.Failed;
+            }
+
             report.SectionsDone++;
             report.LinesCreated += created;
             report.LinesSkippedExisting += skippedExisting;
@@ -196,12 +218,14 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Run
                 LinesCreated = created,
                 RoofsCut = roofs.Count,
                 WallsCut = wallsDrawnHere,
+                StructuralCut = structurals.Count,
                 SkippedExisting = skippedExisting,
                 Skipped = failedHere
             };
 
             report.Details.Add(new LogEntry(created > 0 ? LogLevel.Success : LogLevel.Info,
-                $"'{view.Name}': {created} line(s) from {roofs.Count} roof(s) and {walls.Count} wall(s) cut here"
+                $"'{view.Name}': {created} line(s) from {roofs.Count} roof(s), {walls.Count} wall(s)"
+                + $" and {structurals.Count} structural element(s) cut here"
                 + (skippedExisting > 0 ? $"; {skippedExisting} already in the view" : string.Empty) + "."));
 
             foreach (LogEntry note in notes)
@@ -321,6 +345,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Run
             report.SectionsDone = 0;
             report.RoofsDrawn = 0;
             report.WallsDrawn = 0;
+            report.StructuralDrawn = 0;
             report.LinesCreated = 0;
             report.LinesSkippedExisting = 0;
             report.LinesByView.Clear();
