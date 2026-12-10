@@ -128,7 +128,7 @@ ToolWindowShell layout:
 
     <Grid x:Name="Root">
     <shell:ToolWindowShell Title="Section Roof Detail Lines"
-                           Subtitle="List the sections — this sheet, the whole model, or your selection — then draw the roofs' cut profile and a line on the walls beside them, in the sections themselves"
+                           Subtitle="List the sections — this sheet, the whole model, or your selection — then draw profiles of roofs, walls, columns and framing, and place text notes and hatches"
                            Version="{Binding Source={x:Static svc:ToolCatalog.SectionRoofDetailLinesV003}, Path=Version, StringFormat=v{0}}"
                            IsRunning="{Binding IsBusy}"
                            IsIndeterminate="True"
@@ -139,6 +139,8 @@ ToolWindowShell layout:
         <shell:ToolWindowShell.HeaderContent>
             <Grid Margin="0,0,0,8">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="6"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="6"/>
                     <ColumnDefinition Width="*"/>
@@ -173,12 +175,19 @@ ToolWindowShell layout:
                 </Border>
                 <Border Grid.Column="6" Style="{StaticResource MetricCard}">
                     <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Structural" Style="{StaticResource MetricLabel}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding StructuralTypesTicked}" Style="{StaticResource MetricNumber}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="columns &amp; framing ticked" Style="{StaticResource MetricUnit}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="8" Style="{StaticResource MetricCard}">
+                    <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="Elements" Style="{StaticResource MetricLabel}" HorizontalAlignment="Center"/>
                         <TextBlock Text="{Binding ElementCountText}" Style="{StaticResource MetricNumber}" HorizontalAlignment="Center"/>
                         <TextBlock Text="shown in the sections read" Style="{StaticResource MetricUnit}" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="8" Style="{StaticResource MetricCard}">
+                <Border Grid.Column="10" Style="{StaticResource MetricCard}">
                     <StackPanel HorizontalAlignment="Center">
                         <TextBlock Text="Lines" Style="{StaticResource MetricLabel}" HorizontalAlignment="Center"/>
                         <TextBlock Text="{Binding LinesCreatedText}" Style="{StaticResource MetricNumberSuccess}" HorizontalAlignment="Center"/>
@@ -434,9 +443,9 @@ ToolWindowShell layout:
                                 </Grid>
                             </DockPanel>
 
-                            <CheckBox Content="Show every category, not only roofs and walls" Margin="0,0,0,6"
+                            <CheckBox Content="Show every category, not only roofs, walls and structural" Margin="0,0,0,6"
                                       IsChecked="{Binding ShowAllCategories}"
-                                      ToolTip="The tool draws lines from roofs and walls only. Every other category is listed so you can read what the section shows."/>
+                                      ToolTip="The tool draws lines from roofs, walls, structural columns and framing. Every other category is listed so you can read what the section shows."/>
 
                             <TreeView ItemsSource="{Binding Sources}" MinHeight="300"
                                       shell:ShellBehaviors.MaxHeightRatio="0.58"
@@ -581,6 +590,73 @@ ToolWindowShell layout:
                             <CheckBox Content="Leave out lines the view already has" Margin="0,0,0,8"
                                       IsChecked="{Binding SkipExistingLines}"
                                       ToolTip="A line whose ends match one already in that view, in the same style, is not created again — so running the tool twice does not stack duplicates."/>
+
+                            <!-- ── Structural Lines ─────────────── -->
+                            <Separator Margin="0,4,0,8"/>
+                            <CheckBox Content="Structural columns &amp; framing — trace cut profile" Margin="0,0,0,2"
+                                      IsChecked="{Binding DrawStructuralLines}"
+                                      ToolTip="Draw the cut profile of structural columns and structural framing from both the host model and linked files."/>
+                            <StackPanel Margin="20,2,0,8" IsEnabled="{Binding DrawStructuralLines}">
+                                <TextBlock Text="Sides to draw" Style="{StaticResource FieldLabel}"/>
+                                <WrapPanel Margin="0,2,0,0">
+                                    <CheckBox Content="Top" Margin="0,0,12,2" IsChecked="{Binding StructuralTop}"
+                                              ToolTip="The edges that face up."/>
+                                    <CheckBox Content="Left" Margin="0,0,12,2" IsChecked="{Binding StructuralLeft}"
+                                              ToolTip="The edges that face left across the view."/>
+                                    <CheckBox Content="Right" Margin="0,0,0,2" IsChecked="{Binding StructuralRight}"
+                                              ToolTip="The edges that face right across the view."/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding StructuralSidesNote}" Style="{StaticResource HintText}" Margin="0,2,0,4" TextWrapping="Wrap"/>
+
+                                <TextBlock Text="Mode" Style="{StaticResource FieldLabel}" Margin="0,4,0,2"/>
+                                <WrapPanel Margin="0,0,0,2">
+                                    <RadioButton GroupName="StructuralMode" Style="{StaticResource ChipToggle}" Margin="0,0,6,4"
+                                                 Content="Independent"
+                                                 IsChecked="{Binding StructuralMode, Converter={StaticResource EnumMatch}, ConverterParameter=Independent}"
+                                                 ToolTip="Draw on any ticked structural element, whether or not it is near a roof."/>
+                                    <RadioButton GroupName="StructuralMode" Style="{StaticResource ChipToggle}" Margin="0,0,0,4"
+                                                 Content="Adjacent to roof"
+                                                 IsChecked="{Binding StructuralMode, Converter={StaticResource EnumMatch}, ConverterParameter=AdjacentToRoof}"
+                                                 ToolTip="Draw only when the structural element's cut profile is within the adjacency tolerance of a ticked roof's."/>
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource HintText}" Margin="0,0,0,0" TextWrapping="Wrap"
+                                           Text="Independent draws on any ticked element. Adjacent to roof draws only when near a ticked roof."/>
+                            </StackPanel>
+
+                            <!-- ── Annotations ──────────────────── -->
+                            <Separator Margin="0,4,0,8"/>
+                            <TextBlock Text="Annotations" Style="{StaticResource FieldLabel}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,6"/>
+
+                            <CheckBox Content="Place text notes" Margin="0,0,0,4"
+                                      IsChecked="{Binding PlaceTextNotes}"
+                                      ToolTip="Place up to 3 text notes near the top-left of each section view. The text is remembered across sessions."/>
+                            <StackPanel Margin="20,0,0,8" IsEnabled="{Binding PlaceTextNotes}">
+                                <TextBox Style="{StaticResource StyledTextInput}" Margin="0,0,0,4"
+                                         Text="{Binding TextNote1, UpdateSourceTrigger=PropertyChanged}"
+                                         Tag="Text note 1" MaxLength="500"
+                                         ToolTip="First text note. Leave empty to skip."/>
+                                <TextBox Style="{StaticResource StyledTextInput}" Margin="0,0,0,4"
+                                         Text="{Binding TextNote2, UpdateSourceTrigger=PropertyChanged}"
+                                         Tag="Text note 2" MaxLength="500"
+                                         ToolTip="Second text note. Leave empty to skip."/>
+                                <TextBox Style="{StaticResource StyledTextInput}" Margin="0,0,0,4"
+                                         Text="{Binding TextNote3, UpdateSourceTrigger=PropertyChanged}"
+                                         Tag="Text note 3" MaxLength="500"
+                                         ToolTip="Third text note. Leave empty to skip."/>
+                            </StackPanel>
+
+                            <CheckBox Content="Place filled regions (hatches)" Margin="0,0,0,4"
+                                      IsChecked="{Binding PlaceFilledRegions}"
+                                      ToolTip="Place two 100×100 mm filled regions side by side at the centre of each section view."/>
+                            <StackPanel Margin="20,0,0,8" IsEnabled="{Binding PlaceFilledRegions}">
+                                <TextBlock Text="Filled region type" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Margin="0,2,0,0"
+                                          Style="{StaticResource StandardComboBox}"
+                                          ItemsSource="{Binding FilledRegionTypeOptions}"
+                                          SelectedItem="{Binding FilledRegionTypeName}"
+                                          MaxDropDownHeight="260"
+                                          ToolTip="The filled region type for the two hatches. The choice is saved and reused next time."/>
+                            </StackPanel>
 
                             <Border Style="{StaticResource BaseCard}" Padding="10,8" Margin="0,2,0,0"
                                     Background="{StaticResource BrushBannerInfoBackground}"
