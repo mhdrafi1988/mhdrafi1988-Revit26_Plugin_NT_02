@@ -206,6 +206,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Services
             {
                 BuiltInCategory.OST_Roofs => ElementRole.Roof,
                 BuiltInCategory.OST_Walls => ElementRole.Wall,
+                BuiltInCategory.OST_StructuralColumns => ElementRole.StructuralColumn,
+                BuiltInCategory.OST_StructuralFraming => ElementRole.StructuralFraming,
                 _ => ElementRole.Listed
             };
         }

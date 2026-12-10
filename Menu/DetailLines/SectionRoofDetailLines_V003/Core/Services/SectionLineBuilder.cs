@@ -90,6 +90,18 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Services
             return curves;
         }
 
+        /// <summary>
+        /// <paramref name="profiles"/> as the curves to draw for structural columns/framing:
+        /// the same algorithm as roofs — trace the cut profile, filter by the chosen sides
+        /// (Top/Left/Right only), trim straight parts to the crop.
+        /// </summary>
+        public List<Curve> BuildStructuralCurves(
+            SectionFrame frame, IEnumerable<CutProfile> profiles,
+            ISet<ProfileSide> sides, double shortCurveFeet, Action<string> onSkipped)
+        {
+            return BuildRoofCurves(frame, profiles, sides, shortCurveFeet, onSkipped);
+        }
+
         /// <summary>How a side reads in the log.</summary>
         public static string SideWord(ProfileSide side) => side switch
         {
@@ -230,7 +242,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Services
         /// <paramref name="stopAt"/> — the answer is only ever compared against the adjacency
         /// tolerance, so there is nothing to gain from refining it below that.
         /// </summary>
-        private static double MinDistance(IEnumerable<XYZ> a, IReadOnlyCollection<XYZ> b, double stopAt)
+        internal static double MinDistance(IEnumerable<XYZ> a, IReadOnlyCollection<XYZ> b, double stopAt)
         {
             double best = double.MaxValue;
             foreach (XYZ pa in a)
