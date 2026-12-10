@@ -9,6 +9,18 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.15.1] — 2026-12-10
+
+### Fixed
+- **Creaser Adv 12.1.1 (V012/V011/V010)** — detail items were not placed when the plan view's
+  cut plane is offset from its associated level. The projection used the level elevation
+  (`GenLevel.Elevation`) instead of the view's actual plane (`Origin.Z`), so every line was
+  off-plane and Revit rejected all placements with "The line is not in the plane of view."
+
+**User notes**
+- Views whose cut plane sits at the level elevation were unaffected; the bug only appeared when the
+  view range places the cut plane above or below the level.
+
 ## [8.15.0] — 2026-12-09
 
 ### Added
