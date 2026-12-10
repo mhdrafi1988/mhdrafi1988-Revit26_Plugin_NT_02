@@ -16,6 +16,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.Converters
                 {
                     ElementRole.Roof => "cut profile",
                     ElementRole.Wall => "wall line",
+                    ElementRole.StructuralColumn => "structural",
+                    ElementRole.StructuralFraming => "structural",
                     _ => "listed"
                 }
                 : string.Empty;
@@ -35,6 +37,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.Converters
         private static readonly Brush RoofText = Frozen(0x2E, 0x7D, 0x4F);
         private static readonly Brush WallBack = Frozen(0xE6, 0xEE, 0xFB);
         private static readonly Brush WallText = Frozen(0x1F, 0x5F, 0xBF);
+        private static readonly Brush StructuralBack = Frozen(0xFD, 0xF0, 0xE5);
+        private static readonly Brush StructuralText = Frozen(0xAA, 0x5B, 0x1A);
         private static readonly Brush ListedBack = Frozen(0xEC, 0xEF, 0xF3);
         private static readonly Brush ListedText = Frozen(0x5B, 0x71, 0x85);
 
@@ -47,6 +51,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.Converters
             {
                 ElementRole.Roof => foreground ? RoofText : RoofBack,
                 ElementRole.Wall => foreground ? WallText : WallBack,
+                ElementRole.StructuralColumn => foreground ? StructuralText : StructuralBack,
+                ElementRole.StructuralFraming => foreground ? StructuralText : StructuralBack,
                 _ => foreground ? ListedText : ListedBack
             };
         }

@@ -63,7 +63,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.ViewModels
         {
             ElementRole.Roof => "Ticked: the whole cut profile of every one of these roofs is traced in each section that cuts it.",
             ElementRole.Wall => "Ticked: a vertical line is drawn on these walls where they stand next to a ticked roof's cut profile.",
-            _ => "Listed so you can see what the section shows. The tool draws lines from roofs and walls only."
+            ElementRole.StructuralColumn => "Ticked: cut profile traced on selected sides when structural lines are on.",
+            ElementRole.StructuralFraming => "Ticked: cut profile traced on selected sides when structural lines are on.",
+            _ => "Listed so you can see what the section shows. The tool draws lines from roofs, walls and structural elements only."
         };
 
         [ObservableProperty]

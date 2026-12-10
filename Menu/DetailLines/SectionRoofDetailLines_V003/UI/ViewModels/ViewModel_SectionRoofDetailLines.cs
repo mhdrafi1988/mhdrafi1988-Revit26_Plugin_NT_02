@@ -77,6 +77,17 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.ViewModels
             _adjacencyToleranceMm = _settings.AdjacencyToleranceMm;
             _skipExistingLines = _settings.SkipExistingLines;
             _showAllCategories = _settings.ShowAllCategories;
+            _drawStructuralLines = _settings.DrawStructuralLines;
+            _structuralTop = _settings.StructuralTop;
+            _structuralLeft = _settings.StructuralLeft;
+            _structuralRight = _settings.StructuralRight;
+            _structuralMode = _settings.StructuralMode;
+            _placeTextNotes = _settings.PlaceTextNotes;
+            _textNote1 = _settings.TextNote1 ?? string.Empty;
+            _textNote2 = _settings.TextNote2 ?? string.Empty;
+            _textNote3 = _settings.TextNote3 ?? string.Empty;
+            _placeFilledRegions = _settings.PlaceFilledRegions;
+            _filledRegionTypeName = _settings.FilledRegionTypeName ?? string.Empty;
             _sectionSource = (snapshot ?? new ModelSnapshot()).SectionSource;
 
             Apply(snapshot ?? new ModelSnapshot(), resetTicks: true);
@@ -202,6 +213,76 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.ViewModels
             }
         }
 
+        // ── V003: Structural lines ────────────────────────────────────────
+
+        /// <summary>Draw the cut profile of ticked structural columns and framing.</summary>
+        [ObservableProperty]
+        private bool _drawStructuralLines;
+
+        /// <summary>Draw the top edges of structural elements' cut profiles.</summary>
+        [ObservableProperty]
+        private bool _structuralTop = true;
+
+        /// <summary>Draw the left edges of structural elements' cut profiles.</summary>
+        [ObservableProperty]
+        private bool _structuralLeft = true;
+
+        /// <summary>Draw the right edges of structural elements' cut profiles.</summary>
+        [ObservableProperty]
+        private bool _structuralRight = true;
+
+        /// <summary>How structural lines relate to roofs.</summary>
+        [ObservableProperty]
+        private StructuralLineMode _structuralMode = StructuralLineMode.Independent;
+
+        /// <summary>The structural sides currently ticked, for the hint.</summary>
+        public string StructuralSidesNote
+        {
+            get
+            {
+                var sides = new List<string>();
+                if (StructuralTop) sides.Add("top");
+                if (StructuralLeft) sides.Add("left");
+                if (StructuralRight) sides.Add("right");
+                if (sides.Count == 3) return "Top, left and right edges.";
+                if (sides.Count == 0) return "No side chosen — all three are drawn instead.";
+                return "Only the " + string.Join(", ", sides) + " edge(s).";
+            }
+        }
+
+        // ── V003: Text notes ─────────────────────────────────────────────
+
+        /// <summary>Place three text notes in each ticked section.</summary>
+        [ObservableProperty]
+        private bool _placeTextNotes;
+
+        /// <summary>First free-form text note.</summary>
+        [ObservableProperty]
+        private string _textNote1 = string.Empty;
+
+        /// <summary>Second free-form text note.</summary>
+        [ObservableProperty]
+        private string _textNote2 = string.Empty;
+
+        /// <summary>Third free-form text note.</summary>
+        [ObservableProperty]
+        private string _textNote3 = string.Empty;
+
+        // ── V003: Filled regions ─────────────────────────────────────────
+
+        /// <summary>Place two 100 x 100 mm filled region hatches in each ticked section.</summary>
+        [ObservableProperty]
+        private bool _placeFilledRegions;
+
+        /// <summary>Name of the FilledRegionType to use.</summary>
+        [ObservableProperty]
+        private string _filledRegionTypeName = string.Empty;
+
+        /// <summary>Available FilledRegionType names in the project.</summary>
+        public ObservableCollection<string> FilledRegionTypeOptions { get; } = new();
+
+        // ──────────────────────────────────────────────────────────────────
+
         /// <summary>Leave out a line the view already has, so a second run does not duplicate it.</summary>
         [ObservableProperty]
         private bool _skipExistingLines = true;
@@ -217,6 +298,10 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.ViewModels
         /// <summary>Wall types ticked.</summary>
         [ObservableProperty]
         private int _wallTypesTicked;
+
+        /// <summary>Structural types ticked.</summary>
+        [ObservableProperty]
+        private int _structuralTypesTicked;
 
         /// <summary>Lines the last run created, as text — "—" before the first run.</summary>
         [ObservableProperty]
@@ -341,6 +426,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.ViewModels
         {
             ElementRole.Roof => "roof — cut profile traced when ticked",
             ElementRole.Wall => "wall — line drawn when ticked and next to a roof",
+            ElementRole.StructuralColumn => "structural column — cut profile traced when ticked",
+            ElementRole.StructuralFraming => "structural framing — cut profile traced when ticked",
             _ => "listed only"
         };
 
@@ -385,6 +472,27 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.ViewModels
 
         partial void OnDrawWallLinesChanged(bool value) => GuardAtLeastOnePart(roofChanged: false);
 
+        partial void OnStructuralTopChanged(bool value) => GuardAtLeastOneStructuralSide(nameof(StructuralTop));
+
+        partial void OnStructuralLeftChanged(bool value) => GuardAtLeastOneStructuralSide(nameof(StructuralLeft));
+
+        partial void OnStructuralRightChanged(bool value) => GuardAtLeastOneStructuralSide(nameof(StructuralRight));
+
+        private void GuardAtLeastOneStructuralSide(string justChanged)
+        {
+            if (StructuralTop || StructuralLeft || StructuralRight)
+            {
+                OnPropertyChanged(nameof(StructuralSidesNote));
+                return;
+            }
+            switch (justChanged)
+            {
+                case nameof(StructuralTop): StructuralTop = true; break;
+                case nameof(StructuralLeft): StructuralLeft = true; break;
+                default: StructuralRight = true; break;
+            }
+        }
+
         // Turning both parts off would make Create do nothing, so the other one comes back on.
         private void GuardAtLeastOnePart(bool roofChanged)
         {
@@ -409,6 +517,11 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.ViewModels
             WallLineStyleName = HasOption(_settings.WallLineStyleName) ? _settings.WallLineStyleName : string.Empty;
             OnPropertyChanged(nameof(RoofLineStylePick));
             OnPropertyChanged(nameof(WallLineStylePick));
+
+            FilledRegionTypeOptions.Clear();
+            foreach (string name in snapshot.FilledRegionTypeNames) FilledRegionTypeOptions.Add(name);
+            if (!string.IsNullOrEmpty(FilledRegionTypeName) && !FilledRegionTypeOptions.Contains(FilledRegionTypeName))
+                FilledRegionTypeName = FilledRegionTypeOptions.Count > 0 ? FilledRegionTypeOptions[0] : string.Empty;
 
             BuildTree(snapshot);
 
@@ -611,7 +724,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.ViewModels
         {
             ElementRole.Roof => 0,
             ElementRole.Wall => 1,
-            _ => 2
+            ElementRole.StructuralColumn => 2,
+            ElementRole.StructuralFraming => 3,
+            _ => 4
         };
 
         private void SetAllTypes(bool state) => Batched(() => SetAllTypesCore(state));
@@ -684,6 +799,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.ViewModels
                 .ToList();
             RoofTypesTicked = types.Count(t => t.Role == ElementRole.Roof);
             WallTypesTicked = types.Count(t => t.Role == ElementRole.Wall);
+            StructuralTypesTicked = types.Count(t =>
+                t.Role == ElementRole.StructuralColumn || t.Role == ElementRole.StructuralFraming);
 
             CreateCommand.NotifyCanExecuteChanged();
             RefreshCommand.NotifyCanExecuteChanged();
@@ -797,6 +914,17 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.UI.ViewModels
             _settings.WallFace = WallFace;
             _settings.SkipExistingLines = SkipExistingLines;
             _settings.ShowAllCategories = ShowAllCategories;
+            _settings.DrawStructuralLines = DrawStructuralLines;
+            _settings.StructuralTop = StructuralTop;
+            _settings.StructuralLeft = StructuralLeft;
+            _settings.StructuralRight = StructuralRight;
+            _settings.StructuralMode = StructuralMode;
+            _settings.PlaceTextNotes = PlaceTextNotes;
+            _settings.TextNote1 = TextNote1 ?? string.Empty;
+            _settings.TextNote2 = TextNote2 ?? string.Empty;
+            _settings.TextNote3 = TextNote3 ?? string.Empty;
+            _settings.PlaceFilledRegions = PlaceFilledRegions;
+            _settings.FilledRegionTypeName = FilledRegionTypeName ?? string.Empty;
 
             // ActiveViewOnly is a fallback the collector falls into, not a source to reopen on, so
             // the sheet is saved in its place.
