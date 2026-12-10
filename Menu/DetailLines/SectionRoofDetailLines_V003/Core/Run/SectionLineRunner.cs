@@ -152,10 +152,30 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Run
                 ? ReadProfiles(doc, frame, rows, request.SelectedTypes, ElementRole.Wall, links, report)
                 : new List<CutProfile>();
 
+            // ── Structural lines ──
+            HashSet<ProfileSide> structSides = settings.StructuralSides();
+            List<CutProfile> structuralProfiles = settings.DrawStructuralLines
+                ? ReadProfiles(doc, frame, rows, request.SelectedTypes, ElementRole.StructuralColumn, links, report)
+                    .Concat(ReadProfiles(doc, frame, rows, request.SelectedTypes, ElementRole.StructuralFraming, links, report))
+                    .ToList()
+                : new List<CutProfile>();
+
+            if (settings.DrawStructuralLines && settings.StructuralMode == StructuralLineMode.AdjacentToRoof
+                && roofsForAdjacency.Count > 0)
+            {
+                List<XYZ> roofPoints = roofsForAdjacency.SelectMany(p => p.Points).ToList();
+                structuralProfiles = structuralProfiles
+                    .Where(p => SectionLineBuilder.MinDistance(p.Points, roofPoints, toleranceFeet) <= toleranceFeet)
+                    .ToList();
+            }
+
             var created = 0;
             var skippedExisting = 0;
             var failedHere = 0;
             var wallsDrawnHere = 0;
+            var structuralDrawnHere = 0;
+            var textNotesHere = 0;
+            var filledRegionsHere = 0;
 
             if (settings.DrawRoofProfile && roofs.Count > 0)
             {
@@ -187,6 +207,39 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Run
                 report.ElementsSkipped += write.Failed;
             }
 
+            if (settings.DrawStructuralLines && structuralProfiles.Count > 0)
+            {
+                List<Curve> curves = _builder.BuildStructuralCurves(frame, structuralProfiles, structSides, shortCurve,
+                    message => report.Details.Add(new LogEntry(LogLevel.Info, $"'{view.Name}': {message}")));
+                WriteResult write = _writer.Write(doc, view, curves, wallStyle, settings.SkipExistingLines,
+                    message => report.Details.Add(new LogEntry(LogLevel.Warning, $"'{view.Name}': {message}")));
+                created += write.Created;
+                skippedExisting += write.SkippedExisting;
+                failedHere += write.Failed;
+                structuralDrawnHere = structuralProfiles.Count;
+                report.StructuralDrawn += structuralProfiles.Count;
+                report.ElementsSkipped += write.Failed;
+            }
+
+            if (settings.PlaceTextNotes)
+            {
+                var textWriter = new TextNoteWriter();
+                int tn = textWriter.Write(doc, view, frame,
+                    new[] { settings.TextNote1, settings.TextNote2, settings.TextNote3 },
+                    message => report.Details.Add(new LogEntry(LogLevel.Warning, $"'{view.Name}': {message}")));
+                textNotesHere = tn;
+                report.TextNotesCreated += tn;
+            }
+
+            if (settings.PlaceFilledRegions)
+            {
+                var regionWriter = new FilledRegionWriter();
+                int fr = regionWriter.Write(doc, view, frame, settings.FilledRegionTypeName,
+                    message => report.Details.Add(new LogEntry(LogLevel.Warning, $"'{view.Name}': {message}")));
+                filledRegionsHere = fr;
+                report.FilledRegionsCreated += fr;
+            }
+
             report.SectionsDone++;
             report.LinesCreated += created;
             report.LinesSkippedExisting += skippedExisting;
@@ -196,12 +249,19 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Run
                 LinesCreated = created,
                 RoofsCut = roofs.Count,
                 WallsCut = wallsDrawnHere,
+                StructuralCut = structuralDrawnHere,
+                TextNotesCreated = textNotesHere,
+                FilledRegionsCreated = filledRegionsHere,
                 SkippedExisting = skippedExisting,
                 Skipped = failedHere
             };
 
-            report.Details.Add(new LogEntry(created > 0 ? LogLevel.Success : LogLevel.Info,
-                $"'{view.Name}': {created} line(s) from {roofs.Count} roof(s) and {walls.Count} wall(s) cut here"
+            report.Details.Add(new LogEntry(created > 0 || textNotesHere > 0 || filledRegionsHere > 0
+                    ? LogLevel.Success : LogLevel.Info,
+                $"'{view.Name}': {created} line(s) from {roofs.Count} roof(s), {walls.Count} wall(s), "
+                + $"{structuralProfiles.Count} structural element(s)"
+                + (textNotesHere > 0 ? $"; {textNotesHere} text note(s)" : string.Empty)
+                + (filledRegionsHere > 0 ? $"; {filledRegionsHere} filled region(s)" : string.Empty)
                 + (skippedExisting > 0 ? $"; {skippedExisting} already in the view" : string.Empty) + "."));
 
             foreach (LogEntry note in notes)
@@ -321,6 +381,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Run
             report.SectionsDone = 0;
             report.RoofsDrawn = 0;
             report.WallsDrawn = 0;
+            report.StructuralDrawn = 0;
+            report.TextNotesCreated = 0;
+            report.FilledRegionsCreated = 0;
             report.LinesCreated = 0;
             report.LinesSkippedExisting = 0;
             report.LinesByView.Clear();

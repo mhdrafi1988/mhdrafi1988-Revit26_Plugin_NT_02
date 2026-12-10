@@ -159,6 +159,15 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Models
         /// <summary>Walls that got a line.</summary>
         public int WallsDrawn { get; set; }
 
+        /// <summary>Structural columns/framing whose cut profile was traced.</summary>
+        public int StructuralDrawn { get; set; }
+
+        /// <summary>Text notes created across all sections.</summary>
+        public int TextNotesCreated { get; set; }
+
+        /// <summary>Filled regions created across all sections.</summary>
+        public int FilledRegionsCreated { get; set; }
+
         /// <summary>Detail lines created.</summary>
         public int LinesCreated { get; set; }
 
@@ -192,6 +201,15 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Models
 
         /// <summary>Walls that got a line here.</summary>
         public int WallsCut { get; set; }
+
+        /// <summary>Structural elements that got lines here.</summary>
+        public int StructuralCut { get; set; }
+
+        /// <summary>Text notes created in this view.</summary>
+        public int TextNotesCreated { get; set; }
+
+        /// <summary>Filled regions created in this view.</summary>
+        public int FilledRegionsCreated { get; set; }
 
         /// <summary>Lines left out because this view already had the same line.</summary>
         public int SkippedExisting { get; set; }
