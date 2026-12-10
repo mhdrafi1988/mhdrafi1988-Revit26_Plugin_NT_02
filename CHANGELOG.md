@@ -9,6 +9,26 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.16.0] — 2026-12-10
+
+### Added
+- **Section Roof Detail Lines 2.1.0 (V002)** — structural element support:
+  - **Linked walls** get their cut profile traced on user-selected sides (top, left, right), using
+    a dedicated line style. Host walls keep their existing adjacency-based behaviour.
+  - **Structural columns** (`OST_StructuralColumns`) and **structural framing**
+    (`OST_StructuralFraming`) get the same profile-tracing treatment.
+  - New "Structural" section in the right panel: per-side checkboxes (top/left/right) and a
+    separate line style picker.
+  - Structural types appear in the element tree with an orange "structural" chip and can be
+    ticked independently.
+  - Settings file migrated to version 4; older settings load without loss.
+
+**User notes**
+- Structural drawing is on by default (all three sides). To keep the old behaviour, untick
+  "Structural — trace the cut profile".
+- The structural line style defaults to the view's default; pick a named style to tell the lines
+  apart from roof and wall lines.
+
 ## [8.15.0] — 2026-12-09
 
 ### Added

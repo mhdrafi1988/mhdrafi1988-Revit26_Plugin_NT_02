@@ -64,6 +64,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
             _documentTitle = uiApp.ActiveUIDocument?.Document?.Title ?? string.Empty;
             RoofLineStyleView = new ListCollectionView(LineStyleOptions);
             WallLineStyleView = new ListCollectionView(LineStyleOptions);
+            StructuralLineStyleView = new ListCollectionView(LineStyleOptions);
             SectionsView = new ListCollectionView(Sections);
             State = _settings.Grid;
 
@@ -75,6 +76,10 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
             _wallFace = _settings.WallFace;
             _drawWallLines = _settings.DrawWallLines;
             _adjacencyToleranceMm = _settings.AdjacencyToleranceMm;
+            _drawStructuralLines = _settings.DrawStructuralLines;
+            _structuralTop = _settings.StructuralTop;
+            _structuralLeft = _settings.StructuralLeft;
+            _structuralRight = _settings.StructuralRight;
             _skipExistingLines = _settings.SkipExistingLines;
             _showAllCategories = _settings.ShowAllCategories;
             _sectionSource = (snapshot ?? new ModelSnapshot()).SectionSource;
@@ -97,6 +102,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
         /// <summary>The wall picker's own view of <see cref="LineStyleOptions"/>.</summary>
         public ListCollectionView WallLineStyleView { get; }
 
+        /// <summary>The structural picker's own view of <see cref="LineStyleOptions"/>.</summary>
+        public ListCollectionView StructuralLineStyleView { get; }
+
         /// <summary>
         /// The roof picker's choice. A <c>null</c> from the picker — WPF sends one while the chosen
         /// style is filtered out of the list — is ignored, so typing never loses the choice.
@@ -112,6 +120,13 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
         {
             get => FindOption(WallLineStyleName);
             set { if (value != null) WallLineStyleName = value.Name; }
+        }
+
+        /// <summary>The structural picker's choice; ignores <c>null</c> as <see cref="RoofLineStylePick"/> does.</summary>
+        public LineStyleOption StructuralLineStylePick
+        {
+            get => FindOption(StructuralLineStyleName);
+            set { if (value != null) StructuralLineStyleName = value.Name; }
         }
 
         /// <summary>
@@ -182,6 +197,41 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
         [ObservableProperty]
         private double _adjacencyToleranceMm = 50.0;
 
+        /// <summary>Trace the cut profile of structural elements (linked walls, columns, framing).</summary>
+        [ObservableProperty]
+        private bool _drawStructuralLines = true;
+
+        /// <summary>Line style for the structural lines; empty = the view's default.</summary>
+        [ObservableProperty]
+        private string _structuralLineStyleName = string.Empty;
+
+        /// <summary>Draw the structural edges that face up.</summary>
+        [ObservableProperty]
+        private bool _structuralTop = true;
+
+        /// <summary>Draw the structural edges that face left.</summary>
+        [ObservableProperty]
+        private bool _structuralLeft = true;
+
+        /// <summary>Draw the structural edges that face right.</summary>
+        [ObservableProperty]
+        private bool _structuralRight = true;
+
+        /// <summary>The sides of a structural element's profile currently ticked.</summary>
+        public string StructuralSidesNote
+        {
+            get
+            {
+                var sides = new List<string>();
+                if (StructuralTop) sides.Add("top");
+                if (StructuralLeft) sides.Add("left");
+                if (StructuralRight) sides.Add("right");
+                if (sides.Count == 3) return "Top, left and right edges.";
+                if (sides.Count == 0) return "No side chosen — all three are drawn instead.";
+                return "Only the " + string.Join(", ", sides) + " edge(s).";
+            }
+        }
+
         /// <summary>Which face of an adjacent wall gets a line.</summary>
         [ObservableProperty]
         private WallFaceChoice _wallFace = WallFaceChoice.NearerRoof;
@@ -217,6 +267,10 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
         /// <summary>Wall types ticked.</summary>
         [ObservableProperty]
         private int _wallTypesTicked;
+
+        /// <summary>Structural types ticked.</summary>
+        [ObservableProperty]
+        private int _structuralTypesTicked;
 
         /// <summary>Lines the last run created, as text — "—" before the first run.</summary>
         [ObservableProperty]
@@ -341,6 +395,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
         {
             ElementRole.Roof => "roof — cut profile traced when ticked",
             ElementRole.Wall => "wall — line drawn when ticked and next to a roof",
+            ElementRole.Structural => "structural — cut profile traced on selected sides when ticked",
             _ => "listed only"
         };
 
@@ -351,6 +406,32 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
         partial void OnRoofLineStyleNameChanged(string value) => OnPropertyChanged(nameof(RoofLineStylePick));
 
         partial void OnWallLineStyleNameChanged(string value) => OnPropertyChanged(nameof(WallLineStylePick));
+
+        partial void OnStructuralLineStyleNameChanged(string value) => OnPropertyChanged(nameof(StructuralLineStylePick));
+
+        partial void OnDrawStructuralLinesChanged(bool value) => OnPropertyChanged(nameof(StructuralSidesNote));
+
+        partial void OnStructuralTopChanged(bool value) => GuardAtLeastOneStructuralSide(nameof(StructuralTop));
+
+        partial void OnStructuralLeftChanged(bool value) => GuardAtLeastOneStructuralSide(nameof(StructuralLeft));
+
+        partial void OnStructuralRightChanged(bool value) => GuardAtLeastOneStructuralSide(nameof(StructuralRight));
+
+        private void GuardAtLeastOneStructuralSide(string justChanged)
+        {
+            if (StructuralTop || StructuralLeft || StructuralRight)
+            {
+                OnPropertyChanged(nameof(StructuralSidesNote));
+                return;
+            }
+
+            switch (justChanged)
+            {
+                case nameof(StructuralTop): StructuralTop = true; break;
+                case nameof(StructuralLeft): StructuralLeft = true; break;
+                default: StructuralRight = true; break;
+            }
+        }
 
         partial void OnShowAllCategoriesChanged(bool value) => ApplyFilters();
 
@@ -407,8 +488,10 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
 
             RoofLineStyleName = HasOption(_settings.RoofLineStyleName) ? _settings.RoofLineStyleName : string.Empty;
             WallLineStyleName = HasOption(_settings.WallLineStyleName) ? _settings.WallLineStyleName : string.Empty;
+            StructuralLineStyleName = HasOption(_settings.StructuralLineStyleName) ? _settings.StructuralLineStyleName : string.Empty;
             OnPropertyChanged(nameof(RoofLineStylePick));
             OnPropertyChanged(nameof(WallLineStylePick));
+            OnPropertyChanged(nameof(StructuralLineStylePick));
 
             BuildTree(snapshot);
 
@@ -611,7 +694,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
         {
             ElementRole.Roof => 0,
             ElementRole.Wall => 1,
-            _ => 2
+            ElementRole.Structural => 2,
+            _ => 3
         };
 
         private void SetAllTypes(bool state) => Batched(() => SetAllTypesCore(state));
@@ -684,6 +768,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
                 .ToList();
             RoofTypesTicked = types.Count(t => t.Role == ElementRole.Roof);
             WallTypesTicked = types.Count(t => t.Role == ElementRole.Wall);
+            StructuralTypesTicked = types.Count(t => t.Role == ElementRole.Structural);
 
             CreateCommand.NotifyCanExecuteChanged();
             RefreshCommand.NotifyCanExecuteChanged();
@@ -795,6 +880,11 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
             _settings.RoofLeft = RoofLeft;
             _settings.RoofRight = RoofRight;
             _settings.WallFace = WallFace;
+            _settings.DrawStructuralLines = DrawStructuralLines;
+            _settings.StructuralLineStyleName = StructuralLineStyleName ?? string.Empty;
+            _settings.StructuralTop = StructuralTop;
+            _settings.StructuralLeft = StructuralLeft;
+            _settings.StructuralRight = StructuralRight;
             _settings.SkipExistingLines = SkipExistingLines;
             _settings.ShowAllCategories = ShowAllCategories;
 

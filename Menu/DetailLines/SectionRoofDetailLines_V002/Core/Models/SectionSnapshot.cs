@@ -43,6 +43,10 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Models
         /// <summary>Walls visible in this section; null until the elements have been read.</summary>
         public int? WallCount { get; set; }
 
+        /// <summary>Structural elements (linked walls, columns, framing) visible in this section;
+        /// null until the elements have been read.</summary>
+        public int? StructuralCount { get; set; }
+
         /// <summary>
         /// Every element visible in this section, or null when the elements have not been read yet.
         /// <para>
@@ -83,6 +87,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Models
             LockReason = LockReason,
             RoofCount = RoofCount,
             WallCount = WallCount,
+            StructuralCount = StructuralCount,
             ElementCount = ElementCount
         };
     }
@@ -159,6 +164,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Models
         /// <summary>Walls that got a line.</summary>
         public int WallsDrawn { get; set; }
 
+        /// <summary>Structural elements whose cut profile was traced.</summary>
+        public int StructuralDrawn { get; set; }
+
         /// <summary>Detail lines created.</summary>
         public int LinesCreated { get; set; }
 
@@ -192,6 +200,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Models
 
         /// <summary>Walls that got a line here.</summary>
         public int WallsCut { get; set; }
+
+        /// <summary>Structural elements whose cut profile was traced here.</summary>
+        public int StructuralCut { get; set; }
 
         /// <summary>Lines left out because this view already had the same line.</summary>
         public int SkippedExisting { get; set; }

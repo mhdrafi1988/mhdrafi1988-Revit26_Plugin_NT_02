@@ -65,6 +65,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Grid
         /// <summary>Walls this section cuts; null until the elements have been read.</summary>
         public int? WallCount { get; set; }
 
+        /// <summary>Structural elements (linked walls, columns, framing) this section cuts; null until read.</summary>
+        public int? StructuralCount { get; set; }
+
         /// <summary>Elements this section shows; null until the elements have been read.</summary>
         public int? ElementCount { get; set; }
 
@@ -76,6 +79,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Grid
 
         /// <summary>Walls the last run drew a line on here; null before any run.</summary>
         public int? WallsCut { get; set; }
+
+        /// <summary>Structural elements the last run traced here; null before any run.</summary>
+        public int? StructuralCut { get; set; }
 
         /// <summary>Elements the last run could not use here; null before any run.</summary>
         public int? Skipped { get; set; }
@@ -119,7 +125,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Grid
 
         /// <summary>"2 roof(s), 3 wall(s)", or an em dash while the elements have not been read.</summary>
         public string ElementsText => ElementsRead
-            ? $"{RoofCount ?? 0} roof(s), {WallCount ?? 0} wall(s)"
+            ? $"{RoofCount ?? 0} roof(s), {WallCount ?? 0} wall(s), {StructuralCount ?? 0} structural"
             : "—";
 
         /// <summary>What the last run did here, or empty before any run.</summary>
@@ -128,7 +134,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Core.Grid
             get
             {
                 if (!HasResult) return string.Empty;
-                string text = $"{LinesDrawn} line(s) · {RoofsCut ?? 0} roof(s), {WallsCut ?? 0} wall(s)";
+                string text = $"{LinesDrawn} line(s) · {RoofsCut ?? 0} roof(s), {WallsCut ?? 0} wall(s), {StructuralCut ?? 0} structural";
                 if ((SkippedExisting ?? 0) > 0) text += $" · {SkippedExisting} already there";
                 if ((Skipped ?? 0) > 0) text += $" · {Skipped} skipped";
                 return text;

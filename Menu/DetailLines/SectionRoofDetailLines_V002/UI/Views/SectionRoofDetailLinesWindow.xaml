@@ -578,6 +578,27 @@ ToolWindowShell layout:
                                              ToolTip="Only the rightmost face across the view, whichever side the roof is on."/>
                             </WrapPanel>
 
+                            <CheckBox Content="Structural — trace the cut profile" Margin="0,4,0,2"
+                                      IsChecked="{Binding DrawStructuralLines}"
+                                      ToolTip="Linked walls, structural columns and structural framing: the cut profile is traced on the sides you pick."/>
+                            <StackPanel Margin="20,2,0,8" IsEnabled="{Binding DrawStructuralLines}">
+                                <TextBlock Text="Sides to draw" Style="{StaticResource FieldLabel}"/>
+                                <WrapPanel Margin="0,2,0,0">
+                                    <CheckBox Content="Top" Margin="0,0,12,2" IsChecked="{Binding StructuralTop}"
+                                              ToolTip="The edges that face up."/>
+                                    <CheckBox Content="Left" Margin="0,0,12,2" IsChecked="{Binding StructuralLeft}"
+                                              ToolTip="The edges that face left across the view."/>
+                                    <CheckBox Content="Right" Margin="0,0,0,2" IsChecked="{Binding StructuralRight}"
+                                              ToolTip="The edges that face right across the view."/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding StructuralSidesNote}" Style="{StaticResource HintText}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <TextBlock Text="Structural line style" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox Style="{StaticResource StylePicker}"
+                                      ItemsSource="{Binding StructuralLineStyleView}"
+                                      SelectedItem="{Binding StructuralLineStylePick}"/>
+
                             <CheckBox Content="Leave out lines the view already has" Margin="0,0,0,8"
                                       IsChecked="{Binding SkipExistingLines}"
                                       ToolTip="A line whose ends match one already in that view, in the same style, is not created again — so running the tool twice does not stack duplicates."/>

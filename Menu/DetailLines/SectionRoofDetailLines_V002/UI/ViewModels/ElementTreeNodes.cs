@@ -55,7 +55,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
             ? $"{InstanceCount} in 1 section"
             : $"{InstanceCount} in {SectionCount} sections";
 
-        /// <summary>True when this type can be ticked — roofs and walls only.</summary>
+        /// <summary>True when this type can be ticked — roofs, walls and structural elements.</summary>
         public bool IsSelectable => Role != ElementRole.Listed;
 
         /// <summary>Hover text: what a tick does, or why there is none.</summary>
@@ -63,7 +63,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V002.UI.ViewModels
         {
             ElementRole.Roof => "Ticked: the whole cut profile of every one of these roofs is traced in each section that cuts it.",
             ElementRole.Wall => "Ticked: a vertical line is drawn on these walls where they stand next to a ticked roof's cut profile.",
-            _ => "Listed so you can see what the section shows. The tool draws lines from roofs and walls only."
+            ElementRole.Structural => "Ticked: the cut profile of these structural elements is traced on the selected sides.",
+            _ => "Listed so you can see what the section shows. The tool draws lines from roofs, walls and structural elements."
         };
 
         [ObservableProperty]
