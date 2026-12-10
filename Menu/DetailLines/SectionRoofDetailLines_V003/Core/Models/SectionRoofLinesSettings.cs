@@ -4,9 +4,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Models
 {
     /// <summary>
     /// What the window remembers between runs, saved to
-    /// %AppData%\Revit26_Plugin_Revised\SectionRoofDetailLines\settings_v002.json — its own file in
-    /// the folder V001 uses, so the two versions can be run side by side without overwriting each
-    /// other's choices. On first run V002 reads V001's settings.json to seed itself.
+    /// %AppData%\Revit26_Plugin_Revised\SectionRoofDetailLines\settings_v003.json — its own file in
+    /// the folder V001/V002 use, so versions can be run side by side without overwriting each
+    /// other's choices. On first run V003 reads V002's settings_v002.json to seed itself.
     /// <para>
     /// <see cref="Version"/> is written so a later release can read an older file and migrate it;
     /// <see cref="Normalize"/> brings any out-of-range or missing value back to a usable default,
@@ -95,6 +95,51 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Models
         /// <summary>Show every category in the element list, not only roofs and walls.</summary>
         public bool ShowAllCategories { get; set; } = true;
 
+        // ── V003 fields ──────────────────────────────────────────────────
+
+        /// <summary>Draw the cut profile of ticked structural columns and framing.</summary>
+        public bool DrawStructuralLines { get; set; }
+
+        /// <summary>Draw the top edges of structural elements' cut profiles.</summary>
+        public bool StructuralTop { get; set; } = true;
+
+        /// <summary>Draw the left edges of structural elements' cut profiles.</summary>
+        public bool StructuralLeft { get; set; } = true;
+
+        /// <summary>Draw the right edges of structural elements' cut profiles.</summary>
+        public bool StructuralRight { get; set; } = true;
+
+        /// <summary>How structural lines relate to roofs.</summary>
+        public StructuralLineMode StructuralMode { get; set; } = StructuralLineMode.Independent;
+
+        /// <summary>First free-form text note to place in each ticked section.</summary>
+        public string TextNote1 { get; set; } = string.Empty;
+
+        /// <summary>Second free-form text note.</summary>
+        public string TextNote2 { get; set; } = string.Empty;
+
+        /// <summary>Third free-form text note.</summary>
+        public string TextNote3 { get; set; } = string.Empty;
+
+        /// <summary>Name of the <c>FilledRegionType</c> used for the two hatches.</summary>
+        public string FilledRegionTypeName { get; set; } = string.Empty;
+
+        /// <summary>Place three text notes in each ticked section.</summary>
+        public bool PlaceTextNotes { get; set; }
+
+        /// <summary>Place two 100 x 100 mm filled region hatches in each ticked section.</summary>
+        public bool PlaceFilledRegions { get; set; }
+
+        /// <summary>The sides of a structural element's cut profile to draw, as a set.</summary>
+        public System.Collections.Generic.HashSet<ProfileSide> StructuralSides()
+        {
+            var sides = new System.Collections.Generic.HashSet<ProfileSide>();
+            if (StructuralTop) sides.Add(ProfileSide.Top);
+            if (StructuralLeft) sides.Add(ProfileSide.Left);
+            if (StructuralRight) sides.Add(ProfileSide.Right);
+            return sides;
+        }
+
         /// <summary>The sides of a roof's cut profile to draw, as a set.</summary>
         public System.Collections.Generic.HashSet<ProfileSide> RoofSides()
         {
@@ -127,6 +172,13 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Models
             // sections listed. Nothing to carry over, so the bump is all this step does.
             if (Version < 3) Version = 3;
 
+            if (Version < 4)
+            {
+                if (DrawStructuralLines && !StructuralTop && !StructuralLeft && !StructuralRight)
+                    StructuralTop = StructuralLeft = StructuralRight = true;
+                Version = 4;
+            }
+
             if (!System.Enum.IsDefined(typeof(SectionSourceKind), SectionSource))
                 SectionSource = SectionSourceKind.ActiveSheet;
 
@@ -153,6 +205,13 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Models
                 WallFace = WallFaceChoice.NearerRoof;
 
             WallLineOnBothFaces = WallFace == WallFaceChoice.BothFaces;
+
+            if (!System.Enum.IsDefined(typeof(StructuralLineMode), StructuralMode))
+                StructuralMode = StructuralLineMode.Independent;
+            TextNote1 ??= string.Empty;
+            TextNote2 ??= string.Empty;
+            TextNote3 ??= string.Empty;
+            FilledRegionTypeName ??= string.Empty;
             return this;
         }
     }

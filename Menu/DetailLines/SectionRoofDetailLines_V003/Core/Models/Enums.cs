@@ -25,7 +25,13 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Models
 
         /// <summary>Walls: one vertical line over the wall's visible height, when the wall is
         /// adjacent to a ticked roof's cut profile.</summary>
-        Wall
+        Wall,
+
+        /// <summary>Structural columns: cut profile traced by side.</summary>
+        StructuralColumn,
+
+        /// <summary>Structural framing: cut profile traced by side.</summary>
+        StructuralFraming
     }
 
     /// <summary>
@@ -95,5 +101,18 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Core.Models
 
         /// <summary>The active section view alone, because it is on no sheet.</summary>
         ActiveViewOnly
+    }
+
+    /// <summary>
+    /// How structural column/framing lines relate to roofs: independently, or only when
+    /// adjacent to a ticked roof's cut profile.
+    /// </summary>
+    public enum StructuralLineMode
+    {
+        /// <summary>Draw on any ticked structural element, regardless of roof proximity.</summary>
+        Independent,
+
+        /// <summary>Draw only when the structural element is adjacent to a ticked roof.</summary>
+        AdjacentToRoof
     }
 }
