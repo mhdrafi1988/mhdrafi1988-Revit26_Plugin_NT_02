@@ -9,6 +9,16 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.16.0] — 2026-12-10
+
+### Added
+- **Section Roof Detail Lines V003 (3.0.0)** — structural column and structural framing cut profile
+  tracing with per-side control (top, left, right), Independent or Adjacent-to-roof mode toggle,
+  3 free-form text note annotations placed near the top-left of each section, 2 filled region hatches
+  (100 x 100 mm, user-selected type saved for reuse) placed side by side at the centre, and annotation
+  collision avoidance that nudges new items away from existing ones. Reads from both the host model and
+  linked files. Settings migrate from V002 automatically.
+
 ## [8.15.1] — 2026-12-10
 
 ### Fixed
