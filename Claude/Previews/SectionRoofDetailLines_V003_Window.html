@@ -1,0 +1,268 @@
+<title>Section Roof Detail Lines V003</title>
+<!--
+  Tool: Section Roof Detail Lines V003 (3.0.0)
+  Plugin: 8.16.0
+  XAML: Menu/DetailLines/SectionRoofDetailLines_V003/UI/Views/SectionRoofDetailLinesWindow.xaml
+  Artifact: https://claude.ai/artifact/G7orzDonTphwYrHpXtf2FJ
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Section Roof Detail Lines V003 Revit plugin window preview. A WPF tool window mock-up showing structural column and framing profile tracing, text note annotations, filled region hatches, and collision avoidance controls. Six header metric cards, element tree with structural roles, and right-panel settings.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* SloperPro tokens from SharedStyles.xaml */
+    --bg: #FFFFFF;
+    --bg-card: #FAFBFC;
+    --bg-header: #1B2A4A;
+    --text-primary: #1A1D23;
+    --text-secondary: #5B7185;
+    --text-tertiary: #8A99A8;
+    --accent: #2563EB;
+    --success: #16A34A;
+    --success-soft: #E6F4EC;
+    --success-text: #2E7D4F;
+    --info-soft: #E6EEFB;
+    --info-text: #1F5FBF;
+    --warn-soft: #FDF0E5;
+    --warn-text: #AA5B1A;
+    --separator: #E2E8F0;
+    --radius: 8px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    /* layout as one-line comment: navy header, metric cards, two-column body, right panel settings */
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #1A1D23; --bg-card: #242830; --text-primary: #E8ECF0;
+    --text-secondary: #8A99A8; --text-tertiary: #5B7185;
+    --separator: #333840; --success-soft: #1A3328; --info-soft: #1A2540;
+    --warn-soft: #2A2018;
+  }}
+  :root[data-theme="dark"] {
+    --bg: #1A1D23; --bg-card: #242830; --text-primary: #E8ECF0;
+    --text-secondary: #8A99A8; --text-tertiary: #5B7185;
+    --separator: #333840; --success-soft: #1A3328; --info-soft: #1A2540;
+    --warn-soft: #2A2018; color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text-primary); padding: 16px; line-height: 1.5; }
+  .window { max-width: 1360px; margin: 0 auto; border: 1px solid var(--separator); border-radius: var(--radius); overflow: hidden; }
+
+  /* Header bar */
+  .header { background: var(--bg-header); color: #fff; padding: 16px 20px; }
+  .header h1 { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .header .sub { font-size: 12px; opacity: .7; }
+  .header .ver { float: right; font-size: 11px; background: rgba(255,255,255,.15); padding: 2px 8px; border-radius: 10px; margin-top: 2px; }
+
+  /* Metric cards */
+  .metrics { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 12px 16px; background: var(--bg); }
+  .metric { background: var(--bg-card); border: 1px solid var(--separator); border-radius: 6px; padding: 10px; text-align: center; }
+  .metric .label { font-size: 10px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .5px; }
+  .metric .num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .metric .num.accent { color: var(--accent); }
+  .metric .num.success { color: var(--success); }
+  .metric .unit { font-size: 10px; color: var(--text-tertiary); }
+
+  /* Body */
+  .body { display: grid; grid-template-columns: 1fr 300px; gap: 12px; padding: 0 16px 16px; background: var(--bg); }
+  @media (max-width: 700px) { .body { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(3, 1fr); } }
+
+  /* Cards */
+  .card { background: var(--bg-card); border: 1px solid var(--separator); border-radius: var(--radius); padding: 14px 16px; }
+  .card h2 { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .card h3 { font-size: 12px; font-weight: 600; margin: 10px 0 6px; color: var(--text-primary); }
+
+  /* NEW tag */
+  .tag-new { display: inline-block; background: var(--success-soft); color: var(--success-text); font-size: 9px; font-weight: 700;
+    padding: 1px 6px; border-radius: 8px; margin-left: 6px; vertical-align: middle; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* Role chips */
+  .chip { display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 8px; }
+  .chip-roof { background: var(--success-soft); color: var(--success-text); }
+  .chip-wall { background: var(--info-soft); color: var(--info-text); }
+  .chip-structural { background: var(--warn-soft); color: var(--warn-text); }
+
+  /* Controls */
+  .cb { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: 4px 0; }
+  .cb input[type="checkbox"], .cb input[type="radio"] { accent-color: var(--accent); }
+  .indent { margin-left: 20px; }
+  .hint { font-size: 11px; color: var(--text-tertiary); margin: 2px 0 6px; }
+  .field-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin: 6px 0 2px; }
+  select, input[type="text"] { font-family: var(--font); font-size: 12px; padding: 5px 8px; border: 1px solid var(--separator);
+    border-radius: 4px; background: var(--bg); color: var(--text-primary); width: 100%; }
+  .sep { border: none; border-top: 1px solid var(--separator); margin: 10px 0; }
+
+  /* Tree */
+  .tree-item { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 12px; }
+  .tree-item .meta { color: var(--text-tertiary); font-size: 11px; }
+  .tree-sub { margin-left: 20px; }
+
+  /* Footer */
+  .footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--separator); background: var(--bg-card); }
+  .btn { font-family: var(--font); font-size: 12px; font-weight: 600; padding: 7px 18px; border-radius: 6px; border: none; cursor: pointer; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-secondary { background: transparent; border: 1px solid var(--separator); color: var(--text-primary); }
+
+  .sample-note { font-size: 10px; color: var(--text-tertiary); text-align: center; padding: 8px; font-style: italic; }
+</style>
+
+<div class="window">
+  <!-- HEADER -->
+  <div class="header">
+    <span class="ver">v3.0.0</span>
+    <h1>Section Roof Detail Lines</h1>
+    <div class="sub">List the sections — this sheet, the whole model, or your selection — then draw profiles of roofs, walls, columns and framing, and place text notes and hatches</div>
+  </div>
+
+  <!-- METRIC CARDS -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="label">Sections</div>
+      <div class="num accent">4</div>
+      <div class="unit">ticked, of those listed</div>
+    </div>
+    <div class="metric">
+      <div class="label">Roof Types</div>
+      <div class="num success">3</div>
+      <div class="unit">cut profile traced</div>
+    </div>
+    <div class="metric">
+      <div class="label">Wall Types</div>
+      <div class="num">2</div>
+      <div class="unit">line where next to a roof</div>
+    </div>
+    <div class="metric">
+      <div class="label">Structural<span class="tag-new">NEW</span></div>
+      <div class="num">1</div>
+      <div class="unit">columns &amp; framing ticked</div>
+    </div>
+    <div class="metric">
+      <div class="label">Elements</div>
+      <div class="num">47</div>
+      <div class="unit">shown in the sections read</div>
+    </div>
+    <div class="metric">
+      <div class="label">Lines</div>
+      <div class="num success">—</div>
+      <div class="unit">drawn by the last run</div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+    <!-- LEFT: Element tree (abbreviated) -->
+    <div>
+      <div class="card">
+        <h2>Elements In These Sections</h2>
+        <div class="tree-item">
+          <input type="checkbox" checked> <strong>Host model</strong> <span class="meta">47 element(s)</span>
+        </div>
+        <div class="tree-sub">
+          <div class="tree-item">
+            <input type="checkbox" checked> <strong>Roofs</strong> <span class="chip chip-roof">cut profile</span> <span class="meta">12 shown</span>
+          </div>
+          <div class="tree-sub">
+            <div class="tree-item"><input type="checkbox" checked> Basic Roof : Concrete 200mm <span class="meta">8 in 3 sections</span></div>
+            <div class="tree-item"><input type="checkbox" checked> Basic Roof : Metal Deck <span class="meta">4 in 2 sections</span></div>
+          </div>
+          <div class="tree-item">
+            <input type="checkbox" checked> <strong>Walls</strong> <span class="chip chip-wall">wall line</span> <span class="meta">18 shown</span>
+          </div>
+          <div class="tree-item">
+            <input type="checkbox" checked> <strong>Structural Columns</strong> <span class="chip chip-structural">structural</span><span class="tag-new">NEW</span> <span class="meta">9 shown</span>
+          </div>
+          <div class="tree-sub">
+            <div class="tree-item"><input type="checkbox" checked> UC : 254x254x73 <span class="meta">5 in 3 sections</span></div>
+            <div class="tree-item"><input type="checkbox"> UC : 203x203x46 <span class="meta">4 in 2 sections</span></div>
+          </div>
+          <div class="tree-item">
+            <input type="checkbox"> <strong>Structural Framing</strong> <span class="chip chip-structural">structural</span><span class="tag-new">NEW</span> <span class="meta">8 shown</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Settings -->
+    <div>
+      <div class="card">
+        <h2>Lines To Draw</h2>
+
+        <div class="cb"><input type="checkbox" checked> Roofs — trace the cut profile</div>
+        <div class="indent">
+          <div class="field-label">Sides to draw</div>
+          <div style="display:flex;gap:12px;font-size:12px;margin:2px 0">
+            <label class="cb"><input type="checkbox" checked> Top</label>
+            <label class="cb"><input type="checkbox" checked> Bottom</label>
+            <label class="cb"><input type="checkbox" checked> Left</label>
+            <label class="cb"><input type="checkbox" checked> Right</label>
+          </div>
+          <div class="hint">Top + Bottom + Left + Right — the whole profile.</div>
+        </div>
+
+        <div class="field-label">Roof line style</div>
+        <select><option>&lt;Thin Lines&gt;</option></select>
+
+        <div class="cb" style="margin-top:8px"><input type="checkbox" checked> Walls — line over the visible height</div>
+        <div class="hint indent">Only walls whose cut profile comes within the tolerance of a ticked roof's.</div>
+
+        <div class="field-label">Wall line style</div>
+        <select><option>&lt;Medium Lines&gt;</option></select>
+
+        <div style="display:flex;align-items:center;gap:6px;margin:8px 0">
+          <span class="field-label" style="margin:0">Adjacency tolerance</span>
+          <input type="text" value="50" style="width:56px;text-align:right"> <span style="font-size:11px;color:var(--text-secondary)">mm</span>
+        </div>
+
+        <div class="cb"><input type="checkbox" checked> Leave out lines the view already has</div>
+
+        <!-- STRUCTURAL LINES — NEW -->
+        <hr class="sep">
+        <div class="cb"><input type="checkbox" checked> Structural columns &amp; framing — trace cut profile<span class="tag-new">NEW</span></div>
+        <div class="indent">
+          <div class="field-label">Sides to draw</div>
+          <div style="display:flex;gap:12px;font-size:12px;margin:2px 0">
+            <label class="cb"><input type="checkbox" checked> Top</label>
+            <label class="cb"><input type="checkbox" checked> Left</label>
+            <label class="cb"><input type="checkbox" checked> Right</label>
+          </div>
+          <div class="hint">Top + Left + Right.</div>
+
+          <div class="field-label">Mode</div>
+          <div style="display:flex;gap:8px;font-size:12px;margin:2px 0 4px">
+            <label class="cb"><input type="radio" name="structMode" checked> Independent</label>
+            <label class="cb"><input type="radio" name="structMode"> Adjacent to roof</label>
+          </div>
+          <div class="hint">Independent draws on any ticked element. Adjacent to roof draws only when near a ticked roof.</div>
+        </div>
+
+        <!-- ANNOTATIONS — NEW -->
+        <hr class="sep">
+        <h3>Annotations<span class="tag-new">NEW</span></h3>
+
+        <div class="cb"><input type="checkbox" checked> Place text notes</div>
+        <div class="indent">
+          <input type="text" placeholder="Text note 1" value="ROOF STRUCTURE" style="margin-bottom:4px">
+          <input type="text" placeholder="Text note 2" value="REFER TO S-101" style="margin-bottom:4px">
+          <input type="text" placeholder="Text note 3" value="" style="margin-bottom:4px">
+        </div>
+
+        <div class="cb"><input type="checkbox" checked> Place filled regions (hatches)</div>
+        <div class="indent">
+          <div class="field-label">Filled region type</div>
+          <select><option>Diagonal Crosshatch</option><option>Sand</option><option>Concrete</option></select>
+        </div>
+
+        <!-- Info banner -->
+        <div style="background:var(--info-soft);border:1px solid var(--separator);border-radius:6px;padding:8px 10px;margin-top:12px;font-size:11px;color:var(--text-secondary)">
+          Detail lines belong to the view they are drawn in, so the lines go into the sections themselves, not onto the sheet. The whole run is one Undo step.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <button class="btn btn-primary">Draw Detail Lines</button>
+    <button class="btn btn-secondary">Close</button>
+  </div>
+</div>
+
+<p class="sample-note">Mock-up with sample data. Labels and layout match the XAML; real data comes from a Revit model.</p>
