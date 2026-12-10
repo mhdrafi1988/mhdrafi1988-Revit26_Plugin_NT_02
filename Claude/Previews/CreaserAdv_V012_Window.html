@@ -1,0 +1,461 @@
+<title>Creaser Adv V012 — UI Preview</title>
+<!--
+  Tool: Creaser Adv V012 (12.1.1)
+  Plugin: Revit26_Plugin_Revised
+  XAML: Menu/RoofTools/Lines/Creaser/CreaserAdv_V012/CreaserAdvWindow.xaml
+  Artifact: https://claude.ai/artifact/2GfJqskx7s3wwTedAvrbFB
+-->
+<style>
+:root {
+  --surface-window: #F3F5F7;
+  --surface-card: #FFFFFF;
+  --surface-header: #1E3A5F;
+  --border-default: #D6DCE3;
+  --border-input: #B5C2CF;
+  --action-primary: #1E3A5F;
+  --navy-primary: #1E3A5F;
+  --navy-dark: #14283F;
+  --text-primary: #1A2B3C;
+  --text-secondary: #5B7185;
+  --text-tertiary: #8FA3B8;
+  --text-on-dark: #EAF1F8;
+  --color-success: #2E7D4F;
+  --color-warning: #9A5B00;
+  --color-danger: #B23A35;
+  --color-info: #1F5FBF;
+  --apple-blue: #2D6CDF;
+  --log-bg: #14283F;
+  --log-text: #EAF1F8;
+  --log-dim: #7E94AA;
+  --log-success: #4CC18A;
+  --log-warning: #F0AE5C;
+  --log-error: #F0837D;
+  --log-highlight: #7FB0FF;
+  --card-bg: #FFFFFF;
+  --card-border: #D6DCE3;
+  --font: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--surface-window);
+  color: var(--text-primary);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sample-note {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  text-align: center;
+  margin-bottom: 12px;
+}
+.window-wrap {
+  width: 500px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.window {
+  width: 500px;
+  min-width: 500px;
+  background: var(--surface-window);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+}
+
+/* ── Title bar ── */
+.title-bar {
+  background: var(--surface-header);
+  color: var(--text-on-dark);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+.title-bar .version {
+  font-weight: 400;
+  opacity: 0.7;
+  font-size: 11px;
+}
+.title-bar-buttons {
+  display: flex;
+  gap: 6px;
+}
+.title-bar-buttons span {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.btn-min { background: #F0AE5C; }
+.btn-max { background: #4CC18A; }
+.btn-close { background: #F0837D; }
+
+/* ── Shell header ── */
+.shell-header {
+  background: var(--surface-header);
+  padding: 12px 16px 16px;
+  color: var(--text-on-dark);
+}
+.shell-title { font-size: 16px; font-weight: 700; }
+.shell-subtitle { font-size: 11.5px; opacity: 0.7; margin-top: 2px; }
+
+/* ── Metric cards ── */
+.metrics-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-top: 10px;
+}
+.metric-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  padding: 10px 10px 8px;
+}
+.metric-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.metric-number {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--navy-primary);
+}
+.metric-number.success { color: var(--color-success); }
+.metric-number.danger  { color: var(--color-danger); }
+.metric-number.accent  { color: var(--apple-blue); }
+.metric-number.warning { color: var(--color-warning); }
+
+/* ── Body ── */
+.body {
+  padding: 12px 16px;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.field-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 3px;
+}
+
+/* ── Inputs ── */
+.combo {
+  width: 100%;
+  height: 24px;
+  font-size: 11px;
+  font-family: var(--font);
+  border: 1px solid var(--border-input);
+  border-radius: 4px;
+  padding: 0 6px;
+  background: #fff;
+  color: var(--text-primary);
+}
+.text-input {
+  width: 56px;
+  height: 22px;
+  font-size: 11px;
+  font-family: var(--font);
+  border: 1px solid var(--border-input);
+  border-radius: 4px;
+  padding: 0 6px;
+  text-align: right;
+  background: #fff;
+  color: var(--text-primary);
+}
+.unit-label {
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  margin-left: 4px;
+}
+
+/* ── Checkboxes ── */
+.check-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--text-primary);
+  gap: 6px;
+}
+.check-row:last-child { margin-bottom: 0; }
+.check-row input[type="checkbox"] {
+  accent-color: var(--navy-primary);
+  width: 14px; height: 14px;
+}
+.check-row .spacer { flex: 1; }
+
+.hint-text {
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  font-style: italic;
+  margin-top: 2px;
+}
+.card.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* ── Log panel ── */
+.log-panel {
+  background: var(--log-bg);
+  border-radius: 8px;
+  padding: 10px;
+}
+.log-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+  gap: 10px;
+}
+.log-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--log-text);
+}
+.log-header .check-row {
+  color: var(--log-text);
+  font-size: 11px;
+  margin-bottom: 0;
+}
+.log-buttons {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.ghost-btn {
+  font-size: 10px;
+  font-family: var(--font);
+  background: transparent;
+  border: 1px solid rgba(234,241,248,0.25);
+  color: var(--log-text);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: default;
+}
+.log-body {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  color: var(--log-text);
+  min-height: 100px;
+  max-height: 140px;
+  overflow-y: auto;
+  line-height: 1.6;
+}
+.log-body .dim   { color: var(--log-dim); }
+.log-body .ok    { color: var(--log-success); }
+.log-body .warn  { color: var(--log-warning); }
+.log-body .err   { color: var(--log-error); }
+.log-body .hi    { color: var(--log-highlight); }
+
+/* ── Footer ── */
+.footer {
+  padding: 10px 16px 14px;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--border-default);
+}
+.status-text {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  flex: 1;
+}
+.btn-primary {
+  background: var(--action-primary);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 0;
+  width: 90px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font);
+  cursor: default;
+  margin-right: 8px;
+}
+.btn-outline {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding: 6px 0;
+  width: 80px;
+  font-size: 12px;
+  font-family: var(--font);
+  cursor: default;
+}
+
+/* ── Resize grip ── */
+.resize-grip {
+  text-align: right;
+  padding: 0 6px 4px 0;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  user-select: none;
+}
+</style>
+
+<p class="sample-note">UI Preview — Creaser Adv V012 (12.1.1) &middot; Sample data shown</p>
+
+<div class="window-wrap">
+<div class="window">
+
+  <!-- Title bar -->
+  <div class="title-bar">
+    <span>Creaser Adv v12.1.1</span>
+    <div class="title-bar-buttons">
+      <span class="btn-min"></span>
+      <span class="btn-max"></span>
+      <span class="btn-close"></span>
+    </div>
+  </div>
+
+  <!-- Shell header -->
+  <div class="shell-header">
+    <div class="shell-title">Creaser Advanced</div>
+    <div class="shell-subtitle">Roof creases &rarr; detail items &nbsp;&middot;&nbsp; v12.1.1</div>
+
+    <!-- Metrics row 1 -->
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-label">Creases Found</div>
+        <div class="metric-number">24</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Boundary Found</div>
+        <div class="metric-number">16</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Created</div>
+        <div class="metric-number success">18</div>
+      </div>
+    </div>
+    <!-- Metrics row 2 -->
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-label">Failed</div>
+        <div class="metric-number danger">2</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Ridge Points</div>
+        <div class="metric-number accent">4</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Disconnected</div>
+        <div class="metric-number warning">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="body">
+
+    <!-- Detail Item card -->
+    <div class="card">
+      <div class="field-label">Detail Item</div>
+      <select class="combo">
+        <option>RF_Drainage Arrow : 150mm</option>
+      </select>
+    </div>
+
+    <!-- Filters card -->
+    <div class="card">
+      <div class="section-title">Filters</div>
+      <label class="check-row">
+        <input type="checkbox" checked> Include boundary lines
+      </label>
+      <label class="check-row">
+        <input type="checkbox" checked> Drop lines less than minimum
+        <span class="spacer"></span>
+        <input class="text-input" value="50">
+        <span class="unit-label">mm</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox"> Drain grouping radius
+        <span class="spacer"></span>
+        <input class="text-input" value="500">
+        <span class="unit-label">mm</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" checked> Filter by Dijkstra path validity
+      </label>
+      <div class="hint-text">Horizontal-crease filter always runs, no toggle needed.</div>
+    </div>
+
+    <!-- Minimum Slope card -->
+    <div class="card">
+      <div class="section-title">Minimum Slope</div>
+      <label class="check-row">
+        <input type="checkbox" checked> Enforce minimum slope
+        <span class="spacer"></span>
+        <input class="text-input" value="1.0">
+        <span class="unit-label">%</span>
+      </label>
+      <div class="hint-text">Edges below this slope are rejected before path-finding.</div>
+    </div>
+
+    <!-- Log panel -->
+    <div class="log-panel">
+      <div class="log-header">
+        <span class="log-title">Log</span>
+        <label class="check-row">
+          <input type="checkbox"> Show Detail
+        </label>
+        <div class="log-buttons">
+          <button class="ghost-btn">Open Log File</button>
+          <button class="ghost-btn">Copy All</button>
+          <button class="ghost-btn">Copy Selected</button>
+          <button class="ghost-btn">Clear</button>
+        </div>
+      </div>
+      <div class="log-body">
+        <div class="hi">&boxH;&boxH;&boxH; Run started &boxH;&boxH;&boxH;</div>
+        <div class="dim">Roof: Basic Roof [id 548821]</div>
+        <div class="dim">Symbol: RF_Drainage Arrow : 150mm</div>
+        <div class="dim">View: Level 1 - Roof Plan</div>
+        <div>Step 1/6 &mdash; Roof curves</div>
+        <div class="ok">&nbsp; creases: 24 &nbsp;boundary: 16</div>
+        <div>Step 2/6 &mdash; Horizontal filter</div>
+        <div class="ok">&nbsp; kept: 22 creases, 16 boundary</div>
+        <div>Step 3/6 &mdash; Dijkstra path filter</div>
+        <div class="warn">&nbsp; ridge points excluded: 4</div>
+        <div class="ok">&nbsp; kept: 20 creases</div>
+        <div>Step 4/6 &mdash; Project to plan</div>
+        <div>Step 5/6 &mdash; Minimum length filter</div>
+        <div class="ok">&nbsp; kept: 18 creases, 16 boundary</div>
+        <div>Step 6/6 &mdash; Place detail items</div>
+        <div class="ok">&nbsp; created: 18 &nbsp;<span class="err">failed: 2</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span class="status-text">Completed &mdash; 18 created, 2 failed</span>
+    <button class="btn-primary">Run</button>
+    <button class="btn-outline">Close</button>
+  </div>
+
+  <div class="resize-grip">&dtri;</div>
+
+</div>
+</div>

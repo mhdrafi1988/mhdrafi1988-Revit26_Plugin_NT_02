@@ -272,7 +272,7 @@ namespace Revit26_Plugin_Revised.FloorCreaser.V001.Core.Engine
             ViewPlan view,
             string label)
         {
-            double viewZ = view.GenLevel.Elevation;
+            double viewZ = view.Origin.Z;
             double tol = doc.Application.ShortCurveTolerance;
             var keptCurves = new List<Curve>();
             var keptLines = new List<Line>();
