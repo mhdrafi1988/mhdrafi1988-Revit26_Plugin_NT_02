@@ -9,6 +9,18 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.18.0] — 2026-12-11
+
+### Changed
+- **Roof Edge Around Sections V007 (7.4.0)**
+  - **Intersection detection:** before creating sections, the tool now detects when planned
+    sections' 2D (plan-view) bounding boxes overlap. When overlaps are found, a confirmation
+    popup lists each intersection group with checkboxes so the user can pick which section(s)
+    to keep. Only the kept sections are created.
+  - **Arc/curve edge chord:** when a roof boundary edge is an arc or curve (not a straight
+    line), the section is now placed along the chord (straight line between the arc's
+    endpoints) instead of skipping the edge. The log notes when a chord is used.
+
 ## [8.17.0] — 2026-12-11
 
 ### Added
