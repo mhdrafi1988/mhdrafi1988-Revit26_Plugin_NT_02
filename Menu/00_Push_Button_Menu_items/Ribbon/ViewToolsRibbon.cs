@@ -57,8 +57,15 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                 "Makes one 3D view of the selected elements (host or linked): the section box is turned to be " +
                 "parallel to the largest side of any of them (or a side or face you choose), the camera faces " +
                 "that side, and the elements are isolated (temporary by default).");
-            // Slide-out (plugin 6.13.0): Roof Focus and Isolated Section sit inside the panel's arrow.
-            // This call comes after isolatedSectionV001 is defined above it.
+            var roofIso3DV001 = Btn(assemblyPath, "Btn_RoofIsolated3DViews_V001", "Roof Isolated\n3D Views", "Revit26_Plugin_Revised.RoofIsolated3DViews.V001.Commands.RoofIsolated3DViewsCommand",
+                "IsolatedSection_16.png", "Roof Isolated 3D Views", "V001");
+            roofIso3DV001.LargeImage = ImageUtils.Load(Icons + "IsolatedSection_32.png");
+            roofIso3DV001.ToolTip = Revit26_Plugin_Revised.Shared.Services.ToolCatalog.RoofIsolated3DViews.Tip(
+                "Select multiple roofs and create a separate 3D view with a tight section box for each one. " +
+                "Option to align the section box to the longest roof edge.");
+
+            // Slide-out (plugin 6.13.0): Roof Focus, Isolated Section and Roof Isolated 3D Views sit inside the panel's arrow.
+            // This call comes after the button definitions above.
             var createItems = RibbonLayoutHelper.AddStackedButtonsWithSlideOut(createPanel, new List<RibbonItemData>
             {
                 RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_SectionsFromDetailLines", "From Lines", sectionsFromLinesV013),
@@ -68,6 +75,7 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
             {
                 RibbonLayoutHelper.CreatePulldownButtonData("Pulldown_RoofViewFocus", "Roof Focus", roofViewFocusV004),
                 isolatedSectionV001,
+                roofIso3DV001,
             });
             RibbonLayoutHelper.WirePulldownButton(createItems, "Pulldown_SectionsFromDetailLines", sectionsFromLinesV013, sectionsFromLinesV012);
             RibbonLayoutHelper.WirePulldownButton(createItems, "Pulldown_RoofEdgeAroundSections", edgeAroundV007, edgeAroundV006);

@@ -9,6 +9,17 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.17.0] — 2026-12-11
+
+### Added
+- **Roof Isolated 3D Views V001 (1.0.0)** — select multiple roofs, create a separate 3D view
+  with a tight section box for each one. Options: align section box to the longest roof edge,
+  configurable margin, token-based naming pattern with live preview ({RoofType}, {RoofFamily},
+  {Level}, {Id}, {Index}, {Date}), 3D view type and template selection, detail level and
+  visual style. Advanced DataGrid with per-row include/exclude, edge length, preview name and
+  status. Batch progress, metric summary tiles, real-time log with Copy/Clear. Settings
+  persisted to `%AppData%\Revit26_Plugin_Revised\RoofIsolated3DViews\settings.json`.
+
 ## [8.16.0] — 2026-12-10
 
 ### Added

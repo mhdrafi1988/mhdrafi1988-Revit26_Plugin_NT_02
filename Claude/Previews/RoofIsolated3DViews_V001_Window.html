@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<title>Roof Isolated 3D Views Window</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Roof Isolated 3D Views V001 Revit plugin tool preview. Creates a separate 3D view with a tight section box for each selected roof. Shows DataGrid with roofs, naming pattern with live preview, section box options, log panel. WPF ToolWindowShell layout.">
+<!-- UI preview (CLAUDE.md "UI previews"): Roof Isolated 3D Views V001, tool 1.0.0 (new), plugin 8.17.0.
+     Shows: the tool window with DataGrid, options, metric tiles, and log panel.
+     Mirrors: Menu/ViewTools/Create/RoofIsolated3DViews_V001/UI/Views/RoofIsolated3DViewsWindow.xaml
+              (+ ViewModel_RoofIsolated3DViews)
+     Artifact: https://claude.ai/artifact/QVT9Q8WqECvwHMZPW6PGZg
+     Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
+<style>
+:root{--surface-window:#F3F5F7;--surface-card:#FFFFFF;--navy:#1E3A5F;--border:#D6DCE3;--text:#1A2B3C;--text-2:#5B7185;
+--new:#1F8A4C;--new-bg:#E3F4EA;--warn:#B26A00;--warn-bg:#FFF1D6;--bad:#B3261E;--page:#E9EDF1;
+--accent:#2D7DD2;--font:"Segoe UI",system-ui,-apple-system,sans-serif;--mono:ui-monospace,Consolas,monospace;color-scheme:light}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--text);font:13px/1.45 var(--font);
+padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font-size:22px;margin:0;color:var(--navy);text-wrap:balance}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin:0 0 8px}
+p{margin:0}.muted{color:var(--text-2);font-size:12px}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:var(--new);background:var(--new-bg);border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.frame{overflow-x:auto}
+
+/* Window chrome */
+.win{width:860px;background:var(--surface-window);border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.title-bar{background:var(--navy);color:#fff;padding:7px 12px;font-size:12.5px;display:flex;justify-content:space-between}
+.title-bar .ver{opacity:.7;font-size:11px}
+
+/* Shell header: metric tiles */
+.shell-header{padding:12px 14px 0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.metric{background:var(--surface-card);border:1px solid var(--border);padding:10px 12px;border-radius:4px}
+.metric-label{font-size:11px;color:var(--text-2);letter-spacing:.03em;text-transform:uppercase}
+.metric-value{font-size:22px;font-weight:700;color:var(--navy);margin-top:2px}
+
+/* Shell body */
+.shell-body{padding:8px 14px}
+.card{background:var(--surface-card);border:1px solid var(--border);border-radius:4px;padding:10px 12px;margin-bottom:8px}
+.section-title{font-size:13px;font-weight:600;color:var(--navy);margin:0 0 6px}
+
+/* DataGrid */
+.grid-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#EEF1F4;text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);font-weight:600;color:var(--text-2);font-size:11px}
+td{padding:4px 8px;border-bottom:1px solid #EEF1F4}
+tr:hover td{background:#F5F8FA}
+.chk{width:13px;height:13px;border:1px solid var(--navy);background:var(--navy);display:inline-block;position:relative;vertical-align:middle}
+.chk::after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chk-off{width:13px;height:13px;border:1px solid var(--border);background:#fff;display:inline-block;vertical-align:middle}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--new);font-size:11px}
+
+/* Options */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.field-label{font-size:11px;color:var(--text-2);margin-bottom:3px}
+.input{background:var(--surface-card);border:1px solid var(--border);padding:4px 8px;font-size:12px;width:100%;box-sizing:border-box}
+.select{background:var(--surface-card);border:1px solid var(--border);padding:4px 8px;font-size:12px;width:100%;box-sizing:border-box;color:var(--text)}
+.row-flex{display:flex;gap:8px;align-items:center}
+
+/* Log */
+.log{background:#1A1D21;color:#C8D0D8;border-radius:4px;padding:8px 10px;font:11.5px/1.6 var(--mono);max-height:100px;overflow-y:auto}
+.log .ts{color:#6B7A88}.log .info{color:#5B9BD5}.log .warn{color:#D4A843}.log .err{color:#D05858}
+
+/* Footer */
+.shell-footer{padding:8px 14px 12px;display:flex;justify-content:space-between;align-items:center}
+.progress{height:3px;background:var(--border);border-radius:2px;flex:1;margin-right:12px;overflow:hidden}
+.progress-fill{height:100%;width:100%;background:var(--new);border-radius:2px}
+.summary{font-size:11.5px;color:var(--text-2);margin-right:12px}
+.btns{display:flex;gap:8px}
+.btn{border:1px solid var(--border);background:var(--surface-card);padding:5px 16px;text-align:center;font-weight:600;font-size:12px;border-radius:3px;cursor:default}
+.btn.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+</style>
+
+<main>
+<header>
+  <h1>Roof Isolated 3D Views <span class="tag">New in 1.0.0</span></h1>
+  <p class="muted">Static mock-up of what you see in Revit. All roof ids, types, levels and edge lengths are sample data.</p>
+</header>
+
+<section>
+  <h2>Tool Window &mdash; after creating views for 4 roofs</h2>
+  <div class="frame">
+    <div class="win">
+
+      <!-- Title bar -->
+      <div class="title-bar">
+        <span>Roof Isolated 3D Views &mdash; v1.0.0</span>
+        <span class="ver">build V001</span>
+      </div>
+
+      <!-- Shell subtitle -->
+      <div style="background:var(--navy);color:rgba(255,255,255,.7);padding:0 12px 7px;font-size:11.5px">
+        Create a 3D view with section box per roof
+      </div>
+
+      <!-- Metric tiles -->
+      <div class="shell-header">
+        <div class="metrics">
+          <div class="metric"><div class="metric-label">Roofs Selected</div><div class="metric-value">4</div></div>
+          <div class="metric"><div class="metric-label">Views Created</div><div class="metric-value">4</div></div>
+          <div class="metric"><div class="metric-label">Skipped</div><div class="metric-value">0</div></div>
+          <div class="metric"><div class="metric-label">Duration</div><div class="metric-value">1.2s</div></div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="shell-body">
+
+        <!-- DataGrid -->
+        <div class="card">
+          <div class="grid-header">
+            <span class="section-title">Roofs</span>
+            <label style="font-size:12px;color:var(--text-2)"><span class="chk" style="margin-right:4px"></span> Select All</label>
+          </div>
+          <table>
+            <thead>
+              <tr><th style="width:32px"></th><th style="width:28px">#</th><th style="width:72px">Element Id</th><th>Roof Type</th><th>Level</th><th style="width:72px">Edge (mm)</th><th>Preview Name</th><th style="width:130px">Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="chk"></span></td><td>1</td><td class="num">304521</td><td>Concrete 200mm</td><td>Level 02</td><td class="num">12,450</td><td>3D - Concrete 200mm - Level 02 (1)</td><td class="ok">OK &mdash; 3D - Concrete 200mm - Level 02 (1)</td></tr>
+              <tr><td><span class="chk"></span></td><td>2</td><td class="num">304587</td><td>Concrete 200mm</td><td>Level 02</td><td class="num">9,800</td><td>3D - Concrete 200mm - Level 02 (2)</td><td class="ok">OK &mdash; 3D - Concrete 200mm - Level 02 (2)</td></tr>
+              <tr><td><span class="chk"></span></td><td>3</td><td class="num">305102</td><td>Metal Deck</td><td>Level 03</td><td class="num">15,300</td><td>3D - Metal Deck - Level 03 (3)</td><td class="ok">OK &mdash; 3D - Metal Deck - Level 03 (3)</td></tr>
+              <tr><td><span class="chk"></span></td><td>4</td><td class="num">305440</td><td>Insulated 150mm</td><td>Level 03</td><td class="num">8,200</td><td>3D - Insulated 150mm - Level 03 (4)</td><td class="ok">OK &mdash; 3D - Insulated 150mm - Level 03 (4)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Options -->
+        <div class="card">
+          <div class="section-title">Options <span class="tag">New</span></div>
+          <div style="margin-bottom:8px">
+            <div class="field-label">Name Pattern:</div>
+            <div class="input">3D - {RoofType} - {Level} ({Index})</div>
+            <div style="font-size:11px;color:var(--text-2);margin-top:2px">Tokens: {RoofType} {RoofFamily} {Level} {Id} {Index} {Date}</div>
+          </div>
+          <div class="opts">
+            <div>
+              <div class="field-label">Section Box Margin (mm):</div>
+              <div class="input">500</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;justify-content:flex-end">
+              <label style="font-size:12px"><span class="chk" style="margin-right:4px"></span> Align to longest roof edge</label>
+              <label style="font-size:12px"><span class="chk" style="margin-right:4px"></span> Open last view after run</label>
+            </div>
+            <div>
+              <div class="field-label">3D View Type:</div>
+              <div class="select">3D View</div>
+            </div>
+            <div>
+              <div class="field-label">View Template:</div>
+              <div class="select">&lt;None&gt;</div>
+            </div>
+            <div>
+              <div class="field-label">Detail Level:</div>
+              <div class="select">Fine</div>
+            </div>
+            <div>
+              <div class="field-label">Visual Style:</div>
+              <div class="select">Shading</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Log -->
+        <div class="card">
+          <div class="grid-header">
+            <span class="section-title">Log</span>
+            <div class="btns" style="gap:4px"><span class="btn" style="padding:2px 10px;font-size:11px">Copy</span><span class="btn" style="padding:2px 10px;font-size:11px">Clear</span></div>
+          </div>
+          <div class="log">
+<span class="ts">[14:32:01]</span> <span class="info">[Info]</span> Tool opened &mdash; Roof Isolated 3D Views &mdash; v1.0.0<br>
+<span class="ts">[14:32:01]</span> <span class="info">[Info]</span> Roofs selected: 4<br>
+<span class="ts">[14:32:04]</span> <span class="info">[Info]</span> Run started &mdash; 4 roof(s)<br>
+<span class="ts">[14:32:05]</span> <span class="info">[Info]</span> Run complete &mdash; 4 views created in 1.2s
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="shell-footer">
+        <div class="btn">Reset</div>
+        <div style="display:flex;align-items:center;flex:1;margin:0 12px">
+          <div class="progress"><div class="progress-fill"></div></div>
+          <span class="summary">Done &mdash; 4 created, 0 skipped, 0 failed</span>
+        </div>
+        <div class="btns">
+          <div class="btn p">Create Views</div>
+          <div class="btn">Close</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
