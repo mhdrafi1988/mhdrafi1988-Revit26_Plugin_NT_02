@@ -251,19 +251,31 @@ tr.dim td{color:var(--text3)} tr.dim td.skip{color:var(--warn)}
               <span class="badge">Algorithm: MaxFill</span>
             </div>
 
-            <!-- Canvas mock-up -->
+            <!-- Canvas mock-up — A1 landscape ratio (841 x 594 mm), scaled to ~700px wide -->
             <div class="canvas-outer">
-              <div class="canvas-sheet" style="width:400px;height:280px">
-                <div class="canvas-usable" style="left:12px;top:12px;width:376px;height:256px"></div>
-                <div class="canvas-view" style="left:14px;top:14px;width:180px;height:124px">
-                  <div><b style="font-size:9px">Level 01 - General<br>Arrangement</b><br><span style="font-size:8.5px;color:var(--text2)">412 &times; 286 mm</span></div>
+              <div class="canvas-sheet" style="width:700px;height:494px">
+                <!-- Margin outline (10mm each side ≈ 8px at this scale) -->
+                <div class="canvas-usable" style="left:8px;top:8px;width:684px;height:478px"></div>
+                <!-- Row 1: two floor plan views side by side, 412x286mm each ≈ 343x238px, gap 5mm ≈ 4px -->
+                <div class="canvas-view" style="left:10px;top:10px;width:338px;height:234px">
+                  <div>
+                    <b style="font-size:11px">Level 01 - General Arrangement</b><br>
+                    <span style="font-size:10px;color:var(--text2)">Floor Plan &middot; 1:100</span><br>
+                    <span style="font-size:10px;color:var(--text3)">412 &times; 286 mm</span>
+                  </div>
                 </div>
-                <div class="canvas-view" style="left:200px;top:14px;width:180px;height:124px">
-                  <div><b style="font-size:9px">Level 02 - General<br>Arrangement</b><br><span style="font-size:8.5px;color:var(--text2)">412 &times; 286 mm</span></div>
+                <div class="canvas-view" style="left:352px;top:10px;width:338px;height:234px">
+                  <div>
+                    <b style="font-size:11px">Level 02 - General Arrangement</b><br>
+                    <span style="font-size:10px;color:var(--text2)">Floor Plan &middot; 1:100</span><br>
+                    <span style="font-size:10px;color:var(--text3)">412 &times; 286 mm</span>
+                  </div>
                 </div>
+                <!-- Empty space below — usable area remainder visible -->
+                <div style="position:absolute;left:10px;bottom:14px;font-size:10px;color:var(--text3);font-style:italic">Sheet: A1 Landscape &mdash; 841 &times; 594 mm &mdash; usable 821 &times; 574 mm</div>
               </div>
             </div>
-            <div class="hint" style="margin-top:6px">Drawn to scale from the same margin/gap/offset values used by the packing calculation &mdash; this is a preview, not the final Revit sheet. Views outlined in red failed fit validation.</div>
+            <div class="hint" style="margin-top:6px">Drawn to scale from the same margin/gap/offset values used by the packing calculation &mdash; this is a preview, not the final Revit sheet. Views outlined in red failed fit validation. Switching sheets or editing Gap fields updates this canvas live.</div>
           </div>
 
           <div class="bar" style="justify-content:space-between">
