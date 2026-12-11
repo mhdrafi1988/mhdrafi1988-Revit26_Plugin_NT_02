@@ -9,6 +9,14 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.18.0] — 2026-12-11
+
+### Added
+- **Callout To Section View Placement (22.0.0)** — callout orientation toggle (Horizontal /
+  Vertical) controls whether the placed callout rectangle is landscape or portrait. Reset UI
+  button clears all selections, filters, bulk-fill combos, callout size and orientation back
+  to defaults.
+
 ## [8.17.0] — 2026-12-11
 
 ### Added
