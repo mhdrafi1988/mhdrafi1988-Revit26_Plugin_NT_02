@@ -82,9 +82,17 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                 lineManagerV002, lineManagerV001);
 
             // Section Lines: the only tool on this panel that draws in a section rather than a plan,
-            // so it does not belong in any of the stacked dropdowns. V003 on top (highest version),
-            // V002 second, V001 third.
-            var sectionLinesV003 = new PushButtonData("Btn_SectionRoofDetailLines_V003", "Section Lines", assemblyPath, "Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Commands.SectionRoofDetailLinesCommand")
+            // so it does not belong in any of the stacked dropdowns. V004 on top (highest version),
+            // V003 second, V002 third, V001 fourth.
+            var sectionLinesV004 = new PushButtonData("Btn_SectionRoofDetailLines_V004", "Section Lines", assemblyPath, "Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Commands.SectionRoofDetailLinesCommand")
+            {
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_16.png"),
+                LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_32.png"),
+                ToolTip = ToolCatalog.SectionRoofDetailLinesV004.Tip(
+                    "Everything in V003, plus individual enable/position per text note (9 positions), "
+                    + "3 filled regions each with its own hatch type, and all sheet sections ticked by default.")
+            };
+            var sectionLinesV003 = new PushButtonData("Btn_SectionRoofDetailLines_V003", "Section Lines (V003)", assemblyPath, "Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Commands.SectionRoofDetailLinesCommand")
             {
                 Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_16.png"),
                 LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_32.png"),
@@ -113,11 +121,11 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                     + "Up to 10 sections in one run, one Undo step.")
             };
             PulldownButtonData sectionLinesPulldown = RibbonLayoutHelper.CreatePulldownButtonData(
-                "Pulldown_SectionRoofDetailLines", "Section Lines", sectionLinesV003);
-            sectionLinesPulldown.LargeImage = sectionLinesV003.LargeImage;
+                "Pulldown_SectionRoofDetailLines", "Section Lines", sectionLinesV004);
+            sectionLinesPulldown.LargeImage = sectionLinesV004.LargeImage;
             var sectionLinesItem = panel.AddItem(sectionLinesPulldown);
             RibbonLayoutHelper.WirePulldownButton(new List<RibbonItem> { sectionLinesItem }, "Pulldown_SectionRoofDetailLines",
-                sectionLinesV003, sectionLinesV002, sectionLinesV001);
+                sectionLinesV004, sectionLinesV003, sectionLinesV002, sectionLinesV001);
         }
     }
 }

@@ -16,6 +16,16 @@ Each release lists every tool whose version changed, under the plugin version.
   Vertical) controls whether the placed callout rectangle is landscape or portrait. Reset UI
   button clears all selections, filters, bulk-fill combos, callout size and orientation back
   to defaults.
+- **Section Roof Detail Lines V004 (4.0.0)** — individual control for 3 text notes and 3 filled
+  regions. Each text note has its own enable tick box and a position dropdown (Top-Left, Top-Centre,
+  Top-Right, Centre-Left, Centre, Centre-Right, Bottom-Left, Bottom-Centre, Bottom-Right) relative
+  to the section crop box. Each filled region has its own enable tick box and hatch-type dropdown.
+  When the source is "This sheet", every section on the sheet is now ticked by default (removed the
+  per-run cap). Settings migrate automatically from V003.
+
+### Changed
+- **Ribbon:** Section Lines dropdown now shows V004 on top (highest version first), with V003
+  labelled "Section Lines (V003)".
 
 ## [8.17.0] — 2026-12-11
 
