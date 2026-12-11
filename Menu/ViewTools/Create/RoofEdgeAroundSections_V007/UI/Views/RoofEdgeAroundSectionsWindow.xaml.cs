@@ -36,13 +36,21 @@ namespace Revit26_Plugin_Revised.RoofEdgeAroundSections.V007
             PreviewKeyDown += RoofEdgeSectionsWindow_PreviewKeyDown;
         }
 
-        // Esc closes the "Open created sections" popover (and only that).
+        // Esc closes whichever popover is open (intersection first, then open-sections).
         private void RoofEdgeSectionsWindow_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key == Key.Escape && _viewModel.IsOpenSectionsPopoverOpen)
+            if (e.Key == Key.Escape)
             {
-                _viewModel.IsOpenSectionsPopoverOpen = false;
-                e.Handled = true;
+                if (_viewModel.IsIntersectionPopoverOpen)
+                {
+                    _viewModel.CancelIntersectionCommand.Execute(null);
+                    e.Handled = true;
+                }
+                else if (_viewModel.IsOpenSectionsPopoverOpen)
+                {
+                    _viewModel.IsOpenSectionsPopoverOpen = false;
+                    e.Handled = true;
+                }
             }
         }
 
@@ -50,6 +58,12 @@ namespace Revit26_Plugin_Revised.RoofEdgeAroundSections.V007
         private void PopoverBackdrop_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             _viewModel.IsOpenSectionsPopoverOpen = false;
+            e.Handled = true;
+        }
+
+        private void IntersectionBackdrop_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            _viewModel.CancelIntersectionCommand.Execute(null);
             e.Handled = true;
         }
 

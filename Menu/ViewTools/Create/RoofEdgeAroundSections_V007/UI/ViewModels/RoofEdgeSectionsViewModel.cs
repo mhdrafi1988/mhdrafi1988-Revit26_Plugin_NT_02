@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using Revit26_Plugin_Revised.Shared.Models;
 
@@ -61,7 +62,23 @@ namespace Revit26_Plugin_Revised.RoofEdgeAroundSections.V007
         public ObservableCollection<CreatedSectionItem> CreatedSections { get; } = new();
 
         /// <summary><see cref="CreatedSections"/> filtered by <see cref="CreatedSectionsFilter"/>, bound to the popover list.</summary>
-        public System.ComponentModel.ICollectionView CreatedSectionsView { get; }
+        public ICollectionView CreatedSectionsView { get; }
+
+        /// <summary>Rows shown in the intersection confirmation popup.</summary>
+        public ObservableCollection<IntersectionRowViewModel> IntersectionRows { get; } = new();
+
+        /// <summary>True while the intersection confirmation popup is shown.</summary>
+        [ObservableProperty]
+        private bool isIntersectionPopoverOpen;
+
+        /// <summary>Total number of intersection groups found.</summary>
+        [ObservableProperty]
+        private int intersectionGroupCount;
+
+        /// <summary>Number of rows the user has ticked to keep in the intersection popup.</summary>
+        [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(ConfirmIntersectionCommand))]
+        private int intersectionKeptCount;
 
         /// <summary>
         /// True after a run that created sections. Run stays disabled until Refresh or a
@@ -378,9 +395,23 @@ namespace Revit26_Plugin_Revised.RoofEdgeAroundSections.V007
         [RelayCommand(CanExecute = nameof(CanRun))]
         private void Run()
         {
-            IsBusy = true;
-
             var settingsSnapshot = BuildSettingsSnapshot();
+            var readyRows = PlannedSections.Where(r => r.IsIncluded && r.Status == PlannedSectionStatus.Ready).ToList();
+
+            var groups = IntersectionDetectionService.FindGroups(readyRows, settingsSnapshot);
+            if (groups.Count > 0)
+            {
+                ShowIntersectionPopover(groups, settingsSnapshot);
+                return;
+            }
+
+            ExecuteRun(readyRows, settingsSnapshot);
+        }
+
+        /// <summary>Runs the section creation with the given rows (called directly or after intersection confirmation).</summary>
+        private void ExecuteRun(List<PlannedSection> rows, RoofEdgeSectionsSettings settingsSnapshot)
+        {
+            IsBusy = true;
 
             ViewTemplateOption templateOption = new() { Name = SelectedViewTemplateName };
             if (SelectedViewTemplateName != "None")
@@ -393,7 +424,7 @@ namespace Revit26_Plugin_Revised.RoofEdgeAroundSections.V007
                     templateOption.TemplateId = templateView.Id;
             }
 
-            _lastRunRows = PlannedSections.Where(r => r.IsIncluded && r.Status == PlannedSectionStatus.Ready).ToList();
+            _lastRunRows = rows;
 
             _handler.RequestedAction = RoofEdgeSectionsAction.RunCreate;
             _handler.Settings = settingsSnapshot;
@@ -403,6 +434,76 @@ namespace Revit26_Plugin_Revised.RoofEdgeAroundSections.V007
             SettingsService.Save(settingsSnapshot);
 
             _externalEvent.Raise();
+        }
+
+        /// <summary>Shows the intersection confirmation popup with grouped overlapping sections.</summary>
+        private void ShowIntersectionPopover(List<IntersectionGroup> groups, RoofEdgeSectionsSettings settingsSnapshot)
+        {
+            _pendingRunSettings = settingsSnapshot;
+
+            foreach (IntersectionRowViewModel old in IntersectionRows)
+                old.PropertyChanged -= OnIntersectionRowChanged;
+            IntersectionRows.Clear();
+
+            foreach (var group in groups)
+            {
+                bool first = true;
+                foreach (var section in group.Members)
+                {
+                    var row = new IntersectionRowViewModel(group.GroupIndex, section, first);
+                    row.PropertyChanged += OnIntersectionRowChanged;
+                    IntersectionRows.Add(row);
+                    first = false;
+                }
+            }
+
+            IntersectionGroupCount = groups.Count;
+            UpdateIntersectionKeptCount();
+            IsIntersectionPopoverOpen = true;
+
+            LogEntries.Add(new LogEntry(LogLevel.Warning,
+                $"Found {groups.Count} intersection group(s) — review and pick which sections to keep."));
+        }
+
+        private RoofEdgeSectionsSettings _pendingRunSettings;
+
+        private void OnIntersectionRowChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(IntersectionRowViewModel.IsKept))
+                UpdateIntersectionKeptCount();
+        }
+
+        private void UpdateIntersectionKeptCount() =>
+            IntersectionKeptCount = IntersectionRows.Count(r => r.IsKept);
+
+        private bool CanConfirmIntersection() => IntersectionKeptCount > 0;
+
+        /// <summary>Confirms the intersection picks and proceeds with the kept sections.</summary>
+        [RelayCommand(CanExecute = nameof(CanConfirmIntersection))]
+        private void ConfirmIntersection()
+        {
+            IsIntersectionPopoverOpen = false;
+
+            var excluded = IntersectionRows.Where(r => !r.IsKept).Select(r => r.Section).ToHashSet();
+            foreach (var section in excluded)
+                section.IsIncluded = false;
+
+            var keptRows = PlannedSections
+                .Where(r => r.IsIncluded && r.Status == PlannedSectionStatus.Ready)
+                .ToList();
+
+            LogEntries.Add(new LogEntry(LogLevel.Info,
+                $"Intersection resolved: keeping {IntersectionKeptCount} of {IntersectionRows.Count} overlapping sections. Proceeding with {keptRows.Count} total."));
+
+            ExecuteRun(keptRows, _pendingRunSettings);
+        }
+
+        /// <summary>Cancels the intersection popup without running.</summary>
+        [RelayCommand]
+        private void CancelIntersection()
+        {
+            IsIntersectionPopoverOpen = false;
+            LogEntries.Add(new LogEntry(LogLevel.Info, "Intersection review cancelled — Run aborted."));
         }
 
         private void OnRunComplete(RunResult result, ObservableCollection<LogEntry> log)

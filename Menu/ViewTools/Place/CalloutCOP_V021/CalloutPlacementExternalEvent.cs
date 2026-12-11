@@ -22,6 +22,7 @@ namespace Revit26_Plugin_Revised.CalloutCOP.V021.ExternalEvents
         private readonly ObservableCollection<ViewItemViewModel> _views;
         private readonly ObservableCollection<LogEntry> _logs;
         private readonly Func<double> _sizeProvider; // mm
+        private readonly Func<bool> _isHorizontalProvider;
         private readonly Action<int, int, int> _onFinished; // success, failed, skipped
 
         public CalloutPlacementExternalEvent(
@@ -29,12 +30,14 @@ namespace Revit26_Plugin_Revised.CalloutCOP.V021.ExternalEvents
             ObservableCollection<ViewItemViewModel> views,
             ObservableCollection<LogEntry> logs,
             Func<double> sizeProvider,
+            Func<bool> isHorizontalProvider,
             Action<int, int, int> onFinished)
         {
             _doc = doc;
             _views = views;
             _logs = logs;
             _sizeProvider = sizeProvider;
+            _isHorizontalProvider = isHorizontalProvider;
             _onFinished = onFinished;
         }
 
@@ -56,6 +59,7 @@ namespace Revit26_Plugin_Revised.CalloutCOP.V021.ExternalEvents
             }
 
             var sizeMm = _sizeProvider();
+            var isHorizontal = _isHorizontalProvider();
 
             // Esc / Cancel with a Yes-No confirm; the callout transaction is rolled back on cancel.
             using ToolCancellation cancel = ToolCancellation.BeginFor(ToolCatalog.CalloutCOP, app);
@@ -95,7 +99,8 @@ namespace Revit26_Plugin_Revised.CalloutCOP.V021.ExternalEvents
                             vm.View,
                             referenceView.View,
                             sizeMm,
-                            offsetMm);
+                            offsetMm,
+                            isHorizontal);
                     }
 
                     subTx.Commit();

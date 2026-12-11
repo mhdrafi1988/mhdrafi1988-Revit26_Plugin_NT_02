@@ -1,0 +1,238 @@
+<title>Roof Edge Around Sections v7.4.0 — UI Preview</title>
+<!--
+  Tool: Roof Edge Around Sections V007 — v7.4.0
+  Plugin: SloperPro v8.18.0
+  XAML: Menu/ViewTools/Create/RoofEdgeAroundSections_V007/UI/Views/RoofEdgeAroundSectionsWindow.xaml
+  Artifact: https://claude.ai/artifact/39hJbiVn3L4Zy2uKp4jahs
+-->
+<meta name="claude:search" content="Roof Edge Around Sections v7.4.0 UI preview. Shows the tool window with section parameters, naming pattern, planned sections grid, intersection detection confirmation popup, and arc-to-chord edge handling. Revit plugin for creating section views around roof edges.">
+<style>
+  :root {
+    --bg-window: #1e1e2e;
+    --bg-card: #262637;
+    --bg-secondary: #2d2d42;
+    --bg-log: #1a1a28;
+    --text-primary: #e2e2f0;
+    --text-secondary: #9898b0;
+    --text-tertiary: #6e6e88;
+    --text-on-dark: #ffffff;
+    --text-on-accent: #ffffff;
+    --accent: #4a6cf7;
+    --accent-hover: #5b7dff;
+    --success: #38c97a;
+    --warning: #f0a030;
+    --error: #f05050;
+    --separator: #3a3a52;
+    --separator-thin: #2f2f44;
+    --badge-on-dark: #5a5a7a;
+    --navy-primary: #3a5ae8;
+    --metric-accent: #5b7dff;
+    --metric-success: #38c97a;
+    --metric-warning: #f0a030;
+    --overlay: rgba(0,0,0,0.4);
+    --tag-new: #38c97a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg-window); color: var(--text-primary); font-size: 13px; padding: 16px; }
+  .window { max-width: 960px; margin: 0 auto; overflow-x: auto; }
+  .header { background: var(--bg-card); border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; }
+  .header-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .title { font-size: 18px; font-weight: 700; }
+  .subtitle { color: var(--text-secondary); font-size: 12px; }
+  .version { color: var(--text-tertiary); font-size: 11px; font-weight: 600; }
+  .metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .metric { background: var(--bg-secondary); border-radius: 8px; padding: 10px; text-align: center; }
+  .metric-label { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; }
+  .metric-num { font-size: 22px; font-weight: 700; margin-top: 2px; }
+  .metric-num.accent { color: var(--metric-accent); }
+  .metric-num.success { color: var(--metric-success); }
+  .metric-num.warning { color: var(--metric-warning); }
+  .card { background: var(--bg-card); border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; }
+  .section-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .hint { color: var(--text-tertiary); font-size: 11px; }
+  .fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 10px; }
+  .field label { display: block; font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+  .field input, .field select { width: 100%; background: var(--bg-secondary); border: 1px solid var(--separator); border-radius: 6px; padding: 6px 8px; color: var(--text-primary); font-size: 12px; }
+  .table-wrap { border: 1px solid var(--separator); border-radius: 6px; overflow: hidden; margin: 8px 0; }
+  .table-header { display: grid; background: var(--bg-secondary); padding: 6px 10px; font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+  .table-row { display: grid; padding: 6px 10px; border-top: 1px solid var(--separator-thin); font-size: 12px; align-items: center; }
+  .table-row.merged { opacity: 0.5; }
+  .planned-grid { grid-template-columns: 36px 1.5fr 80px 2fr 100px 160px; }
+  input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 20px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: var(--accent); color: var(--text-on-dark); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--separator); color: var(--text-primary); }
+  .btn-sm { padding: 4px 12px; font-size: 11px; border-radius: 6px; }
+  .footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 0; }
+  .new-tag { display: inline-block; background: var(--tag-new); color: #fff; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; text-transform: uppercase; }
+  .overlay { position: fixed; inset: 0; background: var(--overlay); display: flex; align-items: center; justify-content: center; z-index: 100; }
+  .popup { background: var(--bg-card); border-radius: 12px; padding: 20px; width: 680px; max-height: 80vh; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+  .popup .table-row { grid-template-columns: 36px 50px 2fr 1fr 70px; }
+  .popup .table-header { grid-template-columns: 36px 50px 2fr 1fr 70px; }
+  .log { background: var(--bg-log); border-radius: 8px; padding: 10px; margin-top: 10px; }
+  .log-entry { font-family: 'Consolas', monospace; font-size: 11px; padding: 2px 0; display: flex; gap: 8px; }
+  .log-time { color: var(--text-tertiary); min-width: 55px; }
+  .log-level { min-width: 55px; font-weight: 600; }
+  .log-level.info { color: var(--accent); }
+  .log-level.success { color: var(--success); }
+  .log-level.warn { color: var(--warning); }
+  .chip { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 8px; margin: 0 6px 4px 0; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .chip.on { background: var(--navy-primary); color: var(--text-on-dark); }
+  .chip.off { background: var(--bg-secondary); border: 1px solid var(--separator); color: var(--text-tertiary); }
+  .chip .badge { background: var(--badge-on-dark); color: var(--text-on-accent); font-size: 9px; font-weight: 700; border-radius: 8px; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; margin-right: 6px; }
+  .preview-box { background: var(--bg-log); border-radius: 8px; padding: 10px; margin: 8px 0; }
+  .preview-label { font-size: 10px; color: var(--text-tertiary); margin-bottom: 4px; }
+  .preview-text { font-family: 'Consolas', monospace; font-size: 12.5px; color: var(--success); }
+  .sample-note { font-size: 10px; color: var(--text-tertiary); font-style: italic; }
+</style>
+
+<div class="window">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <span class="title">Roof Edge Sections</span>
+        <span class="subtitle" style="margin-left:12px">Section views around every edge of the selected roofs</span>
+      </div>
+      <span class="version">v7.4.0</span>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Total Roofs</div><div class="metric-num">4</div></div>
+      <div class="metric"><div class="metric-label">Sections Detected</div><div class="metric-num">16</div></div>
+      <div class="metric"><div class="metric-label">Sections Suggested</div><div class="metric-num accent">12</div></div>
+      <div class="metric"><div class="metric-label">Finally Created</div><div class="metric-num success">0</div></div>
+      <div class="metric"><div class="metric-label">Skipped</div><div class="metric-num warning">0</div></div>
+    </div>
+  </div>
+
+  <!-- PARAMETERS -->
+  <div class="card">
+    <div class="section-title">Section Parameters</div>
+    <div class="fields">
+      <div class="field"><label>Below Roof (mm)</label><input value="600"></div>
+      <div class="field"><label>Above Roof (mm)</label><input value="1800"></div>
+      <div class="field"><label>Section Far Length (mm)</label><input value="1000"></div>
+      <div class="field"><label>Margin Outward (mm)</label><input value="300"></div>
+    </div>
+    <div class="fields">
+      <div class="field"><label>Length Inside Roof (mm)</label><input value="1200"></div>
+      <div class="field"><label>View Template</label><select><option>None</option></select></div>
+      <div class="field"><label>Open Views After Creation</label><select><option>Ask Me</option></select></div>
+      <div class="field">
+        <label><input type="checkbox" checked style="width:auto;height:auto;vertical-align:middle"> Merge nearby (mm)</label>
+        <input value="500">
+      </div>
+    </div>
+    <div class="hint">All fields editable — defaults shown are starting suggestions, not fixed values.</div>
+  </div>
+
+  <!-- NAMING -->
+  <div class="card">
+    <div class="section-title">Section Naming Pattern</div>
+    <div class="hint" style="margin-bottom:8px">Click a token to include/exclude it. Order below = order in the built name.</div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px">
+      <div>
+        <span class="chip on"><span class="badge">1</span>Zone</span>
+        <span class="chip on"><span class="badge">2</span>Level</span>
+        <span class="chip on"><span class="badge">3</span>Name</span>
+        <span class="chip on"><span class="badge">4</span>Line of Direction</span>
+        <span class="chip off">Area</span>
+        <span class="chip on"><span class="badge">5</span>Number</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;white-space:nowrap">
+        <span style="font-size:11px;color:var(--text-secondary)">Separator</span>
+        <select style="background:var(--bg-secondary);border:1px solid var(--separator);border-radius:6px;padding:4px 8px;color:var(--text-primary);font-size:12px"><option>_ (underscore)</option></select>
+      </div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-label">LIVE PREVIEW</div>
+      <div class="preview-text">ZoneA_Level1_Roof123_Line of North_01</div>
+    </div>
+  </div>
+
+  <!-- PLANNED SECTIONS TABLE -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div class="section-title" style="margin:0">Planned Sections</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-outline">Select All</button>
+        <button class="btn btn-sm btn-outline">Clear</button>
+        <button class="btn btn-sm btn-outline">Refresh</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-header planned-grid">
+        <span></span><span>Roof</span><span>Direction</span><span>Section View Name</span><span style="text-align:right">Edge (mm)</span><span>Status</span>
+      </div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_A</span><span>North</span><span>ZoneA_L1_RoofA_N_01</span><span style="text-align:right">4200</span><span>Ready</span></div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_A</span><span>South</span><span>ZoneA_L1_RoofA_S_02</span><span style="text-align:right">4200</span><span>Ready</span></div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_A</span><span>East</span><span>ZoneA_L1_RoofA_E_03</span><span style="text-align:right">3100</span><span>Ready</span></div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_A</span><span>West</span><span>ZoneA_L1_RoofA_W_04</span><span style="text-align:right">3100</span><span>Ready</span></div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_B</span><span>North</span><span>ZoneA_L1_RoofB_N_05</span><span style="text-align:right">5600</span><span>Ready</span></div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_B</span><span>South</span><span>ZoneA_L1_RoofB_S_06</span><span style="text-align:right">5600</span><span>Ready</span></div>
+      <div class="table-row planned-grid merged"><input type="checkbox" disabled><span>Roof_B</span><span>East</span><span>—</span><span style="text-align:right">2800</span><span style="color:var(--warning)">Merged — matches Roof_A/West</span></div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_B</span><span>West</span><span>ZoneA_L1_RoofB_W_07</span><span style="text-align:right">2800</span><span>Ready</span></div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_C (arc→chord)<span class="new-tag">NEW</span></span><span>North</span><span>ZoneA_L1_RoofC_N_08</span><span style="text-align:right">3850</span><span>Ready</span></div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_C (arc→chord)<span class="new-tag">NEW</span></span><span>South</span><span>ZoneA_L1_RoofC_S_09</span><span style="text-align:right">3850</span><span>Ready</span></div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_D</span><span>North</span><span>ZoneA_L1_RoofD_N_10</span><span style="text-align:right">2400</span><span>Ready</span></div>
+      <div class="table-row planned-grid"><input type="checkbox" checked><span>Roof_D</span><span>South</span><span>ZoneA_L1_RoofD_S_11</span><span style="text-align:right">2400</span><span>Ready</span></div>
+    </div>
+    <p class="sample-note">Sample data shown above. Roof_C illustrates arc→chord conversion (new in v7.4.0).</p>
+  </div>
+
+  <!-- LOG -->
+  <div class="log">
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+      <span style="font-size:11.5px;font-weight:600;color:var(--text-secondary)">Log (8 entries)</span>
+    </div>
+    <div class="log-entry"><span class="log-time">14:32:01</span><span class="log-level info">Info</span><span>Selection captured: 4 elements.</span></div>
+    <div class="log-entry"><span class="log-time">14:32:01</span><span class="log-level info">Info</span><span>Bucketing edges by view-aligned bounding box for 4 roofs.</span></div>
+    <div class="log-entry"><span class="log-time">14:32:01</span><span class="log-level info">Info</span><span>Roof 12345: North edge selected, length 4200 mm.</span></div>
+    <div class="log-entry"><span class="log-time">14:32:01</span><span class="log-level info">Info</span><span>Roof 12399: North edge selected (arc → chord), length 3850 mm.<span class="new-tag">NEW</span></span></div>
+    <div class="log-entry"><span class="log-time">14:32:02</span><span class="log-level warn">Warning</span><span>Roof_B/East: merged out — within 500mm of Roof_A/West.</span></div>
+    <div class="log-entry"><span class="log-time">14:32:02</span><span class="log-level success">Success</span><span>Plan built: 16 detected, 12 suggested after merge, 1 merged out, 3 no edge found.</span></div>
+    <div class="log-entry"><span class="log-time">14:32:05</span><span class="log-level warn">Warning</span><span>Found 2 intersection group(s) — review and pick which sections to keep.<span class="new-tag">NEW</span></span></div>
+    <div class="log-entry"><span class="log-time">14:32:12</span><span class="log-level info">Info</span><span>Intersection resolved: keeping 3 of 5 overlapping sections. Proceeding with 10 total.<span class="new-tag">NEW</span></span></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <button class="btn btn-primary">Run (12)</button>
+    <button class="btn btn-outline">Close</button>
+  </div>
+</div>
+
+<!-- ═══ INTERSECTION CONFIRMATION POPUP (NEW in v7.4.0) ═══ -->
+<div class="overlay" id="intersectionPopup">
+  <div class="popup">
+    <div class="section-title">Overlapping sections (2 groups)<span class="new-tag">NEW</span></div>
+    <div class="hint" style="margin-bottom:10px">These planned sections overlap in plan view. Tick which ones to keep — unticked sections will not be created.</div>
+    <div class="table-wrap">
+      <div class="table-header" style="display:grid;grid-template-columns:36px 50px 2fr 1fr 70px">
+        <span></span><span>Group</span><span>Section View Name</span><span>Roof</span><span>Direction</span>
+      </div>
+      <div class="table-row" style="display:grid;grid-template-columns:36px 50px 2fr 1fr 70px;background:rgba(74,108,247,0.06)">
+        <input type="checkbox" checked><span style="text-align:center;font-weight:600">1</span><span>ZoneA_L1_RoofA_S_02</span><span>Roof_A</span><span>South</span>
+      </div>
+      <div class="table-row" style="display:grid;grid-template-columns:36px 50px 2fr 1fr 70px;background:rgba(74,108,247,0.06)">
+        <input type="checkbox"><span style="text-align:center;font-weight:600">1</span><span>ZoneA_L1_RoofB_N_05</span><span>Roof_B</span><span>North</span>
+      </div>
+      <div class="table-row" style="display:grid;grid-template-columns:36px 50px 2fr 1fr 70px;background:rgba(74,108,247,0.06)">
+        <input type="checkbox"><span style="text-align:center;font-weight:600">1</span><span>ZoneA_L1_RoofD_N_10</span><span>Roof_D</span><span>North</span>
+      </div>
+      <div class="table-row" style="display:grid;grid-template-columns:36px 50px 2fr 1fr 70px">
+        <input type="checkbox" checked><span style="text-align:center;font-weight:600">2</span><span>ZoneA_L1_RoofC_S_09</span><span>Roof_C</span><span>South</span>
+      </div>
+      <div class="table-row" style="display:grid;grid-template-columns:36px 50px 2fr 1fr 70px">
+        <input type="checkbox" checked><span style="text-align:center;font-weight:600">2</span><span>ZoneA_L1_RoofD_S_11</span><span>Roof_D</span><span>South</span>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+      <span class="hint">3 sections will be created</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary">Continue (3)</button>
+        <button class="btn btn-outline" onclick="document.getElementById('intersectionPopup').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>

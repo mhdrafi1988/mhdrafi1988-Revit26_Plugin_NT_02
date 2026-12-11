@@ -1,0 +1,455 @@
+<title>Callout To Section View Placement — v22.0.0 (build V021)</title>
+<!-- ═══════════════════════════════════════════════════════════════
+     Tool:    Callout To Section View Placement  v22.0.0  (build V021)
+     Plugin:  Revit26_Plugin_Revised  v8.18.0
+     XAML:    Menu/ViewTools/Place/CalloutCOP_V021/CalloutCOPWindow.xaml
+     Artifact: https://claude.ai/artifact/Kwqj4dmZitqPTWsgFSebvn
+
+     Changes vs V021:
+       • NEW  "Reset UI" button — clears all selections, filters, bulk-fill
+              combos, callout size and orientation back to defaults.
+       • NEW  Callout orientation — Horizontal / Vertical radio toggle that
+              controls whether the callout rectangle is landscape or portrait.
+═══════════════════════════════════════════════════════════════ -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Callout COP V022 Revit plugin preview. Reference callout placement tool with horizontal/vertical orientation toggle and Reset UI button. WPF window mock-up showing navy corporate theme, metric cards, bulk-fill toolbar, view grid, and log panel.">
+<style>
+  :root {
+    --surface-window: #F3F5F7;
+    --surface-card: #FFFFFF;
+    --surface-header: #1E3A5F;
+    --border-default: #D6DCE3;
+    --border-input: #B5C2CF;
+    --action-primary: #1E3A5F;
+    --status-ok: #2E7D4F;
+    --status-ok-soft: #E6F4EC;
+    --status-warn: #9A5B00;
+    --status-warn-soft: #FDF1E1;
+    --status-error: #B23A35;
+    --status-error-soft: #FBE8E7;
+    --status-info: #1F5FBF;
+    --status-info-soft: #E6EEFB;
+    --text-primary: #1A2B3C;
+    --text-secondary: #5B7185;
+    --text-tertiary: #8FA3B8;
+    --text-on-dark: #EAF1F8;
+    --navy-primary: #1E3A5F;
+    --navy-dark: #14283F;
+    --apple-blue: #2D6CDF;
+    --apple-blue-light: #5B8DEF;
+    --separator: #D6DCE3;
+    --separator-thin: #E6EAEF;
+    --sys-secondary-bg: #ECEFF3;
+    --log-bg: #1A1D23;
+    --log-title: #252830;
+    --log-text: #C8CCD4;
+    --font: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    --new-tag: #2E7D4F;
+    --new-tag-bg: #E6F4EC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--surface-window);
+    color: var(--text-primary);
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .window-frame {
+    max-width: 1080px;
+    margin: 0 auto;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    background: var(--surface-window);
+    overflow: hidden;
+  }
+  .overflow-box { overflow-x: auto; }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--surface-header);
+    padding: 14px 16px 10px;
+    color: var(--text-on-dark);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .header h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .header .subtitle { font-size: 11px; color: #A0B4C8; margin-top: 2px; }
+  .header .version { font-size: 11px; color: var(--apple-blue-light); }
+
+  /* ─── METRIC CARDS ─── */
+  .metrics { display: flex; gap: 8px; padding: 8px 16px; }
+  .metric-card {
+    flex: 1;
+    background: var(--surface-card);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+  .metric-label { font-size: 10px; color: var(--text-secondary); }
+  .metric-number { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+  .metric-accent { color: var(--apple-blue); }
+  .metric-ok { color: var(--status-ok); }
+  .metric-err { color: var(--status-error); }
+  .metric-warn { color: var(--status-warn); }
+
+  /* ─── CONTENT CARD ─── */
+  .card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    margin: 8px 16px;
+    padding: 12px;
+  }
+  .card-label { font-size: 10px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+  .sep { border-top: 1px solid var(--separator-thin); margin: 9px 0; }
+
+  /* ─── BULK FILL ROW ─── */
+  .bulk-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .combo {
+    height: 36px; min-width: 200px; flex: 1; max-width: 225px;
+    border: 1px solid var(--separator); border-radius: 5px;
+    background: var(--surface-window); font-size: 13px;
+    padding: 0 8px; color: var(--text-primary);
+    display: flex; align-items: center;
+  }
+  .combo-sm {
+    height: 24px; min-width: 60px; font-size: 10px;
+    border: 1px solid var(--separator); border-radius: 5px;
+    background: var(--surface-window); padding: 0 6px;
+    color: var(--text-primary); display: flex; align-items: center;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn-accent {
+    height: 36px; padding: 0 20px; border: none; border-radius: 6px;
+    background: var(--action-primary); color: #fff; font-size: 13px;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn-outline {
+    height: 30px; padding: 0 12px; border: 1px solid var(--border-default);
+    border-radius: 6px; background: var(--surface-card); font-size: 10px;
+    color: var(--text-primary); cursor: pointer; white-space: nowrap;
+  }
+  .btn-sm {
+    height: 24px; padding: 0 9px; border: 1px solid var(--border-default);
+    border-radius: 5px; background: var(--surface-card); font-size: 9.5px;
+    color: var(--text-primary); cursor: pointer; white-space: nowrap;
+  }
+  .btn-primary {
+    height: 38px; padding: 0 28px; border: none; border-radius: 6px;
+    background: var(--action-primary); color: #fff; font-size: 13px;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn-close {
+    height: 38px; padding: 0 20px; border: 1px solid var(--border-default);
+    border-radius: 6px; background: var(--surface-card); font-size: 13px;
+    color: var(--text-primary); cursor: pointer; white-space: nowrap;
+  }
+
+  /* ─── CONFIG ROW ─── */
+  .config-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10px; }
+  .config-row label { color: var(--text-secondary); white-space: nowrap; }
+  .config-row .text-input {
+    height: 26px; width: 60px; border: 1px solid var(--border-input);
+    border-radius: 4px; padding: 0 6px; font-size: 10px;
+    text-align: center; background: #fff;
+  }
+  .config-row .hint { color: var(--text-tertiary); font-size: 10px; }
+  .chk { margin-right: 2px; vertical-align: middle; }
+  .chk-label { font-size: 10px; color: var(--text-primary); margin-right: 14px; white-space: nowrap; }
+
+  /* ─── NEW TAG ─── */
+  .new-tag {
+    display: inline-block; font-size: 9px; font-weight: 700;
+    color: var(--new-tag); background: var(--new-tag-bg);
+    border-radius: 4px; padding: 1px 6px; margin-left: 6px;
+    vertical-align: middle; text-transform: uppercase; letter-spacing: .5px;
+  }
+
+  /* ─── ORIENTATION TOGGLE ─── */
+  .orient-group { display: inline-flex; border: 1px solid var(--border-default); border-radius: 5px; overflow: hidden; height: 26px; }
+  .orient-opt {
+    padding: 0 12px; font-size: 10px; font-weight: 500; cursor: pointer;
+    background: var(--surface-card); color: var(--text-secondary);
+    border: none; border-right: 1px solid var(--border-default);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .orient-opt:last-child { border-right: none; }
+  .orient-opt.active { background: var(--action-primary); color: #fff; }
+  .orient-opt svg { width: 14px; height: 14px; }
+
+  /* ─── GRID TOOLBAR ─── */
+  .grid-toolbar { display: flex; align-items: center; gap: 6px; padding: 8px 10px 6px; flex-wrap: wrap; }
+  .search-input {
+    height: 24px; flex: 1; max-width: 360px;
+    border: 1px solid var(--border-input); border-radius: 5px;
+    padding: 0 8px; font-size: 10px; background: #fff;
+  }
+  .grid-hint { font-size: 9.5px; color: var(--text-tertiary); margin-left: auto; white-space: nowrap; }
+
+  /* ─── FILTER ROW ─── */
+  .filter-row { display: flex; align-items: center; gap: 6px; padding: 0 10px 8px; font-size: 10px; flex-wrap: wrap; }
+  .filter-combo {
+    height: 24px; min-width: 140px;
+    border: 1px solid var(--separator); border-radius: 5px;
+    background: var(--surface-window); font-size: 10px; padding: 0 6px;
+    color: var(--text-primary); display: flex; align-items: center;
+  }
+
+  /* ─── DATA GRID ─── */
+  .data-grid { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .data-grid thead { background: var(--navy-dark); color: var(--text-on-dark); }
+  .data-grid th { padding: 8px 6px; text-align: left; font-weight: 600; font-size: 10px; white-space: nowrap; }
+  .data-grid th small { display: block; font-weight: 400; color: var(--apple-blue-light); font-size: 9px; }
+  .data-grid td { padding: 6px; border-bottom: 1px solid var(--separator-thin); vertical-align: middle; }
+  .data-grid tr:hover td { background: #f0f4f8; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 9.5px;
+  }
+  .pill-placed { background: var(--status-ok-soft); color: var(--status-ok); }
+  .pill-unplaced { background: var(--sys-secondary-bg); color: var(--text-secondary); }
+
+  /* ─── LOG ─── */
+  .log-panel { margin: 8px 16px; border-radius: 10px; overflow: hidden; }
+  .log-title-bar {
+    background: var(--log-title); padding: 6px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .log-title-bar span { font-size: 10.5px; font-weight: 600; color: var(--log-text); }
+  .log-btn {
+    height: 22px; padding: 0 8px; border: 1px solid #3a3d44; border-radius: 4px;
+    background: transparent; color: var(--log-text); font-size: 9px; cursor: pointer;
+    margin-left: 6px;
+  }
+  .log-body {
+    background: var(--log-bg); padding: 10px;
+    font-family: Consolas, 'Courier New', monospace; font-size: 10.5px;
+    color: var(--log-text); min-height: 80px; max-height: 140px; overflow-y: auto;
+  }
+  .log-line { padding: 1px 0; }
+  .log-info { color: #7EB8DA; }
+  .log-warn { color: #E8B66B; }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+    padding: 10px 16px; border-top: 1px solid var(--separator-thin);
+  }
+  .footer .hint { font-size: 9.5px; color: var(--text-tertiary); margin-right: auto; }
+
+  /* ─── STATUS STRIP ─── */
+  .status-strip {
+    background: var(--sys-secondary-bg); padding: 4px 16px;
+    display: flex; align-items: center; gap: 8px; font-size: 10px;
+    color: var(--text-secondary); border-top: 1px solid var(--separator-thin);
+  }
+  .status-strip .bar {
+    flex: 1; max-width: 200px; height: 4px; background: var(--border-default);
+    border-radius: 2px; overflow: hidden;
+  }
+  .status-strip .bar-fill { height: 100%; width: 0%; background: var(--apple-blue); border-radius: 2px; }
+
+  .sample-note {
+    text-align: center; font-size: 9px; color: var(--text-tertiary);
+    padding: 6px 16px 10px; font-style: italic;
+  }
+</style>
+
+<div class="overflow-box">
+<div class="window-frame">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h2>Callout COP</h2>
+        <div class="subtitle">Reference callout placement — per-view mapping</div>
+      </div>
+      <div class="version">v22.0.0</div>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics">
+    <div class="metric-card"><div class="metric-label">Selected</div><div class="metric-number">4</div></div>
+    <div class="metric-card"><div class="metric-label">Expected Placements</div><div class="metric-number metric-accent">8</div></div>
+    <div class="metric-card"><div class="metric-label">Already Placed</div><div class="metric-number metric-accent">2</div></div>
+    <div class="metric-card"><div class="metric-label">Placed This Run</div><div class="metric-number metric-ok">0</div></div>
+    <div class="metric-card"><div class="metric-label">Failed This Run</div><div class="metric-number metric-err">0</div></div>
+    <div class="metric-card"><div class="metric-label">Skipped (No Views)</div><div class="metric-number metric-warn">0</div></div>
+  </div>
+
+  <!-- CONFIG CARD -->
+  <div class="card">
+    <div class="card-label">Bulk-fill (applies to all checked rows)</div>
+    <div class="bulk-row">
+      <div class="combo">ROOF SECTION - R-01</div>
+      <div class="combo">ROOF SECTION - R-02</div>
+      <div class="combo">ROOF SECTION - R-03</div>
+      <button class="btn-accent">Apply to checked</button>
+    </div>
+    <div class="sep"></div>
+
+    <!-- Config row with new features -->
+    <div class="config-row">
+      <label>Sheet filter</label>
+      <button class="btn-outline" style="width:150px; text-align:left; padding-left:8px;">ALL</button>
+
+      <label style="margin-left:8px;">Callout size (mm)</label>
+      <input class="text-input" value="400" readonly>
+      <span class="hint">suggested from view scale</span>
+      <button class="btn-sm">Reset to suggested</button>
+
+      <!-- NEW: Orientation toggle -->
+      <label style="margin-left:8px;">Orientation</label>
+      <span class="new-tag">New</span>
+      <div class="orient-group">
+        <button class="orient-opt active" title="Horizontal — landscape rectangle">
+          <svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="12" height="6" rx="1"/></svg>
+          H
+        </button>
+        <button class="orient-opt" title="Vertical — portrait rectangle">
+          <svg viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="1" width="6" height="12" rx="1"/></svg>
+          V
+        </button>
+      </div>
+
+      <span style="flex:1"></span>
+
+      <input class="chk" type="checkbox" checked><span class="chk-label">Show placed</span>
+      <input class="chk" type="checkbox"><span class="chk-label">Show unplaced</span>
+      <input class="chk" type="checkbox" checked><span class="chk-label">Show sections</span>
+      <input class="chk" type="checkbox" checked><span class="chk-label">Show elevations</span>
+    </div>
+  </div>
+
+  <!-- VIEW GRID CARD -->
+  <div class="card" style="padding:0;">
+    <div class="grid-toolbar">
+      <button class="btn-sm">Select all</button>
+      <button class="btn-sm">Select none</button>
+      <button class="btn-sm">Inverse selection</button>
+      <input class="search-input" placeholder="Search views…" readonly>
+      <span class="grid-hint">Scoped to visible/filtered rows</span>
+    </div>
+    <div class="filter-row">
+      <label style="color:var(--text-secondary)">Filter by</label>
+      <div class="filter-combo">View type</div>
+      <label style="color:var(--text-secondary)">Value</label>
+      <div class="filter-combo" style="width:220px;">Section</div>
+      <button class="btn-sm">Clear filter</button>
+    </div>
+
+    <div style="overflow-x:auto;">
+    <table class="data-grid">
+      <thead>
+        <tr>
+          <th style="width:34px;">&#10003;</th>
+          <th>View name</th>
+          <th style="width:90px;">Type</th>
+          <th style="width:110px;">Sheets</th>
+          <th style="width:130px;">Left<small>−50 mm</small></th>
+          <th style="width:130px;">Center<small>0 mm</small></th>
+          <th style="width:130px;">Right<small>+50 mm</small></th>
+          <th style="width:80px;">Placed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="checkbox" checked></td>
+          <td>Section at Grid A</td>
+          <td>Section</td>
+          <td>A-201</td>
+          <td><div class="combo-sm">R-01</div></td>
+          <td><div class="combo-sm">R-02</div></td>
+          <td><div class="combo-sm">R-03</div></td>
+          <td><span class="pill pill-placed">Placed</span></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" checked></td>
+          <td>Section at Grid B</td>
+          <td>Section</td>
+          <td>A-201</td>
+          <td><div class="combo-sm">R-01</div></td>
+          <td><div class="combo-sm">R-02</div></td>
+          <td><div class="combo-sm" style="color:var(--text-tertiary)">—</div></td>
+          <td><span class="pill pill-unplaced">Unplaced</span></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" checked></td>
+          <td>Section at Grid C</td>
+          <td>Section</td>
+          <td>A-202</td>
+          <td><div class="combo-sm" style="color:var(--text-tertiary)">—</div></td>
+          <td><div class="combo-sm">R-02</div></td>
+          <td><div class="combo-sm" style="color:var(--text-tertiary)">—</div></td>
+          <td><span class="pill pill-unplaced">Unplaced</span></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" checked></td>
+          <td>Section at Grid D</td>
+          <td>Section</td>
+          <td>A-202, A-203</td>
+          <td><div class="combo-sm">R-01</div></td>
+          <td><div class="combo-sm">R-02</div></td>
+          <td><div class="combo-sm">R-03</div></td>
+          <td><span class="pill pill-placed">Placed</span></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox"></td>
+          <td>Elevation North</td>
+          <td>Elevation</td>
+          <td>A-301</td>
+          <td><div class="combo-sm" style="color:var(--text-tertiary)">—</div></td>
+          <td><div class="combo-sm" style="color:var(--text-tertiary)">—</div></td>
+          <td><div class="combo-sm" style="color:var(--text-tertiary)">—</div></td>
+          <td><span class="pill pill-unplaced">Unplaced</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="log-panel">
+    <div class="log-title-bar">
+      <span>Log</span>
+      <div>
+        <button class="log-btn">Copy All</button>
+        <button class="log-btn">Copy Selected</button>
+        <button class="log-btn">Clear</button>
+      </div>
+    </div>
+    <div class="log-body">
+      <div class="log-line log-info">14:32:05&nbsp;&nbsp;INFO&nbsp;&nbsp;&nbsp;&nbsp;Callout COP V22.0 initialized.</div>
+      <div class="log-line log-info">14:32:05&nbsp;&nbsp;INFO&nbsp;&nbsp;&nbsp;&nbsp;Loaded 5 views, 12 drafting views.</div>
+      <div class="log-line log-info">14:32:05&nbsp;&nbsp;INFO&nbsp;&nbsp;&nbsp;&nbsp;Orientation: Horizontal (landscape callout rectangle).</div>
+    </div>
+  </div>
+
+  <!-- STATUS STRIP -->
+  <div class="status-strip">
+    <span>Ready</span>
+    <div class="bar"><div class="bar-fill"></div></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span class="hint"></span>
+
+    <!-- NEW: Reset UI button -->
+    <button class="btn-outline" style="border-color:var(--status-warn);color:var(--status-warn);font-weight:600;">
+      Reset UI
+    </button>
+    <span class="new-tag">New</span>
+
+    <button class="btn-primary">Place Reference Callouts</button>
+    <button class="btn-close">Close</button>
+  </div>
+
+</div>
+</div>
+
+<p class="sample-note">Sample data shown above is illustrative only and does not represent a real project.</p>

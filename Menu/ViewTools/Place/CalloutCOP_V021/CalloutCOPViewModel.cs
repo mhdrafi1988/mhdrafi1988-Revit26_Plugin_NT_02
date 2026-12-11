@@ -76,6 +76,9 @@ namespace Revit26_Plugin_Revised.CalloutCOP.V021.ViewModels
         // size to silently recompute (e.g. to 75) whenever selection changed.
         [ObservableProperty] private bool _isSizeAutoSuggested = false;
 
+        /// <summary>Whether the callout rectangle is landscape (Horizontal) or portrait (Vertical).</summary>
+        [ObservableProperty] private bool _isHorizontalOrientation = true;
+
         // Execution state
         // REFACTOR (V018): NotifyCanExecuteChangedFor added on both flags below.
         // Previously IsRunning=true (in PlaceCallouts()) never re-queried
@@ -179,6 +182,7 @@ namespace Revit26_Plugin_Revised.CalloutCOP.V021.ViewModels
                     Views,
                     Logs,
                     () => CalloutSize,
+                    () => IsHorizontalOrientation,
                     OnPlacementFinished);
 
                 _externalEvent = ExternalEvent.Create(_handler);
@@ -568,6 +572,71 @@ namespace Revit26_Plugin_Revised.CalloutCOP.V021.ViewModels
             FilterParameterValues.Clear();
             FilterParameterValuesView?.Refresh();
             ViewsCollection.Refresh();
+        }
+
+        /// <summary>
+        /// Resets every user-changeable setting back to its opening-time default:
+        /// selections, bulk-fill combos, sheet filter, parameter filter, callout
+        /// size, orientation and show/hide checkboxes.
+        /// </summary>
+        [RelayCommand]
+        private void ResetUi()
+        {
+            // Selections
+            foreach (var vm in Views)
+            {
+                vm.IsSelected = false;
+                vm.LeftView = null;
+                vm.CenterView = null;
+                vm.RightView = null;
+            }
+
+            // Bulk-fill
+            BulkFillLeftView = null;
+            BulkFillCenterView = null;
+            BulkFillRightView = null;
+
+            // Sheet filter -> ALL
+            _suppressSheetFilterReactions = true;
+            try
+            {
+                foreach (var item in SheetFilterItems)
+                    item.IsChecked = item.IsAllRow;
+            }
+            finally
+            {
+                _suppressSheetFilterReactions = false;
+            }
+            SheetFilterSearchText = string.Empty;
+            UpdateSheetFilterSummary();
+
+            // Parameter filter
+            SelectedFilterParameter = null;
+            SelectedFilterValue = null;
+            FilterValueSearchText = string.Empty;
+            FilterParameterValues.Clear();
+            FilterParameterValuesView?.Refresh();
+
+            // Grid search
+            ViewGridSearchText = string.Empty;
+
+            // Callout size + orientation
+            CalloutSize = 400;
+            IsSizeAutoSuggested = false;
+            IsHorizontalOrientation = true;
+
+            // Show/hide checkboxes (match V021 defaults)
+            ShowPlaced = true;
+            ShowUnplaced = false;
+            ShowSections = true;
+            ShowElevations = true;
+
+            // Counters
+            UpdateSelectedCount();
+            UpdateExpectedPlacementCount();
+            ViewsCollection.Refresh();
+
+            LogInfo("UI reset to defaults.");
         }
 
         private void OnPlacementFinished(int success, int failed, int skipped)
