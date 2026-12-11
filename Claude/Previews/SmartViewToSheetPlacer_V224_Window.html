@@ -1,15 +1,17 @@
+<!DOCTYPE html>
 <title>Smart View To Sheet Placer Window</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Smart View To Sheet Placer V224 Revit plugin UI preview. Five-stage accordion wizard: Select Views, Preview Placement with packing algorithms, Suggested Placement grid, Confirm and Place with progress, Placement Complete with sheet groups. WPF window mock-up with titleblock settings, reading order, sheet canvas, overflow dialog, and activity log.">
 <!-- UI preview (CLAUDE.md "UI previews"): Smart View To Sheet Placer V224, tool 224.3.0, plugin 7.7.0.
      New in 224.3.0 (fix release): a sheet that fails partway is removed again; Place Views asks before placing
      Overflow views; view size comes from the view's paper-space outline, with a size-mismatch warning after placing;
      sheets, schedules and reports are no longer listed; views already on a sheet are flagged (On Sheet column) and
      left out of the packing; new Title space (mm) field, default 0.
      Mirrors: Menu/Sheet/SmartViewToSheetPlacer_V224/Views/SmartViewToSheetPlacerWindow.xaml (+ view model, handler).
-     Artifact: https://claude.ai/artifact/6GcV4J4FBc9wejAja8AFhP (republish to this URL on every update)
+     Artifact: https://claude.ai/artifact/4ZrFVtD65QzLnAZoPcpGeM (republish to this URL on every update)
      Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
 <style>
-/* Layout: one column of captioned mock-ups; each fixed-width Revit piece scrolls in its own frame. */
 :root{
   color-scheme:light;
   --page:#E9EDF1; --window:#F3F5F7; --card:#FFFFFF; --border:#D6DCE3; --input:#B5C2CF;
@@ -42,6 +44,7 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:75ch}
 .stage .n{width:20px;height:20px;border-radius:50%;background:var(--action);color:var(--on-dark);display:grid;place-items:center;font-weight:600;flex:none}
 .stage .st{margin-left:auto;color:var(--info)}
 .stage.off .n{background:var(--text3)} .stage.off{color:var(--text2)}
+.stage.done .n{background:var(--ok)} .stage.done .st{color:var(--ok)}
 .card{background:var(--card);border:1px solid var(--border);padding:10px;display:grid;gap:8px}
 .card h3{margin:0;font-size:12.5px;font-weight:600}
 .fields{display:flex;flex-wrap:wrap;gap:18px}
@@ -58,6 +61,7 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:75ch}
 .btn{display:inline-block;border:1px solid var(--input);background:var(--bg2);padding:3px 12px;text-align:center}
 .btn.pri{background:var(--action);color:#FFFFFF;border-color:var(--action)}
 .btn.on{background:var(--action);color:#FFFFFF;border-color:var(--action)}
+.btn.outline{background:var(--card);border-color:var(--input);color:var(--text)}
 .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 table{border-collapse:collapse;width:100%;background:var(--card);font-variant-numeric:tabular-nums}
 th,td{border:1px solid var(--border);padding:3px 6px;text-align:left;white-space:nowrap}
@@ -80,17 +84,41 @@ tr.dim td{color:var(--text3)} tr.dim td.skip{color:var(--warn)}
 .log{width:820px;background:var(--log);color:var(--on-dark);font-family:var(--mono);font-size:11.5px;padding:10px 12px;display:grid;gap:3px}
 .log div{white-space:nowrap}
 .log .w{color:#F2C078} .log .e{color:#F2A19C} .log .s{color:#8FD6A8} .log .i{color:#B9C9DA}
+/* progress */
+.progress-track{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden;margin:4px 0}
+.progress-fill{height:100%;background:var(--action);border-radius:3px;transition:width .3s}
+/* canvas mock */
+.canvas-outer{background:var(--window);border:1px solid var(--border);border-radius:8px;padding:16px;display:flex;justify-content:center}
+.canvas-sheet{position:relative;background:var(--card);border:1.5px solid var(--text3)}
+.canvas-usable{position:absolute;border:1px dashed var(--info);opacity:.5}
+.canvas-view{position:absolute;border:1.2px solid var(--action);background:rgba(30,58,95,.06);display:flex;align-items:center;justify-content:center;text-align:center;font-size:9.5px;padding:2px;overflow:hidden}
+.canvas-view.overflow{border-color:var(--err);background:var(--err-soft)}
+/* badge pill */
+.badge{display:inline-block;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:2px 10px;font-size:11px;white-space:nowrap}
+/* dropdown mock */
+.dropdown{border:1px solid var(--input);background:var(--card);padding:2px 6px;min-width:100px}
+.dropdown::after{content:" ▾";color:var(--text3);font-size:10px}
+/* footer */
+.wfooter{background:var(--window);border-top:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.wfooter .status{font-size:11px;color:var(--text2)}
+/* sheet group card */
+.sheet-group{background:var(--card);border:1px solid var(--border);padding:10px;margin-bottom:6px}
+.sheet-group-header{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.sheet-group-body{border-top:1px solid var(--border);margin-top:8px;padding-top:8px}
 </style>
 
 <div class="page">
   <header>
     <h1>Smart View To Sheet Placer 224.3.0</h1>
-    <p class="muted">Fix release, plugin 7.7.0. Changes are marked with a green tag.</p>
+    <p class="muted">All 5 stages, plugin 7.7.0. Changes from 224.3.0 are marked with a green tag.</p>
     <p style="margin-top:8px"><span class="sample">Sample data: every view, sheet and titleblock name below is invented.</span></p>
   </header>
 
+  <!-- ════════════════════════════════════════════════════
+       STAGE 1: SELECT VIEWS
+       ════════════════════════════════════════════════════ -->
   <section>
-    <h2>Stage 1, Select Views</h2>
+    <h2>Stage 1 &mdash; Select Views</h2>
     <p class="muted">New Title space field on the Titleblock card and new On Sheet column in the view list. Sheets, schedules and reports no longer appear in the list.</p>
     <div class="frame">
       <div class="win">
@@ -130,12 +158,12 @@ tr.dim td{color:var(--text3)} tr.dim td.skip{color:var(--warn)}
             </div>
             <table>
               <tr><th></th><th>View Name</th><th>View Type</th><th class="r">Scale</th><th class="new">On Sheet <span class="tag">NEW</span></th><th class="r">Size on Sheet (mm)</th></tr>
-              <tr><td><span class="chk on"></span></td><td>Level 01 - General Arrangement</td><td>Floor Plan</td><td class="r">1:100</td><td>—</td><td class="r">412 x 286</td></tr>
-              <tr><td><span class="chk on"></span></td><td>Level 02 - General Arrangement</td><td>Floor Plan</td><td class="r">1:100</td><td>—</td><td class="r">412 x 286</td></tr>
-              <tr class="dim"><td><span class="chk on"></span></td><td>Roof - General Arrangement</td><td>Floor Plan</td><td class="r">1:100</td><td class="skip">Yes – skipped</td><td class="r">398 x 274</td></tr>
-              <tr><td><span class="chk on"></span></td><td>Section A-A</td><td>Section</td><td class="r">1:50</td><td>—</td><td class="r">364 x 152</td></tr>
-              <tr><td><span class="chk on"></span></td><td>Parapet Detail 01</td><td>Detail</td><td class="r">1:10</td><td>—</td><td class="r">132 x 108</td></tr>
-              <tr><td><span class="chk on"></span></td><td>Symbols Legend</td><td>Legend</td><td class="r">—</td><td>Yes – reusable</td><td class="r">96 x 140</td></tr>
+              <tr><td><span class="chk on"></span></td><td>Level 01 - General Arrangement</td><td>Floor Plan</td><td class="r">1:100</td><td>&mdash;</td><td class="r">412 x 286</td></tr>
+              <tr><td><span class="chk on"></span></td><td>Level 02 - General Arrangement</td><td>Floor Plan</td><td class="r">1:100</td><td>&mdash;</td><td class="r">412 x 286</td></tr>
+              <tr class="dim"><td><span class="chk on"></span></td><td>Roof - General Arrangement</td><td>Floor Plan</td><td class="r">1:100</td><td class="skip">Yes &ndash; skipped</td><td class="r">398 x 274</td></tr>
+              <tr><td><span class="chk on"></span></td><td>Section A-A</td><td>Section</td><td class="r">1:50</td><td>&mdash;</td><td class="r">364 x 152</td></tr>
+              <tr><td><span class="chk on"></span></td><td>Parapet Detail 01</td><td>Detail</td><td class="r">1:10</td><td>&mdash;</td><td class="r">132 x 108</td></tr>
+              <tr><td><span class="chk on"></span></td><td>Symbols Legend</td><td>Legend</td><td class="r">&mdash;</td><td>Yes &ndash; reusable</td><td class="r">96 x 140</td></tr>
             </table>
             <div class="hint">6 view(s) selected of 48 total</div>
           </div>
@@ -143,22 +171,278 @@ tr.dim td{color:var(--text3)} tr.dim td.skip{color:var(--warn)}
 
           <div class="stage off"><span class="n">2</span><b>Preview Placement</b><span>Set gaps and preview sheet layout</span><span class="st muted">Not Started</span></div>
           <div class="stage off"><span class="n">3</span><b>Suggested Placement</b><span>Review auto-packed sheet layout</span><span class="st muted">Not Started</span></div>
+          <div class="stage off"><span class="n">4</span><b>Confirm &amp; Place</b><span>Review final plan and create sheets</span><span class="st muted">Not Started</span></div>
+          <div class="stage off"><span class="n">5</span><b>Placement Complete</b><span>Open created sheets in Revit</span><span class="st muted">Not Started</span></div>
+        </div>
+        <div class="wfooter">
+          <span class="btn outline">Export Logs (.txt)</span>
+          <span class="status">Loading project views...</span>
+          <span class="btn">Close</span>
         </div>
       </div>
     </div>
     <ul class="muted">
-      <li><b>Yes – skipped:</b> the view is already on a sheet, so it is left out of the packing and takes no room on the new sheets.</li>
-      <li><b>Yes – reusable:</b> a legend already on a sheet; Revit allows it on more sheets, so it is packed as usual.</li>
+      <li><b>Yes &ndash; skipped:</b> the view is already on a sheet, so it is left out of the packing and takes no room on the new sheets.</li>
+      <li><b>Yes &ndash; reusable:</b> a legend already on a sheet; Revit allows it on more sheets, so it is packed as usual.</li>
       <li><b>Size on Sheet</b> now comes from the view's own outline on paper, and includes the title space.</li>
     </ul>
   </section>
 
+  <!-- ════════════════════════════════════════════════════
+       STAGE 2: PREVIEW PLACEMENT
+       ════════════════════════════════════════════════════ -->
+  <section>
+    <h2>Stage 2 &mdash; Preview Placement</h2>
+    <p class="muted">Reading order &amp; packing algorithm configuration, generated sheets list with per-sheet algorithm override, and to-scale sheet preview canvas.</p>
+    <div class="frame">
+      <div class="win">
+        <div class="tbar"><span>Smart View To Sheet Placer</span><span class="ver">v224.3.0</span></div>
+        <div class="wbody">
+          <div class="stage done"><span class="n">1</span><b>Select Views</b><span class="muted">Choose views and titleblock</span><span class="st">Complete</span></div>
+          <div class="stage"><span class="n">2</span><b>Preview Placement</b><span class="muted">Set gaps and preview sheet layout</span><span class="st">In Progress</span></div>
+
+          <!-- Reading Order & Placement Algorithm — side by side -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="card">
+              <h3>Reading Order</h3>
+              <div class="f"><span>Direction</span><span class="dropdown" style="min-width:200px">Top &rarr; Bottom, Left &rarr; Right</span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div class="f"><span>Tiebreak</span><span class="dropdown">Position</span></div>
+                <div class="f"><span>Y-Tolerance (mm)</span><span class="box">500</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Placement Algorithm</h3>
+              <div class="f"><span>Strategy (default for new sheets)</span><span class="dropdown" style="min-width:200px">Max Fill</span></div>
+              <div class="hint">Each sheet can override this individually in the Generated Sheets list below.</div>
+            </div>
+          </div>
+          <div class="hint">Each view group (by Revit ViewType) is always placed on its own set of sheets; same-group views can still pack together if they fit, but different groups never share a sheet.</div>
+
+          <!-- Sheet Preview card -->
+          <div class="card">
+            <h3>Sheet Preview</h3>
+
+            <!-- Generated Sheets list -->
+            <div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Generated Sheets</div>
+            <div style="display:grid;gap:4px;margin-bottom:8px">
+              <div style="display:grid;grid-template-columns:1fr 200px 80px;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--border);padding:6px 10px">
+                <b>Sheet 1: Floor Plans (1)</b>
+                <span class="dropdown">Max Fill</span>
+                <span class="hint" style="text-align:right">2 views</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 200px 80px;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--border);padding:6px 10px">
+                <b>Sheet 2: Sections (1)</b>
+                <span class="dropdown">Skyline</span>
+                <span class="hint" style="text-align:right">1 view</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 200px 80px;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--border);padding:6px 10px">
+                <b>Sheet 3: Details &amp; Legends (1)</b>
+                <span class="dropdown">Max Fill</span>
+                <span class="hint" style="text-align:right">2 views</span>
+              </div>
+            </div>
+            <div class="hint" style="margin-bottom:8px">Changing a sheet's algorithm re-runs layout for that sheet only.</div>
+
+            <!-- Preview Sheet selector + badges -->
+            <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:10px">
+              <div class="f"><span>Preview Sheet</span><span class="dropdown" style="min-width:220px">Sheet 1: Floor Plans (1)</span></div>
+              <span class="badge">Views on sheet: 2</span>
+              <span class="badge">Algorithm: MaxFill</span>
+            </div>
+
+            <!-- Canvas mock-up — A1 landscape ratio (841 x 594 mm), scaled to ~700px wide -->
+            <div class="canvas-outer">
+              <div class="canvas-sheet" style="width:700px;height:494px">
+                <!-- Margin outline (10mm each side ≈ 8px at this scale) -->
+                <div class="canvas-usable" style="left:8px;top:8px;width:684px;height:478px"></div>
+                <!-- Row 1: two floor plan views side by side, 412x286mm each ≈ 343x238px, gap 5mm ≈ 4px -->
+                <div class="canvas-view" style="left:10px;top:10px;width:338px;height:234px">
+                  <div>
+                    <b style="font-size:11px">Level 01 - General Arrangement</b><br>
+                    <span style="font-size:10px;color:var(--text2)">Floor Plan &middot; 1:100</span><br>
+                    <span style="font-size:10px;color:var(--text3)">412 &times; 286 mm</span>
+                  </div>
+                </div>
+                <div class="canvas-view" style="left:352px;top:10px;width:338px;height:234px">
+                  <div>
+                    <b style="font-size:11px">Level 02 - General Arrangement</b><br>
+                    <span style="font-size:10px;color:var(--text2)">Floor Plan &middot; 1:100</span><br>
+                    <span style="font-size:10px;color:var(--text3)">412 &times; 286 mm</span>
+                  </div>
+                </div>
+                <!-- Empty space below — usable area remainder visible -->
+                <div style="position:absolute;left:10px;bottom:14px;font-size:10px;color:var(--text3);font-style:italic">Sheet: A1 Landscape &mdash; 841 &times; 594 mm &mdash; usable 821 &times; 574 mm</div>
+              </div>
+            </div>
+            <div class="hint" style="margin-top:6px">Drawn to scale from the same margin/gap/offset values used by the packing calculation &mdash; this is a preview, not the final Revit sheet. Views outlined in red failed fit validation. Switching sheets or editing Gap fields updates this canvas live.</div>
+          </div>
+
+          <div class="bar" style="justify-content:space-between">
+            <span class="btn outline">&lt; Back to Select Views</span>
+            <span class="btn pri">Next: Suggested Placement &gt;</span>
+          </div>
+
+          <div class="stage off"><span class="n">3</span><b>Suggested Placement</b><span>Review auto-packed sheet layout</span><span class="st muted">Not Started</span></div>
+          <div class="stage off"><span class="n">4</span><b>Confirm &amp; Place</b><span>Review final plan and create sheets</span><span class="st muted">Not Started</span></div>
+          <div class="stage off"><span class="n">5</span><b>Placement Complete</b><span>Open created sheets in Revit</span><span class="st muted">Not Started</span></div>
+        </div>
+        <div class="wfooter">
+          <span class="btn outline">Export Logs (.txt)</span>
+          <span></span>
+          <span class="btn">Close</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════
+       STAGE 3: SUGGESTED PLACEMENT
+       ════════════════════════════════════════════════════ -->
+  <section>
+    <h2>Stage 3 &mdash; Suggested Placement</h2>
+    <p class="muted">Sheet badges (wrap panel) and flat DataGrid with editable &ldquo;Suggested Sheet #&rdquo; dropdown per view. Fit Status shows OK or Overflow.</p>
+    <div class="frame">
+      <div class="win">
+        <div class="tbar"><span>Smart View To Sheet Placer</span><span class="ver">v224.3.0</span></div>
+        <div class="wbody">
+          <div class="stage done"><span class="n">1</span><b>Select Views</b><span class="muted">Choose views and titleblock</span><span class="st">Complete</span></div>
+          <div class="stage done"><span class="n">2</span><b>Preview Placement</b><span class="muted">Set gaps and preview sheet layout</span><span class="st">Complete</span></div>
+          <div class="stage"><span class="n">3</span><b>Suggested Placement</b><span class="muted">Review auto-packed sheet layout</span><span class="st">In Progress</span></div>
+
+          <div class="card">
+            <h3>Suggested Sheet Placement</h3>
+            <!-- Sheet badges -->
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+              <span class="badge">Sheet 1: Floor Plans (1)</span>
+              <span class="badge">Sheet 2: Sections (1)</span>
+              <span class="badge">Sheet 3: Details &amp; Legends (1)</span>
+            </div>
+
+            <!-- Flat DataGrid -->
+            <table>
+              <tr><th>View Name</th><th>Suggested Sheet #</th><th>Position on Sheet</th><th>Scale</th><th>Fit Status</th></tr>
+              <tr>
+                <td>Level 01 - General Arrangement</td>
+                <td><span class="dropdown" style="min-width:160px">Floor Plans (1)</span></td>
+                <td>Row 1, Col 1</td>
+                <td>1:100</td>
+                <td style="color:var(--ok);font-weight:600;text-align:center">OK</td>
+              </tr>
+              <tr>
+                <td>Level 02 - General Arrangement</td>
+                <td><span class="dropdown" style="min-width:160px">Floor Plans (1)</span></td>
+                <td>Row 1, Col 2</td>
+                <td>1:100</td>
+                <td style="color:var(--ok);font-weight:600;text-align:center">OK</td>
+              </tr>
+              <tr>
+                <td>Section A-A</td>
+                <td><span class="dropdown" style="min-width:160px">Sections (1)</span></td>
+                <td>Row 1, Col 1</td>
+                <td>1:50</td>
+                <td style="color:var(--ok);font-weight:600;text-align:center">OK</td>
+              </tr>
+              <tr>
+                <td>Parapet Detail 01</td>
+                <td><span class="dropdown" style="min-width:160px">Details &amp; Legends (1)</span></td>
+                <td>Row 1, Col 1</td>
+                <td>1:10</td>
+                <td style="color:var(--ok);font-weight:600;text-align:center">OK</td>
+              </tr>
+              <tr>
+                <td>Symbols Legend</td>
+                <td><span class="dropdown" style="min-width:160px">Details &amp; Legends (1)</span></td>
+                <td>Row 1, Col 2</td>
+                <td>&mdash;</td>
+                <td style="color:var(--err);font-weight:600;text-align:center">&olarr; Overflow</td>
+              </tr>
+            </table>
+            <div class="hint">Editing &ldquo;Suggested Sheet #&rdquo; manually re-validates fit and recomputes that sheet's name. The dropdown only offers sheets in that view's own ViewType group. Rows that no longer fit are flagged in red with an Overflow warning &mdash; Place Views asks for confirmation before placing flagged views.</div>
+          </div>
+
+          <div class="bar" style="justify-content:space-between">
+            <span class="btn outline">&lt; Back to Preview Placement</span>
+            <span class="btn pri">Next: Confirm &amp; Place &gt;</span>
+          </div>
+
+          <div class="stage off"><span class="n">4</span><b>Confirm &amp; Place</b><span>Review final plan and create sheets</span><span class="st muted">Not Started</span></div>
+          <div class="stage off"><span class="n">5</span><b>Placement Complete</b><span>Open created sheets in Revit</span><span class="st muted">Not Started</span></div>
+        </div>
+        <div class="wfooter">
+          <span class="btn outline">Export Logs (.txt)</span>
+          <span></span>
+          <span class="btn">Close</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════
+       STAGE 4: CONFIRM & PLACE
+       ════════════════════════════════════════════════════ -->
+  <section>
+    <h2>Stage 4 &mdash; Confirm &amp; Place</h2>
+    <p class="muted">Read-only final plan grid. &ldquo;Place Views&rdquo; button triggers ExternalEvent; progress bar in footer and progress card below stages.</p>
+    <div class="frame">
+      <div class="win">
+        <div class="tbar"><span>Smart View To Sheet Placer</span><span class="ver">v224.3.0</span></div>
+        <div class="wbody">
+          <div class="stage done"><span class="n">1</span><b>Select Views</b><span class="muted">Choose views and titleblock</span><span class="st">Complete</span></div>
+          <div class="stage done"><span class="n">2</span><b>Preview Placement</b><span class="muted">Set gaps and preview sheet layout</span><span class="st">Complete</span></div>
+          <div class="stage done"><span class="n">3</span><b>Suggested Placement</b><span class="muted">Review auto-packed sheet layout</span><span class="st">Complete</span></div>
+          <div class="stage"><span class="n">4</span><b>Confirm &amp; Place</b><span class="muted">Review final plan and create sheets</span><span class="st">In Progress</span></div>
+
+          <div class="card">
+            <h3>Final Placement Plan (Read-Only)</h3>
+            <table>
+              <tr><th>Sheet #</th><th>Sheet Name</th><th>View</th><th>Location</th><th>Scale</th></tr>
+              <tr><td>1</td><td>Floor Plans (1)</td><td>Level 01 - General Arrangement</td><td>Row 1, Col 1</td><td>1:100</td></tr>
+              <tr><td>1</td><td>Floor Plans (1)</td><td>Level 02 - General Arrangement</td><td>Row 1, Col 2</td><td>1:100</td></tr>
+              <tr><td>2</td><td>Sections (1)</td><td>Section A-A</td><td>Row 1, Col 1</td><td>1:50</td></tr>
+              <tr><td>3</td><td>Details &amp; Legends (1)</td><td>Parapet Detail 01</td><td>Row 1, Col 1</td><td>1:10</td></tr>
+              <tr><td>3</td><td>Details &amp; Legends (1)</td><td>Symbols Legend</td><td>Row 1, Col 2</td><td>&mdash;</td></tr>
+            </table>
+          </div>
+
+          <div class="bar" style="justify-content:space-between">
+            <span class="btn outline">&lt; Back to Suggested Placement</span>
+            <span class="btn pri">Place Views</span>
+          </div>
+
+          <!-- Progress card (shown while placing) -->
+          <div class="card" style="margin-top:4px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <b style="font-size:13px">43%</b>
+              <span class="hint">3 placed &middot; 2 remaining of 5</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:43%"></div></div>
+            <div class="hint">Placing: Section A-A</div>
+          </div>
+
+          <div class="stage off"><span class="n">5</span><b>Placement Complete</b><span>Open created sheets in Revit</span><span class="st muted">Not Started</span></div>
+        </div>
+        <div class="wfooter">
+          <span class="btn outline">Export Logs (.txt)</span>
+          <span class="status" style="display:flex;align-items:center;gap:8px">
+            <span style="display:inline-block;width:60px;height:4px;background:var(--bg2);border-radius:2px;overflow:hidden"><span style="display:block;width:43%;height:100%;background:var(--action);border-radius:2px"></span></span>
+            43% &middot; 3 placed &middot; 2 remaining of 5
+          </span>
+          <span class="btn">Close</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════
+       OVERFLOW CONFIRMATION DIALOG
+       ════════════════════════════════════════════════════ -->
   <section>
     <h2>Place Views with Overflow views <span class="tag">NEW</span></h2>
     <p class="muted">Shown when any view is flagged Overflow in Suggested Placement. No is the default; choosing it leaves the model untouched.</p>
     <div class="frame">
       <div class="dlg">
-        <div class="dt">Smart View To Sheet Placer — v224.3.0</div>
+        <div class="dt">Smart View To Sheet Placer &mdash; v224.3.0</div>
         <div class="db">
           <div class="mi">2 view(s) are marked Overflow</div>
           <div>They no longer fit their sheet and may overlap other views or run past the margin.</div>
@@ -169,19 +453,108 @@ tr.dim td{color:var(--text3)} tr.dim td.skip{color:var(--warn)}
     </div>
   </section>
 
+  <!-- ════════════════════════════════════════════════════
+       STAGE 5: PLACEMENT COMPLETE
+       ════════════════════════════════════════════════════ -->
   <section>
-    <h2>Activity log after placing <span class="tag">CHANGED</span></h2>
-    <p class="muted">A sheet that fails partway is removed again, and views whose real size differs from the estimate by more than 2 mm are listed.</p>
+    <h2>Stage 5 &mdash; Placement Complete</h2>
+    <p class="muted">Results summary, collapsible sheet-type groups with &ldquo;Open?&rdquo; checkboxes, Select All / Clear Selection, Open Selected button, and Activity Log.</p>
     <div class="frame">
-      <div class="log">
-        <div class="i">LoadViews: 48 candidate views collected (excluding templates, non-printable).</div>
-        <div class="i">LoadViews: 37 sheet(s), schedule(s) and report(s) left out — they cannot be placed as viewports.</div>
-        <div class="w">Packing: 1 selected view(s) are already on a sheet and were left out: 'Roof - General Arrangement'.</div>
-        <div class="i">PlaceViews: created sheet A-104 "Floor Plans (2)".</div>
-        <div class="w">PlaceViews: 'Level 02 - General Arrangement' is 431 x 286 mm on sheet A-104, estimated 412 x 286 mm — it may overlap its neighbours.</div>
-        <div class="e">PlaceViews: sheet "Sections (1)" failed — sample error text. The sheet was removed again; any "placed" lines above for it are undone. 1 view(s) not placed.</div>
-        <div class="s">PlaceViews complete: 4 sheet(s) attempted (1 failed) | 4 view(s) placed | 0 skipped | 1 failed.</div>
-        <div class="w">PlaceViews: 1 view(s) are a different size on the sheet than estimated — check them for overlaps (see the warnings above).</div>
+      <div class="win">
+        <div class="tbar"><span>Smart View To Sheet Placer</span><span class="ver">v224.3.0</span></div>
+        <div class="wbody">
+          <div class="stage done"><span class="n">1</span><b>Select Views</b><span class="muted">Choose views and titleblock</span><span class="st">Complete</span></div>
+          <div class="stage done"><span class="n">2</span><b>Preview Placement</b><span class="muted">Set gaps and preview sheet layout</span><span class="st">Complete</span></div>
+          <div class="stage done"><span class="n">3</span><b>Suggested Placement</b><span class="muted">Review auto-packed sheet layout</span><span class="st">Complete</span></div>
+          <div class="stage done"><span class="n">4</span><b>Confirm &amp; Place</b><span class="muted">Review final plan and create sheets</span><span class="st">Complete</span></div>
+          <div class="stage"><span class="n">5</span><b>Placement Complete</b><span class="muted">Open created sheets in Revit</span><span class="st">In Progress</span></div>
+
+          <div class="card">
+            <h3>Newly Created Sheets</h3>
+            <div class="bar" style="margin-bottom:6px">
+              <span class="btn">Select All</span>
+              <span class="btn">Clear Selection</span>
+            </div>
+            <div class="hint" style="margin-bottom:8px">Select All / Clear Selection above only affect sheets in currently expanded groups below. Use each group's own checkbox to select/clear just that group.</div>
+
+            <!-- Sheet Type Group: Floor Plans (expanded) -->
+            <div class="sheet-group">
+              <div class="sheet-group-header">
+                <b>Floor Plans (1 sheet) &#9662;</b>
+              </div>
+              <div class="sheet-group-body">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+                  <span class="chk on"></span>
+                  <span class="hint">Select all in this group</span>
+                </div>
+                <table>
+                  <tr><th>Open?</th><th>Sheet Number</th><th>Sheet Name</th><th>Views Placed</th><th>Status</th></tr>
+                  <tr>
+                    <td style="text-align:center"><span class="chk on"></span></td>
+                    <td>A-101</td>
+                    <td>Floor Plans (1)</td>
+                    <td>2</td>
+                    <td style="color:var(--ok)">OK</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <!-- Sheet Type Group: Sections (collapsed) -->
+            <div class="sheet-group">
+              <div class="sheet-group-header">
+                <b>Sections (1 sheet) &#9656;</b>
+              </div>
+            </div>
+
+            <!-- Sheet Type Group: Details & Legends (collapsed) -->
+            <div class="sheet-group">
+              <div class="sheet-group-header">
+                <b>Details &amp; Legends (1 sheet) &#9656;</b>
+              </div>
+            </div>
+
+            <div class="hint" style="margin-top:6px">Check the sheets you want opened in Revit after closing this dialog. Unchecked sheets remain created but closed.</div>
+          </div>
+
+          <div class="bar" style="justify-content:flex-end">
+            <span class="btn pri">Open Selected</span>
+          </div>
+
+          <!-- Progress card (final state) -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <b style="font-size:13px">100%</b>
+              <span class="hint">5 placed &middot; 0 remaining of 5</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+          </div>
+
+          <!-- Activity Log -->
+          <div style="background:var(--log);color:var(--on-dark);font-family:var(--mono);font-size:11.5px;padding:10px 12px;display:grid;gap:3px;border-radius:0 0 0 0">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <b style="font-size:11.5px">Activity Log</b>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="display:flex;align-items:center;gap:4px"><span class="chk" style="border-color:var(--text3)"></span> <span style="font-size:11px;color:var(--text3)">Prompt for folder on auto-save</span></span>
+                <span class="btn" style="font-size:10px;padding:1px 8px;background:transparent;border-color:var(--text3);color:var(--on-dark)">Copy All</span>
+                <span class="btn" style="font-size:10px;padding:1px 8px;background:transparent;border-color:var(--text3);color:var(--on-dark)">Copy Selected</span>
+              </div>
+            </div>
+            <div style="color:#B9C9DA">LoadViews: 48 candidate views collected (excluding templates, non-printable).</div>
+            <div style="color:#B9C9DA">LoadViews: 37 sheet(s), schedule(s) and report(s) left out.</div>
+            <div style="color:#F2C078">Packing: 1 selected view(s) are already on a sheet and were left out: 'Roof - General Arrangement'.</div>
+            <div style="color:#B9C9DA">PlaceViews: created sheet A-101 "Floor Plans (1)".</div>
+            <div style="color:#B9C9DA">PlaceViews: created sheet A-102 "Sections (1)".</div>
+            <div style="color:#B9C9DA">PlaceViews: created sheet A-103 "Details &amp; Legends (1)".</div>
+            <div style="color:#F2C078">PlaceViews: 'Symbols Legend' is 102 x 140 mm on sheet A-103, estimated 96 x 140 mm &mdash; it may overlap.</div>
+            <div style="color:#8FD6A8">PlaceViews complete: 3 sheet(s) | 5 view(s) placed | 0 skipped | 0 failed.</div>
+          </div>
+        </div>
+        <div class="wfooter">
+          <span class="btn outline">Export Logs (.txt)</span>
+          <span></span>
+          <span class="btn">Close</span>
+        </div>
       </div>
     </div>
   </section>
