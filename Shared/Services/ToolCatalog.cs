@@ -145,7 +145,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo WetAreaWaterproofing = Add("Wet Area Waterproofing", "1.2.5", "V001", "Revit26_Plugin_Revised.WetAreaWaterproofing.V001");
         public static readonly ToolInfo WetAreaWaterproofingV002 = Add("Wet Area Waterproofing", "2.3.0", "V002", "Revit26_Plugin_Revised.WetAreaWaterproofing.V002");
         public static readonly ToolInfo WetAreaWaterproofingV003 = Add("Wet Area Waterproofing", "3.0.0", "V003", "Revit26_Plugin_Revised.WetAreaWaterproofing.V003");
-        public static readonly ToolInfo RoofEdgeAroundSections = Add("Roof Edge Around Sections", "7.3.0", "V007", "Revit26_Plugin_Revised.RoofEdgeAroundSections.V007");
+        public static readonly ToolInfo RoofEdgeAroundSections = Add("Roof Edge Around Sections", "7.4.0", "V007", "Revit26_Plugin_Revised.RoofEdgeAroundSections.V007");
         public static readonly ToolInfo RoofEdgeElementSections = Add("Roof Edge Element Sections", "4.2.0", "V004", "Revit26_Plugin_Revised.RoofEdgeElementSections.V004");
         public static readonly ToolInfo RoofNameBuilder = Add("Roof Name Builder", "2.2.0", "V002", "Revit26_Plugin_Revised.RoofNameBuilder.V002");
         public static readonly ToolInfo IslandRoofSplitter = Add("Island Roof Splitter", "0.2.1", "V001 (WIP)", "Revit26_Plugin_Revised.IslandRoofSplitter.V001");

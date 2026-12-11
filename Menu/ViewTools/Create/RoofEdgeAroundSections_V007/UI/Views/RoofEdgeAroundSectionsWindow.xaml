@@ -487,6 +487,109 @@ Tool v7.2.0:
         </shell:ToolWindowShell.FooterContent>
     </shell:ToolWindowShell>
 
+    <!-- ═══ INTERSECTION CONFIRMATION popover ═══════════════════
+         Shown before Run when 2D section footprints overlap. User picks which to keep. -->
+    <Grid Visibility="{Binding IsIntersectionPopoverOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+        <Border Background="#66000000" MouseLeftButtonDown="IntersectionBackdrop_MouseLeftButtonDown"/>
+
+        <Border Style="{StaticResource ContentCard}" Width="680" MaxHeight="600" Margin="0"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.25"/>
+            </Border.Effect>
+            <Grid Margin="0,0,0,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Style="{StaticResource SectionTitle}"
+                           Text="{Binding IntersectionGroupCount, StringFormat='Overlapping sections ({0} groups)'}"/>
+                <TextBlock Grid.Row="1" Style="{StaticResource HintText}" Margin="12,0,12,8" TextWrapping="Wrap"
+                           Text="These planned sections overlap in plan view. Tick which ones to keep — unticked sections will not be created."/>
+
+                <Border Grid.Row="2" Margin="12,0,12,0" BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1" CornerRadius="4">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Background="{StaticResource BrushSystemSecondaryBackground}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="36"/>
+                                <ColumnDefinition Width="60"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="80"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="1" Text="Group" Style="{StaticResource FieldLabel}" Margin="0,6"/>
+                            <TextBlock Grid.Column="2" Text="Section View Name" Style="{StaticResource FieldLabel}" Margin="0,6"/>
+                            <TextBlock Grid.Column="3" Text="Roof" Style="{StaticResource FieldLabel}" Margin="0,6"/>
+                            <TextBlock Grid.Column="4" Text="Direction" Style="{StaticResource FieldLabel}" Margin="0,6"/>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="380">
+                            <ItemsControl ItemsSource="{Binding IntersectionRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource BrushSeparatorThin}" BorderThickness="0,0,0,1">
+                                            <Grid MinHeight="28">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="36"/>
+                                                    <ColumnDefinition Width="60"/>
+                                                    <ColumnDefinition Width="2*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="80"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          IsChecked="{Binding IsKept, UpdateSourceTrigger=PropertyChanged}"
+                                                          ToolTip="Keep this section — unticked sections will not be created."/>
+                                                <TextBlock Grid.Column="1" Text="{Binding GroupIndex}" VerticalAlignment="Center" FontSize="12"
+                                                           Foreground="{StaticResource BrushTextSecondary}" HorizontalAlignment="Center"
+                                                           FontWeight="SemiBold"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding SectionViewName}" VerticalAlignment="Center" FontSize="12"
+                                                           Foreground="{StaticResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding SectionViewName}"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding RoofDisplayName}" VerticalAlignment="Center" FontSize="12"
+                                                           Foreground="{StaticResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding RoofDisplayName}"/>
+                                                <TextBlock Grid.Column="4" Text="{Binding DirectionText}" VerticalAlignment="Center" FontSize="12"
+                                                           Foreground="{StaticResource BrushTextSecondary}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="3" Margin="12,10,12,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Style="{StaticResource HintText}" Margin="0" VerticalAlignment="Center"
+                               Text="{Binding IntersectionKeptCount, StringFormat='{}{0} sections will be created'}"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Style="{StaticResource PrimaryButton}" MinWidth="140" Margin="0,0,8,0"
+                                Command="{Binding ConfirmIntersectionCommand}"
+                                ToolTipService.ShowOnDisabled="True"
+                                ToolTip="Proceed with only the ticked sections.">
+                            <TextBlock Text="{Binding IntersectionKeptCount, StringFormat='Continue ({0})'}"/>
+                        </Button>
+                        <Button Content="Cancel" Style="{StaticResource OutlineButton}" Width="90"
+                                Command="{Binding CancelIntersectionCommand}"
+                                ToolTip="Cancel — do not create any sections."/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+
     <!-- ═══ OPEN CREATED SECTIONS popover ("Ask Me" mode) ═════
          In-window overlay (not a WPF Popup) so it moves and resizes with the window.
          Clicking the dimmed backdrop or pressing Esc closes it. -->

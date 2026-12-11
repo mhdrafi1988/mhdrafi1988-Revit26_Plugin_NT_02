@@ -132,19 +132,32 @@ namespace Revit26_Plugin_Revised.RoofEdgeAroundSections.V007
                     continue;
                 }
 
-                XYZ inward = ComputeInwardNormal(best.Curve, center);
+                Curve sectionCurve = best.Curve;
+                bool usedChord = false;
+
+                if (sectionCurve is not Line)
+                {
+                    XYZ p0 = sectionCurve.GetEndPoint(0);
+                    XYZ p1 = sectionCurve.GetEndPoint(1);
+                    sectionCurve = Line.CreateBound(p0, p1);
+                    usedChord = true;
+                }
+
+                XYZ chordMid = (sectionCurve.GetEndPoint(0) + sectionCurve.GetEndPoint(1)) * 0.5;
+                XYZ inward = ComputeInwardNormal(sectionCurve, center);
 
                 result[dir] = new BucketedEdge
                 {
                     Direction = dir,
-                    Curve = best.Curve,
-                    Midpoint = best.WorldMid,
+                    Curve = sectionCurve,
+                    Midpoint = chordMid,
                     InwardNormal = inward,
-                    LengthFeet = best.Curve.Length
+                    LengthFeet = sectionCurve.Length
                 };
 
+                string chordNote = usedChord ? " (arc → chord)" : "";
                 log.Add(new LogEntry(LogLevel.Info,
-                    $"Roof {roof.Id.Value}: {dir} edge selected, length {UnitUtils.ConvertFromInternalUnits(best.Curve.Length, UnitTypeId.Millimeters):F0} mm."));
+                    $"Roof {roof.Id.Value}: {dir} edge selected{chordNote}, length {UnitUtils.ConvertFromInternalUnits(sectionCurve.Length, UnitTypeId.Millimeters):F0} mm."));
             }
 
             return result;
