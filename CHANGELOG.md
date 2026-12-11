@@ -12,6 +12,10 @@ Each release lists every tool whose version changed, under the plugin version.
 ## [8.18.0] — 2026-12-11
 
 ### Added
+- **Callout To Section View Placement (22.0.0)** — callout orientation toggle (Horizontal /
+  Vertical) controls whether the placed callout rectangle is landscape or portrait. Reset UI
+  button clears all selections, filters, bulk-fill combos, callout size and orientation back
+  to defaults.
 - **Section Roof Detail Lines V004 (4.0.0)** — individual control for 3 text notes and 3 filled
   regions. Each text note has its own enable tick box and a position dropdown (Top-Left, Top-Centre,
   Top-Right, Centre-Left, Centre, Centre-Right, Bottom-Left, Bottom-Centre, Bottom-Right) relative

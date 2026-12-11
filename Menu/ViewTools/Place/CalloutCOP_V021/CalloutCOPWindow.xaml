@@ -13,6 +13,9 @@ Changes vs V020 (layout only):
     ScrollViewer (a Popup is a separate window).
   - Placed-pill colours → SharedStyles brushes.
   - No behaviour change — every binding/command is the V020 one.
+V22.0.0 changes:
+  - NEW: Callout orientation toggle (H/V radio) in the config row.
+  - NEW: Reset UI button in the footer.
 =======================================================
 -->
 <Window x:Class="Revit26_Plugin_Revised.CalloutCOP.V021.Views.CalloutCOPWindow"
@@ -419,6 +422,18 @@ Changes vs V020 (layout only):
                                         Style="{StaticResource SmallSecondaryButton}"
                                         Padding="9,0" FontSize="10" Margin="0,0,16,0"/>
 
+                                <!-- Callout orientation toggle -->
+                                <TextBlock Text="Orientation" FontSize="10"
+                                           Foreground="{StaticResource BrushTextSecondary}"
+                                           VerticalAlignment="Center" Margin="8,0,6,0"/>
+                                <RadioButton Content="H" IsChecked="{Binding IsHorizontalOrientation}"
+                                             GroupName="Orientation" FontSize="10" FontWeight="SemiBold"
+                                             VerticalAlignment="Center" Margin="0,0,6,0"
+                                             ToolTip="Horizontal — landscape callout rectangle"/>
+                                <RadioButton Content="V" GroupName="Orientation" FontSize="10" FontWeight="SemiBold"
+                                             VerticalAlignment="Center" Margin="0,0,16,0"
+                                             ToolTip="Vertical — portrait callout rectangle"/>
+
                                 <CheckBox Content="Show placed" IsChecked="{Binding ShowPlaced}"
                                           FontSize="10" Margin="0,0,14,0" VerticalAlignment="Center"/>
                                 <CheckBox Content="Show unplaced" IsChecked="{Binding ShowUnplaced}"
@@ -735,6 +750,11 @@ Changes vs V020 (layout only):
                         Command="{Binding PlaceCalloutsCommand}"
                         Style="{StaticResource PrimaryButton}"
                         Width="220" Margin="0,0,8,0" DockPanel.Dock="Right"/>
+                <Button Content="Reset UI"
+                        Command="{Binding ResetUiCommand}"
+                        Style="{StaticResource SecondaryButton}"
+                        Height="38" Width="100" Margin="0,0,8,0" DockPanel.Dock="Right"
+                        ToolTip="Clear all selections, filters, bulk-fill and settings back to defaults"/>
             </DockPanel>
         </shell:ToolWindowShell.FooterContent>
     </shell:ToolWindowShell>
