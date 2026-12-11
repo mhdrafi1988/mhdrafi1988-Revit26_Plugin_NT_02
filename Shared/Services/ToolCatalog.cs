@@ -58,6 +58,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo SectionRoofDetailLines = Add("Section Roof Detail Lines", "1.2.0", "V001", "Revit26_Plugin_Revised.SectionRoofDetailLines.V001");
         public static readonly ToolInfo SectionRoofDetailLinesV002 = Add("Section Roof Detail Lines", "2.0.0", "V002", "Revit26_Plugin_Revised.SectionRoofDetailLines.V002");
         public static readonly ToolInfo SectionRoofDetailLinesV003 = Add("Section Roof Detail Lines", "3.0.0", "V003", "Revit26_Plugin_Revised.SectionRoofDetailLines.V003");
+        public static readonly ToolInfo SectionRoofDetailLinesV004 = Add("Section Roof Detail Lines", "4.0.0", "V004", "Revit26_Plugin_Revised.SectionRoofDetailLines.V004");
         public static readonly ToolInfo DtlLineDim = Add("Auto Dim Detail Line", "10.2.0", "V010", "Revit26_Plugin_Revised.DtlLineDim.V010");
         public static readonly ToolInfo FloorsAndRoofFromLinkedRooms = Add("Floors And Roof From Linked Rooms", "13.2.0", "V013", "Revit26_Plugin_Revised.FloorsAndRoofFromLinkedRooms.V013");
         public static readonly ToolInfo FloorsAndRoofFromLinkedRoomsViaPlanView = Add("Floors And Roof From Linked Rooms (Via Plan View)", "6.2.0", "V006", "Revit26_Plugin_Revised.FloorsAndRoofFromLinkedRoomsViaPlanView.V006");
@@ -169,7 +170,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo FloorTaperedEpsPattern = Add("Floor Tapered EPS 2D Pattern", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorTaperedEpsPattern.V001");
         public static readonly ToolInfo CreateSections = Add("Create Sections From Detail Lines", "13.2.0", "V013", "Revit26_Plugin_Revised.CreateSections.V013");
         public static readonly ToolInfo APUS = Add("Auto Place Sections", "324.2.0", "V324", "Revit26_Plugin_Revised.APUS.V324");
-        public static readonly ToolInfo CalloutCOP = Add("Callout To Section View Placement", "21.2.0", "V021", "Revit26_Plugin_Revised.CalloutCOP.V021");
+        public static readonly ToolInfo CalloutCOP = Add("Callout To Section View Placement", "22.0.0", "V021", "Revit26_Plugin_Revised.CalloutCOP.V021");
         public static readonly ToolInfo RefSectionHeadPlacer = Add("Reference Section Head Placer", "15.3.0", "V015", "Revit26_Plugin_Revised.RefSectionHeadPlacer.V015");
         public static readonly ToolInfo IsolatedSection = Add("Isolated Section", "1.1.0", "V001", "Revit26_Plugin_Revised.IsolatedSection.V001");
         public static readonly ToolInfo SectionViewAutoTagger = Add("Section View Auto Tagger", "6.2.0", "V006", "Revit26_Plugin_Revised.SectionViewAutoTagger.V006");
