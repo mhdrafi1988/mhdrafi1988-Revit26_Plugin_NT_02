@@ -82,9 +82,18 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                 lineManagerV002, lineManagerV001);
 
             // Section Lines: the only tool on this panel that draws in a section rather than a plan,
-            // so it does not belong in any of the stacked dropdowns. V002 is listed first (it
-            // supplies the dropdown's icon), then V001.
-            var sectionLinesV002 = new PushButtonData("Btn_SectionRoofDetailLines_V002", "Section Lines", assemblyPath, "Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Commands.SectionRoofDetailLinesCommand")
+            // so it does not belong in any of the stacked dropdowns. V003 on top (highest version),
+            // V002 second, V001 third.
+            var sectionLinesV003 = new PushButtonData("Btn_SectionRoofDetailLines_V003", "Section Lines", assemblyPath, "Revit26_Plugin_Revised.SectionRoofDetailLines.V003.Commands.SectionRoofDetailLinesCommand")
+            {
+                Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_16.png"),
+                LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_32.png"),
+                ToolTip = ToolCatalog.SectionRoofDetailLinesV003.Tip(
+                    "Everything in V002, plus structural column and framing profile tracing with per-side control (top/left/right), "
+                    + "Independent or Adjacent-to-roof mode, 3 free-form text note annotations, and 2 filled region hatches with "
+                    + "collision avoidance — all from both the host model and linked files.")
+            };
+            var sectionLinesV002 = new PushButtonData("Btn_SectionRoofDetailLines_V002", "Section Lines (V002)", assemblyPath, "Revit26_Plugin_Revised.SectionRoofDetailLines.V002.Commands.SectionRoofDetailLinesCommand")
             {
                 Image = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_16.png"),
                 LargeImage = ImageUtils.Load("Revit26_Plugin_Revised.Resources.Icons.DetailLiner.SectionRoofDetailLines_32.png"),
@@ -104,11 +113,11 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
                     + "Up to 10 sections in one run, one Undo step.")
             };
             PulldownButtonData sectionLinesPulldown = RibbonLayoutHelper.CreatePulldownButtonData(
-                "Pulldown_SectionRoofDetailLines", "Section Lines", sectionLinesV002);
-            sectionLinesPulldown.LargeImage = sectionLinesV002.LargeImage;
+                "Pulldown_SectionRoofDetailLines", "Section Lines", sectionLinesV003);
+            sectionLinesPulldown.LargeImage = sectionLinesV003.LargeImage;
             var sectionLinesItem = panel.AddItem(sectionLinesPulldown);
             RibbonLayoutHelper.WirePulldownButton(new List<RibbonItem> { sectionLinesItem }, "Pulldown_SectionRoofDetailLines",
-                sectionLinesV002, sectionLinesV001);
+                sectionLinesV003, sectionLinesV002, sectionLinesV001);
         }
     }
 }

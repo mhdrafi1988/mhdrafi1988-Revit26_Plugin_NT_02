@@ -83,7 +83,7 @@ Floor panels built by `FloorToolsRibbon.Build`; Waterproofing panel built by `Sh
 | Rafi_Pro_Docs | Sheet Create | Scope Box · Sheet Placer · Section Placer · Sections To Sheet *button* · Combine Sheets *button* ▸ Rearrange (V032, V031, V030, V029, V028) · Arrange Views *button* · Scope Box From Lines *button* | `SheetToolsRibbon` |
 | Rafi_Pro_Docs | Sheet Edit | Text Replace *button* (large) · Align & Distribute *button* (large) | `SheetToolsRibbon` |
 | Rafi_Pro_Docs | Tagging | Tag To Text, Align Spot Elevations, Align to Detail Line, Distribute Spot Elev. (large *buttons*) · 3 small *split buttons* (last used item runs, kept across restarts): Quick Align Vertical ▾ (tags / ends / bends) · Quick Align Horizontal ▾ (tags / ends / bends) · Quick Align to Tag ▾ (ends / bends / bends horizontal / bends vertical) · 2 small *split buttons* (same memory): Quick Distribute Vertical ▾ (tags / ends / bends) · Quick Distribute Horizontal ▾ (tags / ends / bends) | `TaggingRibbon` |
-| Rafi_Pro_Docs | Detail Lines | From Links · Closed Loop · Line Dims · Line Manager (large) · Section Lines (large, V002 + V001) | `DetailLInesRibbon.Build` |
+| Rafi_Pro_Docs | Detail Lines | From Links · Closed Loop · Line Dims · Line Manager (large) · Section Lines (large, V003 + V002 + V001) | `DetailLInesRibbon.Build` |
 
 The latest change was plugin 8.6.0: **Scope Box From Lines** (Scope Box From Detail Lines V001,
 `Btn_ScopeBoxFromDetailLines_V001`) was added to the **Sheet Create** panel's existing slide-out, as a third item
@@ -92,6 +92,12 @@ items are what the panel can show at full width, and the new tool is used after 
 other two in there; the panel's one slide-out already existed, so none was added. Its icons are
 `Resources/Icons/SheetTools/ScopeBoxFromDetailLines_16/32.png` (a scope box with corner grips and the blue detail
 line running through it on the diagonal). Preview: `Claude/Previews/ScopeBoxFromDetailLines_V001_Window.html`.
+Plugin 8.16.0 added **Section Lines** V003 (`Btn_SectionRoofDetailLines_V003`) to the top of the
+`Pulldown_SectionRoofDetailLines` dropdown. V002 (`Btn_SectionRoofDetailLines_V002`) is now labelled
+**Section Lines (V002)**, V001 stays **Section Lines (classic)**. V003's icon supplies the pulldown button.
+All three use `Resources/Icons/DetailLiner/SectionRoofDetailLines_16/32.png`. Preview:
+`Claude/Previews/SectionRoofDetailLines_V003_Window.html`.
+
 Plugin 8.12.0 turned the large **Section Lines** button on the **Detail Lines** panel into a large pulldown
 (`Pulldown_SectionRoofDetailLines`) holding **Section Lines** (`Btn_SectionRoofDetailLines_V002`, first, its icon
 on the button) and **Section Lines (classic)** (`Btn_SectionRoofDetailLines_V001`, unchanged internal name). Both

@@ -57,6 +57,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo DetailLineManagerV002 = Add("Detail Line Manager", "2.1.0", "V002", "Revit26_Plugin_Revised.DetailLineManager.V002");
         public static readonly ToolInfo SectionRoofDetailLines = Add("Section Roof Detail Lines", "1.2.0", "V001", "Revit26_Plugin_Revised.SectionRoofDetailLines.V001");
         public static readonly ToolInfo SectionRoofDetailLinesV002 = Add("Section Roof Detail Lines", "2.0.0", "V002", "Revit26_Plugin_Revised.SectionRoofDetailLines.V002");
+        public static readonly ToolInfo SectionRoofDetailLinesV003 = Add("Section Roof Detail Lines", "3.0.0", "V003", "Revit26_Plugin_Revised.SectionRoofDetailLines.V003");
         public static readonly ToolInfo DtlLineDim = Add("Auto Dim Detail Line", "10.2.0", "V010", "Revit26_Plugin_Revised.DtlLineDim.V010");
         public static readonly ToolInfo FloorsAndRoofFromLinkedRooms = Add("Floors And Roof From Linked Rooms", "13.2.0", "V013", "Revit26_Plugin_Revised.FloorsAndRoofFromLinkedRooms.V013");
         public static readonly ToolInfo FloorsAndRoofFromLinkedRoomsViaPlanView = Add("Floors And Roof From Linked Rooms (Via Plan View)", "6.2.0", "V006", "Revit26_Plugin_Revised.FloorsAndRoofFromLinkedRoomsViaPlanView.V006");
@@ -100,7 +101,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo FloorShapeFromLink = Add("Floor Shape From Link", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorShapeFromLink.V001");
         public static readonly ToolInfo RidgeByOpenings = Add("Ridge By Openings", "70.2.0", "V070", "Revit26_Plugin_Revised.RoofRidgeLines.V070");
         public static readonly ToolInfo RidgeByPoints = Add("Ridge By Points", "59.2.0", "V059", "Revit26_Plugin_Revised.RoofTools.LineAndPoints.RoofRidgeLines.V059");
-        public static readonly ToolInfo CreaserAdv = Add("Creaser Adv", "12.1.0", "V012", "Revit26_Plugin_Revised.CreaserAdv.V012");
+        public static readonly ToolInfo CreaserAdv = Add("Creaser Adv", "12.1.1", "V012", "Revit26_Plugin_Revised.CreaserAdv.V012");
         public static readonly ToolInfo FloorCreaseLinesByOpenings = Add("Floor Crease Lines By Openings", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorCreaseLinesByOpenings.V001");
         public static readonly ToolInfo FloorCreaseLinesByPoints = Add("Floor Crease Lines By Points", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorCreaseLinesByPoints.V001");
         public static readonly ToolInfo FloorCreaser = Add("Floor Creaser", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorCreaser.V001");
