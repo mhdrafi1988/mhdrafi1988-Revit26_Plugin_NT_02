@@ -1,6 +1,6 @@
 <title>Roof SSL Note — v1.0.0</title>
-<!-- Tool: Roof SSL Note V001 | Plugin version: TBD | XAML: RoofSSLNoteWindow.xaml | Artifact: TBD -->
-<meta name="claude:search" content="Revit plugin UI preview for the Roof SSL Note tool. Places text notes showing roof structural slab level (SSL) on plan views and displays a summary table comparing roof SSL vs floor-below top elevation. Navy corporate WPF theme.">
+<!-- Tool: Roof SSL Note V001 | Plugin version: TBD | XAML: RoofSSLNoteWindow.xaml | Artifact: https://claude.ai/artifact/RTcYrcrp8HaGRCR2dKAU54 -->
+<meta name="claude:search" content="Revit plugin UI preview for the Roof SSL Note tool. Places text notes showing roof SSL, optional TOS and FFL on plan views. Displays a summary table comparing roof SSL vs floor-below top elevation. Checkboxes enable TOS and FFL lines with user input. Navy corporate WPF theme.">
 <style>
   :root {
     /* Navy corporate theme — from SharedStyles.xaml */
@@ -33,9 +33,8 @@
     line-height: 1.4;
   }
 
-  /* ── Window frame ── */
   .window {
-    max-width: 720px;
+    max-width: 740px;
     margin: 0 auto 32px;
     border: 1px solid var(--border-default);
     border-radius: 4px;
@@ -58,7 +57,6 @@
 
   .window-body { padding: 16px; }
 
-  /* ── Sections ── */
   .section-label {
     font-size: 11px;
     font-weight: 600;
@@ -76,7 +74,6 @@
     margin-bottom: 12px;
   }
 
-  /* ── Form controls ── */
   .form-row {
     display: flex;
     align-items: center;
@@ -107,9 +104,8 @@
     gap: 6px;
     font-size: 12px;
   }
-  .checkbox-row input { margin: 0; }
+  .checkbox-row input[type="checkbox"] { margin: 0; }
 
-  /* ── Info banner ── */
   .info-banner {
     background: var(--status-info-soft);
     border: 1px solid #A9C3EE;
@@ -124,7 +120,6 @@
   }
   .info-banner svg { flex-shrink: 0; }
 
-  /* ── New tag ── */
   .new-tag {
     display: inline-block;
     background: var(--status-ok);
@@ -137,6 +132,132 @@
     letter-spacing: .3px;
     vertical-align: middle;
     margin-left: 4px;
+  }
+
+  /* ── Text note line config ── */
+  .line-config {
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .line-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-default);
+    font-size: 12px;
+  }
+  .line-row:last-child { border-bottom: none; }
+  .line-row.disabled { opacity: .45; }
+  .line-row .line-name {
+    min-width: 36px;
+    font-weight: 700;
+    color: var(--action-primary);
+    font-size: 11px;
+  }
+  .line-row .line-desc {
+    flex: 1;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+  .line-row .line-source {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .source-model {
+    background: var(--status-ok-soft);
+    color: var(--status-ok);
+    border: 1px solid #9FCFB2;
+  }
+  .source-user {
+    background: var(--status-warn-soft);
+    color: var(--status-warn);
+    border: 1px solid #E8B66B;
+  }
+  .line-row input[type="text"] {
+    max-width: 100px;
+    height: 22px;
+    font-size: 11px;
+  }
+  .line-row-ssl { background: #F0F4F8; }
+
+  /* ── Three preview boxes ── */
+  .preview-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .preview-col { text-align: center; }
+  .preview-col-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+  }
+  .mini-roof {
+    border: 1.5px solid #7A8FA6;
+    border-radius: 2px;
+    width: 155px;
+    height: 105px;
+    position: relative;
+    background: rgba(30,58,95,.04);
+  }
+  .mini-label {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    font-size: 8px;
+    color: var(--text-secondary);
+  }
+  .mini-note {
+    position: absolute;
+    top: 22%;
+    left: 46%;
+    background: #fff;
+    border: 1px solid var(--action-primary);
+    color: var(--action-primary);
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 5px;
+    border-radius: 2px;
+    white-space: pre;
+    line-height: 1.5;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    text-align: left;
+  }
+  .mini-note .user-val { color: var(--status-warn); }
+  .mini-dot {
+    position: absolute;
+    width: 5px; height: 5px;
+    background: #B23A35;
+    border-radius: 50%;
+    top: 30%;
+    left: 48%;
+  }
+  .offset-tag {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    font-size: 7px;
+    color: var(--text-secondary);
+    background: rgba(255,255,255,.85);
+    padding: 1px 3px;
+    border-radius: 2px;
+  }
+
+  .sample-note {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-style: italic;
   }
 
   /* ── Data table ── */
@@ -172,7 +293,6 @@
   .diff-positive { color: var(--status-ok); font-weight: 600; }
   .diff-warn { color: var(--status-warn); font-weight: 600; }
 
-  /* ── Buttons ── */
   .btn-bar {
     display: flex;
     gap: 8px;
@@ -198,7 +318,6 @@
   }
   .btn-primary:hover { background: #15304F; }
 
-  /* ── Status bar ── */
   .status-bar {
     background: #ECEFF3;
     border-top: 1px solid var(--border-default);
@@ -209,84 +328,6 @@
     justify-content: space-between;
   }
 
-  /* ── Text note preview ── */
-  .plan-preview {
-    background: #FAFBFC;
-    border: 1px solid var(--border-default);
-    border-radius: 4px;
-    padding: 16px;
-    margin-bottom: 12px;
-    position: relative;
-    min-height: 180px;
-  }
-  .roof-outline {
-    border: 2px solid #7A8FA6;
-    border-radius: 2px;
-    width: 200px;
-    height: 140px;
-    position: relative;
-    margin: 0 auto;
-    background: rgba(30,58,95,.04);
-  }
-  .roof-label {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    font-size: 10px;
-    color: var(--text-secondary);
-  }
-  .text-note-marker {
-    position: absolute;
-    top: 32%;
-    left: 52%;
-    background: #fff;
-    border: 1px solid var(--action-primary);
-    color: var(--action-primary);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 6px;
-    border-radius: 2px;
-    white-space: nowrap;
-    box-shadow: 0 1px 3px rgba(0,0,0,.1);
-  }
-  .text-note-marker::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: -6px;
-    transform: translateY(-50%);
-    border: 4px solid transparent;
-    border-right-color: var(--action-primary);
-  }
-  .crosshair {
-    position: absolute;
-    width: 8px; height: 8px;
-    border: 1.5px solid #B23A35;
-    border-radius: 50%;
-    top: 36%;
-    left: 54%;
-    transform: translate(-50%, -50%);
-  }
-  .offset-label {
-    position: absolute;
-    bottom: 4px;
-    right: 4px;
-    font-size: 9px;
-    color: var(--text-secondary);
-    background: rgba(255,255,255,.85);
-    padding: 1px 4px;
-    border-radius: 2px;
-  }
-
-  .sample-note {
-    text-align: center;
-    font-size: 10px;
-    color: var(--text-secondary);
-    margin-top: 6px;
-    font-style: italic;
-  }
-
-  /* ── Ribbon button preview ── */
   .ribbon-preview {
     display: inline-flex;
     flex-direction: column;
@@ -315,6 +356,22 @@
     text-align: center;
     line-height: 1.2;
   }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    justify-content: center;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
 </style>
 
 <h2 style="text-align:center; color:var(--surface-header); margin-bottom:4px; font-size:18px;">
@@ -341,14 +398,15 @@
   </div>
 
   <div class="window-body">
+
     <!-- Info -->
     <div class="info-banner">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4M8 5h.01"/></svg>
-      Select roofs, then click <b>Analyze</b> to see SSL vs Floor data. Click <b>Place Notes</b> to annotate the plan view.
+      Select roofs, then click <b>Analyze</b>. Enable TOS / FFL checkboxes to add extra lines to the text note.
     </div>
 
-    <!-- Settings -->
-    <div class="section-label">Settings</div>
+    <!-- Text Note Settings -->
+    <div class="section-label">Text Note Settings</div>
     <div class="section-card">
       <div class="form-row">
         <label>Text Note Type</label>
@@ -359,14 +417,6 @@
         </select>
       </div>
       <div class="form-row">
-        <label>Prefix</label>
-        <input type="text" value="SSL: " style="max-width:100px;">
-      </div>
-      <div class="form-row">
-        <label>Suffix</label>
-        <input type="text" value="mm" style="max-width:80px;">
-      </div>
-      <div class="form-row">
         <label>Decimal Places</label>
         <select style="max-width:60px;">
           <option>0</option>
@@ -374,28 +424,86 @@
           <option>2</option>
         </select>
       </div>
-      <div style="margin-top:8px;">
-        <div class="checkbox-row">
-          <input type="checkbox" checked id="chkPlace">
-          <label for="chkPlace">Place text notes on plan view</label>
+      <div class="form-row">
+        <label>Suffix</label>
+        <input type="text" value="mm" style="max-width:80px;">
+      </div>
+    </div>
+
+    <!-- Text Note Lines Configuration -->
+    <div class="section-label">Text Note Lines <span class="new-tag">New</span></div>
+    <div class="line-config">
+      <!-- SSL — always on -->
+      <div class="line-row line-row-ssl">
+        <input type="checkbox" checked disabled title="SSL is always included">
+        <span class="line-name">SSL</span>
+        <span class="line-desc">Structural Slab Level — roof bottom elevation</span>
+        <span class="line-source source-model">From Model</span>
+      </div>
+      <!-- TOS — optional, user input -->
+      <div class="line-row">
+        <input type="checkbox" checked id="chkTos">
+        <span class="line-name">TOS</span>
+        <span class="line-desc">Top of Slab</span>
+        <span class="line-source source-user">User Input</span>
+        <input type="text" value="12300.0" placeholder="value" style="max-width:90px;">
+      </div>
+      <!-- FFL — optional, user input -->
+      <div class="line-row">
+        <input type="checkbox" id="chkFfl">
+        <span class="line-name">FFL</span>
+        <span class="line-desc">Finished Floor Level</span>
+        <span class="line-source source-user">User Input</span>
+        <input type="text" value="" placeholder="value" style="max-width:90px; opacity:.45;">
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="legend-dot" style="background:var(--status-ok);"></span> From Model (auto)</span>
+      <span><span class="legend-dot" style="background:var(--status-warn);"></span> User Input (manual)</span>
+    </div>
+
+    <!-- Three preview boxes showing 1-line, 2-line, 3-line -->
+    <div class="section-label" style="margin-top:12px;">Text Note Preview <span class="new-tag">New</span></div>
+    <div class="preview-row">
+      <!-- 1 Line: SSL only -->
+      <div class="preview-col">
+        <div class="preview-col-label">1 Line (SSL only)</div>
+        <div class="mini-roof">
+          <div class="mini-label">Roof</div>
+          <div class="mini-dot"></div>
+          <div class="mini-note">SSL: 12500.0mm</div>
+          <div class="offset-tag">60%/40%</div>
+        </div>
+      </div>
+      <!-- 2 Lines: SSL + TOS -->
+      <div class="preview-col">
+        <div class="preview-col-label">2 Lines (SSL + TOS)</div>
+        <div class="mini-roof">
+          <div class="mini-label">Roof</div>
+          <div class="mini-dot"></div>
+          <div class="mini-note">SSL: 12500.0mm
+<span class="user-val">TOS: 12300.0mm</span></div>
+          <div class="offset-tag">60%/40%</div>
+        </div>
+      </div>
+      <!-- 3 Lines: SSL + TOS + FFL -->
+      <div class="preview-col">
+        <div class="preview-col-label">3 Lines (all)</div>
+        <div class="mini-roof">
+          <div class="mini-label">Roof</div>
+          <div class="mini-dot"></div>
+          <div class="mini-note">SSL: 12500.0mm
+<span class="user-val">TOS: 12300.0mm</span>
+<span class="user-val">FFL: 12350.0mm</span></div>
+          <div class="offset-tag">60%/40%</div>
         </div>
       </div>
     </div>
-
-    <!-- Text note placement preview -->
-    <div class="section-label">Text Note Placement Preview <span class="new-tag">New</span></div>
-    <div class="plan-preview">
-      <div class="roof-outline">
-        <div class="roof-label">Roof (plan view)</div>
-        <div class="crosshair"></div>
-        <div class="text-note-marker">SSL: 12500.0mm</div>
-        <div class="offset-label">60% / 40% offset</div>
-      </div>
-      <div class="sample-note">Text note is placed at 60%&times;40% offset from the roof bounding box centre (from survey point)</div>
-    </div>
+    <div class="sample-note">SSL read from model (green). TOS and FFL are user-entered values (amber). Text note placed at 60%&times;40% offset from roof centre. All elevations from survey point.</div>
 
     <!-- Data table -->
-    <div class="section-label">Roof SSL vs Floor Comparison <span class="new-tag">New</span></div>
+    <div class="section-label" style="margin-top:12px;">Roof SSL vs Floor Comparison</div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -475,25 +583,27 @@
 </div>
 
 <!-- ═══ Tooltip preview ═══ -->
-<div style="max-width:720px; margin:0 auto 32px;">
+<div style="max-width:740px; margin:0 auto 32px;">
   <div class="section-label">Ribbon Tooltip Preview</div>
   <div class="section-card" style="max-width:340px;">
     <div style="font-weight:600; font-size:12px; margin-bottom:4px;">Roof SSL Note — v1.0.0 (build V001)</div>
     <div style="font-size:11px; color:var(--text-secondary); line-height:1.5;">
-      Places a text note showing the structural slab level (SSL)
-      at each selected roof's centre. Shows a comparison table
-      of Roof SSL vs Floor-below top elevation (from survey point).
+      Places a text note at each selected roof's centre showing
+      SSL (from model), with optional TOS and FFL lines (user input).
+      Shows a comparison table of Roof SSL vs Floor-below
+      top elevation (from survey point).
     </div>
   </div>
 </div>
 
-<!-- ═══ Workflow summary ═══ -->
-<div style="max-width:720px; margin:0 auto;">
+<!-- ═══ Workflow ═══ -->
+<div style="max-width:740px; margin:0 auto;">
   <div class="section-label">Workflow</div>
   <div class="section-card">
     <ol style="padding-left:20px; font-size:12px; line-height:2; color:var(--text-secondary);">
       <li>Select roofs in the active plan view</li>
       <li>Run the tool &rarr; window opens</li>
+      <li>Enable/disable <b>TOS</b> and <b>FFL</b> checkboxes, enter values if enabled</li>
       <li>Click <b>Analyze</b> &rarr; table fills with SSL and floor data</li>
       <li>Review the table, click <b>Copy Table</b> to copy to clipboard</li>
       <li>Click <b>Place Notes</b> &rarr; text notes placed at 60%/40% offset on each roof</li>
