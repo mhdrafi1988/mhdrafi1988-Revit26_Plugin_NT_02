@@ -9,6 +9,15 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.19.0] — 2026-12-12
+
+### Added
+- **Roof SSL Note V001 (1.0.0)** — places text notes on selected roofs in plan view showing
+  their SSL (Structural Slab Level — bottom elevation from survey point). Optionally includes
+  TOS (Top of Slab) and FFL (Finished Floor Level) as user-typed values. Finds the floor
+  geometrically directly underneath each roof, shows a comparison table (Roof SSL vs Floor Top
+  Elevation), and supports 4 placement positions with an inside/outside area threshold rule.
+
 ## [8.18.0] — 2026-12-11
 
 ### Added
