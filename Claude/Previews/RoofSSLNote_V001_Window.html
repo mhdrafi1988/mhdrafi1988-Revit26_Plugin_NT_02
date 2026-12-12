@@ -1,9 +1,8 @@
 <title>Roof SSL Note — v1.0.0</title>
 <!-- Tool: Roof SSL Note V001 | Plugin version: TBD | XAML: RoofSSLNoteWindow.xaml | Artifact: https://claude.ai/artifact/RTcYrcrp8HaGRCR2dKAU54 -->
-<meta name="claude:search" content="Revit plugin UI preview for the Roof SSL Note tool. Places text notes showing roof SSL, optional TOS and FFL on plan views. Displays a summary table comparing roof SSL vs floor-below top elevation. Checkboxes enable TOS and FFL lines with user input. Navy corporate WPF theme.">
+<meta name="claude:search" content="Revit plugin UI preview for the Roof SSL Note tool. Places text notes showing roof SSL, optional TOS and FFL on plan views with 4 placement positions (inside/outside). Advanced datagrid with per-row placement dropdown, area threshold, and roof SSL vs floor-below comparison. Navy corporate WPF theme.">
 <style>
   :root {
-    /* Navy corporate theme — from SharedStyles.xaml */
     --surface-window: #F3F5F7;
     --surface-card: #FFFFFF;
     --surface-header: #1E3A5F;
@@ -14,16 +13,18 @@
     --status-ok-soft: #E6F4EC;
     --status-warn: #9A5B00;
     --status-warn-soft: #FDF1E1;
+    --status-error: #B23A35;
+    --status-error-soft: #FBE8E7;
     --status-info: #1F5FBF;
     --status-info-soft: #E6EEFB;
     --text-primary: #1A1A1A;
     --text-secondary: #5A6B7D;
     --text-on-header: #FFFFFF;
     --font: 'Segoe UI', system-ui, sans-serif;
+    /* Layout: single-column window, navy header, card sections */
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-
   body {
     font-family: var(--font);
     font-size: 13px;
@@ -34,7 +35,7 @@
   }
 
   .window {
-    max-width: 740px;
+    max-width: 880px;
     margin: 0 auto 32px;
     border: 1px solid var(--border-default);
     border-radius: 4px;
@@ -42,7 +43,6 @@
     box-shadow: 0 2px 8px rgba(0,0,0,.08);
     overflow: hidden;
   }
-
   .window-header {
     background: var(--surface-header);
     color: var(--text-on-header);
@@ -54,7 +54,6 @@
     gap: 8px;
   }
   .window-header .version { opacity: .7; font-weight: 400; }
-
   .window-body { padding: 16px; }
 
   .section-label {
@@ -65,7 +64,6 @@
     color: var(--text-secondary);
     margin-bottom: 8px;
   }
-
   .section-card {
     background: var(--surface-window);
     border: 1px solid var(--border-default);
@@ -74,6 +72,7 @@
     margin-bottom: 12px;
   }
 
+  /* ── Forms ── */
   .form-row {
     display: flex;
     align-items: center;
@@ -81,13 +80,9 @@
     margin-bottom: 8px;
   }
   .form-row:last-child { margin-bottom: 0; }
-  .form-row label {
-    min-width: 120px;
-    font-size: 12px;
-    color: var(--text-secondary);
-  }
+  .form-row label { min-width: 120px; font-size: 12px; color: var(--text-secondary); }
 
-  select, input[type="text"] {
+  select, input[type="text"], input[type="number"] {
     height: 26px;
     border: 1px solid var(--border-input);
     border-radius: 3px;
@@ -97,13 +92,7 @@
     background: #fff;
     flex: 1;
   }
-
-  .checkbox-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-  }
+  .checkbox-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
   .checkbox-row input[type="checkbox"] { margin: 0; }
 
   .info-banner {
@@ -134,7 +123,7 @@
     margin-left: 4px;
   }
 
-  /* ── Text note line config ── */
+  /* ── Line config ── */
   .line-config {
     border: 1px solid var(--border-default);
     border-radius: 4px;
@@ -150,158 +139,215 @@
     font-size: 12px;
   }
   .line-row:last-child { border-bottom: none; }
-  .line-row.disabled { opacity: .45; }
-  .line-row .line-name {
-    min-width: 36px;
-    font-weight: 700;
-    color: var(--action-primary);
-    font-size: 11px;
-  }
-  .line-row .line-desc {
-    flex: 1;
-    color: var(--text-secondary);
-    font-size: 11px;
-  }
-  .line-row .line-source {
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 10px;
-    white-space: nowrap;
-  }
-  .source-model {
-    background: var(--status-ok-soft);
-    color: var(--status-ok);
-    border: 1px solid #9FCFB2;
-  }
-  .source-user {
-    background: var(--status-warn-soft);
-    color: var(--status-warn);
-    border: 1px solid #E8B66B;
-  }
-  .line-row input[type="text"] {
-    max-width: 100px;
-    height: 22px;
-    font-size: 11px;
-  }
+  .line-row .line-name { min-width: 36px; font-weight: 700; color: var(--action-primary); font-size: 11px; }
+  .line-row .line-desc { flex: 1; color: var(--text-secondary); font-size: 11px; }
+  .line-row .line-source { font-size: 10px; padding: 2px 6px; border-radius: 10px; white-space: nowrap; }
+  .source-model { background: var(--status-ok-soft); color: var(--status-ok); border: 1px solid #9FCFB2; }
+  .source-user { background: var(--status-warn-soft); color: var(--status-warn); border: 1px solid #E8B66B; }
+  .line-row input[type="text"] { max-width: 100px; height: 22px; font-size: 11px; }
   .line-row-ssl { background: #F0F4F8; }
 
-  /* ── Three preview boxes ── */
-  .preview-row {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
+  /* ── Placement positions ── */
+  .pos-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
   }
-  .preview-col { text-align: center; }
-  .preview-col-label {
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-bottom: 4px;
-    text-transform: uppercase;
-    letter-spacing: .3px;
+  .pos-card {
+    border: 2px solid var(--border-default);
+    border-radius: 4px;
+    padding: 6px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--surface-window);
+    position: relative;
   }
-  .mini-roof {
+  .pos-card.active { border-color: var(--action-primary); background: #E8EDF4; }
+  .pos-card-label { font-size: 10px; font-weight: 600; color: var(--action-primary); margin-bottom: 4px; }
+  .pos-box {
+    width: 60px; height: 42px;
     border: 1.5px solid #7A8FA6;
     border-radius: 2px;
-    width: 155px;
-    height: 105px;
+    margin: 0 auto;
     position: relative;
     background: rgba(30,58,95,.04);
   }
-  .mini-label {
+  .pos-dot {
     position: absolute;
-    top: 3px;
-    left: 4px;
+    width: 7px; height: 7px;
+    background: var(--action-primary);
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    box-shadow: 0 0 0 1px var(--action-primary);
+  }
+  .pos-centre .pos-dot { top: 35%; left: 55%; }
+  .pos-top-right .pos-dot { top: 8%; right: 8%; }
+  .pos-bottom-left .pos-dot { bottom: 8%; left: 8%; }
+  .pos-bottom-right .pos-dot { bottom: 8%; right: 8%; }
+
+  .pos-outside .pos-dot { /* moves the dot outside the box boundary */ }
+  .pos-top-right.pos-outside .pos-dot { top: -5px; right: -5px; }
+  .pos-bottom-left.pos-outside .pos-dot { bottom: -5px; left: -5px; }
+  .pos-bottom-right.pos-outside .pos-dot { bottom: -5px; right: -5px; }
+  .pos-centre.pos-outside .pos-dot { top: -5px; left: 55%; }
+
+  .pos-tag {
     font-size: 8px;
     color: var(--text-secondary);
+    margin-top: 4px;
   }
-  .mini-note {
-    position: absolute;
-    top: 22%;
-    left: 46%;
-    background: #fff;
-    border: 1px solid var(--action-primary);
-    color: var(--action-primary);
-    font-size: 9px;
+
+  /* ── Inside / Outside rule ── */
+  .rule-card {
+    background: var(--status-info-soft);
+    border: 1px solid #A9C3EE;
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .rule-card .rule-title {
+    font-size: 11px;
     font-weight: 600;
-    padding: 2px 5px;
-    border-radius: 2px;
-    white-space: pre;
-    line-height: 1.5;
-    box-shadow: 0 1px 2px rgba(0,0,0,.08);
-    text-align: left;
+    color: var(--status-info);
+    margin-bottom: 6px;
   }
+  .rule-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .rule-row select, .rule-row input[type="number"] {
+    height: 22px;
+    font-size: 11px;
+    max-width: 90px;
+    flex: none;
+  }
+  .rule-arrow {
+    color: var(--action-primary);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  /* ── Preview boxes ── */
+  .preview-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .preview-col { text-align: center; }
+  .preview-col-label { font-size: 10px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .3px; }
+  .mini-roof { border: 1.5px solid #7A8FA6; border-radius: 2px; width: 150px; height: 100px; position: relative; background: rgba(30,58,95,.04); }
+  .mini-label { position: absolute; top: 3px; left: 4px; font-size: 8px; color: var(--text-secondary); }
+  .mini-note { position: absolute; background: #fff; border: 1px solid var(--action-primary); color: var(--action-primary); font-size: 9px; font-weight: 600; padding: 2px 5px; border-radius: 2px; white-space: pre; line-height: 1.5; box-shadow: 0 1px 2px rgba(0,0,0,.08); text-align: left; }
   .mini-note .user-val { color: var(--status-warn); }
-  .mini-dot {
-    position: absolute;
-    width: 5px; height: 5px;
-    background: #B23A35;
-    border-radius: 50%;
-    top: 30%;
-    left: 48%;
-  }
-  .offset-tag {
-    position: absolute;
-    bottom: 3px;
-    right: 3px;
-    font-size: 7px;
-    color: var(--text-secondary);
-    background: rgba(255,255,255,.85);
-    padding: 1px 3px;
-    border-radius: 2px;
-  }
+  .mini-note-inside { top: 22%; left: 46%; }
+  .mini-note-outside { top: -18px; right: -10px; }
+  .mini-dot { position: absolute; width: 5px; height: 5px; background: var(--status-error); border-radius: 50%; }
+  .mini-dot-inside { top: 30%; left: 48%; }
+  .mini-dot-outside { top: 6px; right: 20px; }
+  .offset-tag { position: absolute; bottom: 3px; right: 3px; font-size: 7px; color: var(--text-secondary); background: rgba(255,255,255,.85); padding: 1px 3px; border-radius: 2px; }
+  .sample-note { text-align: center; font-size: 10px; color: var(--text-secondary); font-style: italic; }
 
-  .sample-note {
-    text-align: center;
+  /* ── Advanced Data Grid ── */
+  .grid-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .grid-toolbar .search-box {
+    height: 26px;
+    border: 1px solid var(--border-input);
+    border-radius: 3px;
+    padding: 0 8px 0 28px;
+    font-size: 11px;
+    font-family: var(--font);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%235A6B7D' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.414-1.414l-3.85-3.85zm-5.242.156a5 5 0 1 1 0-10 5 5 0 0 1 0 10z'/%3E%3C/svg%3E") 8px center no-repeat;
+    width: 180px;
+    flex: none;
+  }
+  .grid-toolbar .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 11px;
     font-size: 10px;
-    color: var(--text-secondary);
-    font-style: italic;
+    font-weight: 600;
+    border: 1px solid;
+    cursor: pointer;
   }
+  .pill-ok { background: var(--status-ok-soft); color: var(--status-ok); border-color: #9FCFB2; }
+  .pill-warn { background: var(--status-warn-soft); color: var(--status-warn); border-color: #E8B66B; }
+  .pill-all { background: #ECEFF3; color: var(--text-secondary); border-color: var(--border-default); }
+  .pill.active { box-shadow: 0 0 0 2px var(--action-primary); }
+  .grid-spacer { flex: 1; }
+  .grid-count { font-size: 11px; color: var(--text-secondary); }
 
-  /* ── Data table ── */
   .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border-default);
     border-radius: 4px;
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-  }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
   thead th {
     background: var(--surface-header);
     color: var(--text-on-header);
     text-align: left;
-    padding: 8px 10px;
+    padding: 7px 8px;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 10px;
     white-space: nowrap;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
   }
-  tbody td {
-    padding: 7px 10px;
-    border-bottom: 1px solid var(--border-default);
-  }
+  thead th:hover { background: #15304F; }
+  thead th .sort-arrow { font-size: 8px; margin-left: 2px; opacity: .6; }
+  thead th .sort-arrow.active { opacity: 1; }
+  tbody td { padding: 6px 8px; border-bottom: 1px solid var(--border-default); vertical-align: middle; }
   tbody tr:last-child td { border-bottom: none; }
   tbody tr:nth-child(even) { background: #F8F9FB; }
   tbody tr:hover { background: #EDF0F5; }
-  .mono { font-family: Consolas, monospace; font-size: 11px; }
+  tbody tr.row-selected { background: #DDE5F0; }
+  .mono { font-family: Consolas, monospace; font-size: 10px; }
   .num-right { text-align: right; }
   .diff-positive { color: var(--status-ok); font-weight: 600; }
   .diff-warn { color: var(--status-warn); font-weight: 600; }
 
-  .btn-bar {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    margin-top: 12px;
+  /* In-cell dropdown */
+  .cell-select {
+    height: 20px;
+    border: 1px solid var(--border-input);
+    border-radius: 3px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-family: var(--font);
+    background: #fff;
+    cursor: pointer;
+    width: 100%;
+    max-width: 100px;
   }
+
+  /* Placement badge */
+  .place-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .badge-inside { background: var(--status-ok-soft); color: var(--status-ok); border: 1px solid #9FCFB2; }
+  .badge-outside { background: var(--status-warn-soft); color: var(--status-warn); border: 1px solid #E8B66B; }
+
+  /* Row checkbox */
+  tbody td input[type="checkbox"], thead th input[type="checkbox"] { margin: 0; cursor: pointer; }
+
+  .btn-bar { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
   .btn {
-    height: 30px;
-    padding: 0 16px;
+    height: 30px; padding: 0 16px;
     border: 1px solid var(--border-default);
     border-radius: 3px;
     font-size: 12px;
@@ -311,12 +357,9 @@
     color: var(--text-primary);
   }
   .btn:hover { background: #ECEFF3; }
-  .btn-primary {
-    background: var(--action-primary);
-    color: #fff;
-    border-color: var(--action-primary);
-  }
+  .btn-primary { background: var(--action-primary); color: #fff; border-color: var(--action-primary); }
   .btn-primary:hover { background: #15304F; }
+  .btn-sm { height: 24px; padding: 0 10px; font-size: 10px; }
 
   .status-bar {
     background: #ECEFF3;
@@ -329,49 +372,23 @@
   }
 
   .ribbon-preview {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    background: var(--surface-card);
-    border: 1px solid var(--border-default);
-    border-radius: 4px;
-    padding: 8px 12px;
-    margin-bottom: 16px;
+    display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+    background: var(--surface-card); border: 1px solid var(--border-default);
+    border-radius: 4px; padding: 8px 12px; margin-bottom: 16px;
   }
   .ribbon-icon {
-    width: 32px; height: 32px;
-    background: var(--surface-header);
-    border-radius: 3px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
+    width: 32px; height: 32px; background: var(--surface-header);
+    border-radius: 3px; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 14px; font-weight: 700;
   }
-  .ribbon-label {
-    font-size: 10px;
-    color: var(--text-primary);
-    text-align: center;
-    line-height: 1.2;
-  }
+  .ribbon-label { font-size: 10px; color: var(--text-primary); text-align: center; line-height: 1.2; }
 
-  .legend {
-    display: flex;
-    gap: 16px;
-    font-size: 10px;
-    color: var(--text-secondary);
-    margin-top: 6px;
-    justify-content: center;
-  }
-  .legend-dot {
-    display: inline-block;
-    width: 8px; height: 8px;
-    border-radius: 2px;
-    margin-right: 4px;
-    vertical-align: middle;
-  }
+  .legend { display: flex; gap: 16px; font-size: 10px; color: var(--text-secondary); margin-top: 6px; justify-content: center; }
+  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+  /* ── Two-column layout for settings ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
 </style>
 
 <h2 style="text-align:center; color:var(--surface-header); margin-bottom:4px; font-size:18px;">
@@ -398,215 +415,336 @@
   </div>
 
   <div class="window-body">
-
-    <!-- Info -->
     <div class="info-banner">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4M8 5h.01"/></svg>
-      Select roofs, then click <b>Analyze</b>. Enable TOS / FFL checkboxes to add extra lines to the text note.
+      Select roofs, then click <b>Analyze</b>. Set placement position and inside/outside rule. Each row has its own placement override.
     </div>
 
-    <!-- Text Note Settings -->
-    <div class="section-label">Text Note Settings</div>
-    <div class="section-card">
-      <div class="form-row">
-        <label>Text Note Type</label>
-        <select>
-          <option>2.5mm Arial</option>
-          <option>3.0mm Arial</option>
-          <option>2.0mm Arial Narrow</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label>Decimal Places</label>
-        <select style="max-width:60px;">
-          <option>0</option>
-          <option selected>1</option>
-          <option>2</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label>Suffix</label>
-        <input type="text" value="mm" style="max-width:80px;">
-      </div>
-    </div>
+    <div class="two-col">
+      <!-- ── LEFT: Text Note Settings ── -->
+      <div>
+        <div class="section-label">Text Note Settings</div>
+        <div class="section-card">
+          <div class="form-row">
+            <label>Text Note Type</label>
+            <select><option>2.5mm Arial</option><option>3.0mm Arial</option><option>2.0mm Arial Narrow</option></select>
+          </div>
+          <div class="form-row">
+            <label>Decimal Places</label>
+            <select style="max-width:60px;"><option>0</option><option selected>1</option><option>2</option></select>
+          </div>
+          <div class="form-row">
+            <label>Suffix</label>
+            <input type="text" value="mm" style="max-width:80px;">
+          </div>
+        </div>
 
-    <!-- Text Note Lines Configuration -->
-    <div class="section-label">Text Note Lines <span class="new-tag">New</span></div>
-    <div class="line-config">
-      <!-- SSL — always on -->
-      <div class="line-row line-row-ssl">
-        <input type="checkbox" checked disabled title="SSL is always included">
-        <span class="line-name">SSL</span>
-        <span class="line-desc">Structural Slab Level — roof bottom elevation</span>
-        <span class="line-source source-model">From Model</span>
-      </div>
-      <!-- TOS — optional, user input -->
-      <div class="line-row">
-        <input type="checkbox" checked id="chkTos">
-        <span class="line-name">TOS</span>
-        <span class="line-desc">Top of Slab</span>
-        <span class="line-source source-user">User Input</span>
-        <input type="text" value="12300.0" placeholder="value" style="max-width:90px;">
-      </div>
-      <!-- FFL — optional, user input -->
-      <div class="line-row">
-        <input type="checkbox" id="chkFfl">
-        <span class="line-name">FFL</span>
-        <span class="line-desc">Finished Floor Level</span>
-        <span class="line-source source-user">User Input</span>
-        <input type="text" value="" placeholder="value" style="max-width:90px; opacity:.45;">
-      </div>
-    </div>
-
-    <div class="legend">
-      <span><span class="legend-dot" style="background:var(--status-ok);"></span> From Model (auto)</span>
-      <span><span class="legend-dot" style="background:var(--status-warn);"></span> User Input (manual)</span>
-    </div>
-
-    <!-- Three preview boxes showing 1-line, 2-line, 3-line -->
-    <div class="section-label" style="margin-top:12px;">Text Note Preview <span class="new-tag">New</span></div>
-    <div class="preview-row">
-      <!-- 1 Line: SSL only -->
-      <div class="preview-col">
-        <div class="preview-col-label">1 Line (SSL only)</div>
-        <div class="mini-roof">
-          <div class="mini-label">Roof</div>
-          <div class="mini-dot"></div>
-          <div class="mini-note">SSL: 12500.0mm</div>
-          <div class="offset-tag">60%/40%</div>
+        <div class="section-label">Text Note Lines</div>
+        <div class="line-config">
+          <div class="line-row line-row-ssl">
+            <input type="checkbox" checked disabled>
+            <span class="line-name">SSL</span>
+            <span class="line-desc">Structural Slab Level</span>
+            <span class="line-source source-model">From Model</span>
+          </div>
+          <div class="line-row">
+            <input type="checkbox" checked>
+            <span class="line-name">TOS</span>
+            <span class="line-desc">Top of Slab</span>
+            <span class="line-source source-user">User Input</span>
+            <input type="text" value="12300.0" style="max-width:80px;">
+          </div>
+          <div class="line-row">
+            <input type="checkbox">
+            <span class="line-name">FFL</span>
+            <span class="line-desc">Finished Floor Level</span>
+            <span class="line-source source-user">User Input</span>
+            <input type="text" value="" placeholder="value" style="max-width:80px; opacity:.45;">
+          </div>
         </div>
       </div>
-      <!-- 2 Lines: SSL + TOS -->
-      <div class="preview-col">
-        <div class="preview-col-label">2 Lines (SSL + TOS)</div>
-        <div class="mini-roof">
-          <div class="mini-label">Roof</div>
-          <div class="mini-dot"></div>
-          <div class="mini-note">SSL: 12500.0mm
+
+      <!-- ── RIGHT: Placement Settings ── -->
+      <div>
+        <div class="section-label">Default Placement Position <span class="new-tag">New</span></div>
+        <div class="pos-grid">
+          <!-- Centre -->
+          <div class="pos-card pos-centre active">
+            <div class="pos-card-label">Centre</div>
+            <div class="pos-box"><div class="pos-dot"></div></div>
+            <div class="pos-tag">60% / 40%</div>
+          </div>
+          <!-- Top-Right -->
+          <div class="pos-card pos-top-right">
+            <div class="pos-card-label">Top-Right</div>
+            <div class="pos-box"><div class="pos-dot"></div></div>
+            <div class="pos-tag">offset</div>
+          </div>
+          <!-- Bottom-Left -->
+          <div class="pos-card pos-bottom-left">
+            <div class="pos-card-label">Btm-Left</div>
+            <div class="pos-box"><div class="pos-dot"></div></div>
+            <div class="pos-tag">offset</div>
+          </div>
+          <!-- Bottom-Right -->
+          <div class="pos-card pos-bottom-right">
+            <div class="pos-card-label">Btm-Right</div>
+            <div class="pos-box"><div class="pos-dot"></div></div>
+            <div class="pos-tag">offset</div>
+          </div>
+        </div>
+
+        <div class="section-label">Inside / Outside Rule <span class="new-tag">New</span></div>
+        <div class="rule-card">
+          <div class="rule-title">Auto-placement by roof area</div>
+          <div class="rule-row" style="margin-bottom:6px;">
+            <span>Roof area</span>
+            <select style="max-width:50px;"><option>&lt;</option><option>&ge;</option></select>
+            <input type="number" value="10" style="max-width:60px;">
+            <span>m&sup2;</span>
+            <span class="rule-arrow">&rarr;</span>
+            <span class="place-badge badge-outside">Outside</span>
+          </div>
+          <div class="rule-row">
+            <span>Roof area</span>
+            <select style="max-width:50px;"><option>&ge;</option><option>&lt;</option></select>
+            <input type="number" value="10" style="max-width:60px;">
+            <span>m&sup2;</span>
+            <span class="rule-arrow">&rarr;</span>
+            <span class="place-badge badge-inside">Inside</span>
+          </div>
+        </div>
+
+        <div class="section-label">Preview</div>
+        <div class="preview-row">
+          <div class="preview-col">
+            <div class="preview-col-label">Inside (large roof)</div>
+            <div class="mini-roof">
+              <div class="mini-label">Roof</div>
+              <div class="mini-dot mini-dot-inside"></div>
+              <div class="mini-note mini-note-inside">SSL: 12500.0mm
 <span class="user-val">TOS: 12300.0mm</span></div>
-          <div class="offset-tag">60%/40%</div>
-        </div>
-      </div>
-      <!-- 3 Lines: SSL + TOS + FFL -->
-      <div class="preview-col">
-        <div class="preview-col-label">3 Lines (all)</div>
-        <div class="mini-roof">
-          <div class="mini-label">Roof</div>
-          <div class="mini-dot"></div>
-          <div class="mini-note">SSL: 12500.0mm
-<span class="user-val">TOS: 12300.0mm</span>
-<span class="user-val">FFL: 12350.0mm</span></div>
-          <div class="offset-tag">60%/40%</div>
+              <div class="offset-tag">60%/40%</div>
+            </div>
+          </div>
+          <div class="preview-col">
+            <div class="preview-col-label">Outside (small roof)</div>
+            <div class="mini-roof" style="width:90px; height:65px;">
+              <div class="mini-label" style="font-size:7px;">Roof</div>
+              <div class="mini-note mini-note-outside" style="font-size:8px;">SSL: 3100.0mm
+<span class="user-val">TOS: 2900.0mm</span></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-    <div class="sample-note">SSL read from model (green). TOS and FFL are user-entered values (amber). Text note placed at 60%&times;40% offset from roof centre. All elevations from survey point.</div>
 
-    <!-- Data table -->
-    <div class="section-label" style="margin-top:12px;">Roof SSL vs Floor Comparison</div>
+    <div class="legend" style="margin-bottom:12px;">
+      <span><span class="legend-dot" style="background:var(--status-ok);"></span> From Model</span>
+      <span><span class="legend-dot" style="background:var(--status-warn);"></span> User Input</span>
+      <span><span class="legend-dot" style="background:var(--status-info);"></span> Inside</span>
+      <span><span class="legend-dot" style="background:var(--status-error);"></span> Outside</span>
+    </div>
+
+    <!-- ═══ Advanced Data Grid ═══ -->
+    <div class="section-label">Roof SSL vs Floor Comparison <span class="new-tag">Advanced</span></div>
+
+    <!-- Toolbar -->
+    <div class="grid-toolbar">
+      <input type="text" class="search-box" placeholder="Filter by ID or type...">
+      <span class="pill pill-all active">All (5)</span>
+      <span class="pill pill-ok">Inside (3)</span>
+      <span class="pill pill-warn">Outside (1)</span>
+      <span class="pill" style="background:var(--status-error-soft);color:var(--status-error);border-color:#EDA5A1;">No floor (1)</span>
+      <span class="grid-spacer"></span>
+      <button class="btn btn-sm">Select All</button>
+      <button class="btn btn-sm">Deselect All</button>
+    </div>
+
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Roof ID</th>
+            <th style="width:30px;"><input type="checkbox" checked></th>
+            <th>Roof ID <span class="sort-arrow active">&uarr;</span></th>
             <th>Roof Type</th>
-            <th class="num-right">Roof SSL (mm)</th>
+            <th>Area (m&sup2;)</th>
+            <th class="num-right">Roof SSL (mm) <span class="sort-arrow">&darr;</span></th>
             <th>Floor ID</th>
             <th>Floor Type</th>
             <th class="num-right">Floor Top (mm)</th>
-            <th class="num-right">Difference (mm)</th>
+            <th class="num-right">Diff (mm)</th>
+            <th>Placement <span class="sort-arrow">&darr;</span></th>
           </tr>
         </thead>
         <tbody>
-          <tr>
+          <tr class="row-selected">
+            <td><input type="checkbox" checked></td>
             <td class="mono">456201</td>
             <td>Concrete 250mm</td>
+            <td class="num-right">45.2</td>
             <td class="num-right">12500.0</td>
             <td class="mono">512003</td>
             <td>Slab 200mm</td>
             <td class="num-right">12300.0</td>
             <td class="num-right diff-positive">200.0</td>
+            <td>
+              <select class="cell-select">
+                <option selected>Centre Inside</option>
+                <option>Centre Outside</option>
+                <option>Top-Right Inside</option>
+                <option>Top-Right Outside</option>
+                <option>Btm-Left Inside</option>
+                <option>Btm-Left Outside</option>
+                <option>Btm-Right Inside</option>
+                <option>Btm-Right Outside</option>
+              </select>
+            </td>
           </tr>
-          <tr>
+          <tr class="row-selected">
+            <td><input type="checkbox" checked></td>
             <td class="mono">456205</td>
             <td>Concrete 250mm</td>
+            <td class="num-right">38.7</td>
             <td class="num-right">9600.0</td>
             <td class="mono">512010</td>
             <td>Slab 200mm</td>
             <td class="num-right">9400.0</td>
             <td class="num-right diff-positive">200.0</td>
+            <td>
+              <select class="cell-select">
+                <option selected>Centre Inside</option>
+                <option>Centre Outside</option>
+                <option>Top-Right Inside</option>
+                <option>Top-Right Outside</option>
+                <option>Btm-Left Inside</option>
+                <option>Btm-Left Outside</option>
+                <option>Btm-Right Inside</option>
+                <option>Btm-Right Outside</option>
+              </select>
+            </td>
           </tr>
-          <tr>
+          <tr class="row-selected">
+            <td><input type="checkbox" checked></td>
             <td class="mono">456210</td>
             <td>Metal Deck 100mm</td>
+            <td class="num-right">62.1</td>
             <td class="num-right">15800.0</td>
             <td class="mono">512021</td>
             <td>Slab 250mm</td>
             <td class="num-right">15500.0</td>
             <td class="num-right diff-positive">300.0</td>
+            <td>
+              <select class="cell-select">
+                <option selected>Centre Inside</option>
+                <option>Centre Outside</option>
+                <option>Top-Right Inside</option>
+                <option>Top-Right Outside</option>
+                <option>Btm-Left Inside</option>
+                <option>Btm-Left Outside</option>
+                <option>Btm-Right Inside</option>
+                <option>Btm-Right Outside</option>
+              </select>
+            </td>
           </tr>
-          <tr>
+          <tr class="row-selected">
+            <td><input type="checkbox" checked></td>
             <td class="mono">456218</td>
             <td>Concrete 300mm</td>
+            <td class="num-right">6.3</td>
             <td class="num-right">6200.0</td>
             <td class="mono">&mdash;</td>
             <td style="color:var(--status-warn);">No floor found</td>
             <td class="num-right">&mdash;</td>
             <td class="num-right diff-warn">&mdash;</td>
+            <td>
+              <select class="cell-select">
+                <option>Centre Inside</option>
+                <option selected>Centre Outside</option>
+                <option>Top-Right Inside</option>
+                <option>Top-Right Outside</option>
+                <option>Btm-Left Inside</option>
+                <option>Btm-Left Outside</option>
+                <option>Btm-Right Inside</option>
+                <option>Btm-Right Outside</option>
+              </select>
+            </td>
           </tr>
-          <tr>
+          <tr class="row-selected">
+            <td><input type="checkbox" checked></td>
             <td class="mono">456225</td>
             <td>Concrete 250mm</td>
+            <td class="num-right">22.0</td>
             <td class="num-right">3100.0</td>
             <td class="mono">512035</td>
             <td>Slab 200mm</td>
             <td class="num-right">2900.0</td>
             <td class="num-right diff-positive">200.0</td>
+            <td>
+              <select class="cell-select">
+                <option selected>Centre Inside</option>
+                <option>Centre Outside</option>
+                <option>Top-Right Inside</option>
+                <option>Top-Right Outside</option>
+                <option>Btm-Left Inside</option>
+                <option>Btm-Left Outside</option>
+                <option>Btm-Right Inside</option>
+                <option>Btm-Right Outside</option>
+              </select>
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
 
+    <div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:10px; color:var(--text-secondary);">
+      <span>Row 456218: area 6.3 m&sup2; &lt; 10 m&sup2; threshold &rarr; auto-set to <b>Outside</b></span>
+      <span style="flex:1;"></span>
+      <span>Showing 5 of 5 rows</span>
+    </div>
+
     <!-- Buttons -->
     <div class="btn-bar">
-      <button class="btn" title="Copy table data to clipboard">Copy Table</button>
+      <button class="btn" title="Copy table to clipboard (tab-separated)">Copy Table</button>
       <button class="btn" title="Analyze selected roofs">Analyze</button>
-      <button class="btn btn-primary" title="Place text notes on the active plan view">Place Notes</button>
+      <button class="btn btn-primary" title="Place text notes for checked rows">Place Notes</button>
       <button class="btn">Close</button>
     </div>
   </div>
 
   <div class="status-bar">
-    <span>5 roofs selected &middot; 4 floors found</span>
+    <span>5 roofs &middot; 4 floors found &middot; 5 checked</span>
     <span>Elevations from survey point</span>
   </div>
 </div>
 
-<!-- ═══ Tooltip preview ═══ -->
-<div style="max-width:740px; margin:0 auto 32px;">
+<!-- ═══ Tooltip ═══ -->
+<div style="max-width:880px; margin:0 auto 32px;">
   <div class="section-label">Ribbon Tooltip Preview</div>
-  <div class="section-card" style="max-width:340px;">
+  <div class="section-card" style="max-width:360px;">
     <div style="font-weight:600; font-size:12px; margin-bottom:4px;">Roof SSL Note — v1.0.0 (build V001)</div>
     <div style="font-size:11px; color:var(--text-secondary); line-height:1.5;">
-      Places a text note at each selected roof's centre showing
-      SSL (from model), with optional TOS and FFL lines (user input).
-      Shows a comparison table of Roof SSL vs Floor-below
-      top elevation (from survey point).
+      Places a text note at each selected roof showing SSL (from model),
+      optional TOS and FFL (user input). 4 placement positions with
+      inside/outside auto-rule by area. Comparison table with per-row
+      placement override and copy to clipboard.
     </div>
   </div>
 </div>
 
 <!-- ═══ Workflow ═══ -->
-<div style="max-width:740px; margin:0 auto;">
+<div style="max-width:880px; margin:0 auto;">
   <div class="section-label">Workflow</div>
   <div class="section-card">
     <ol style="padding-left:20px; font-size:12px; line-height:2; color:var(--text-secondary);">
       <li>Select roofs in the active plan view</li>
       <li>Run the tool &rarr; window opens</li>
-      <li>Enable/disable <b>TOS</b> and <b>FFL</b> checkboxes, enter values if enabled</li>
-      <li>Click <b>Analyze</b> &rarr; table fills with SSL and floor data</li>
-      <li>Review the table, click <b>Copy Table</b> to copy to clipboard</li>
-      <li>Click <b>Place Notes</b> &rarr; text notes placed at 60%/40% offset on each roof</li>
+      <li>Set text note lines (SSL always on; enable TOS / FFL as needed)</li>
+      <li>Choose default placement position and inside/outside area threshold</li>
+      <li>Click <b>Analyze</b> &rarr; grid fills with data, placement auto-assigned by area rule</li>
+      <li>Override placement per row using the dropdown if needed</li>
+      <li>Uncheck rows you don't want to annotate</li>
+      <li>Click <b>Copy Table</b> to copy data, or <b>Place Notes</b> to annotate the plan view</li>
     </ol>
   </div>
 </div>
