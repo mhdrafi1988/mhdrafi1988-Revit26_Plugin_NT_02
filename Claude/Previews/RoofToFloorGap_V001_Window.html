@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<title>Roof to Floor Gap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Roof to Floor Gap tool for Revit. Measures vertical distance between roof bottom faces in the host file and floor top faces in linked files, writes the gap to an instance parameter on each roof. Creates the parameter if it does not exist. Shows a data grid of matched roofs and floors with gap values, pre-checks, and an activity log.">
+<!-- UI preview (CLAUDE.md "UI previews"): Roof to Floor Gap V001, tool 1.0.0, plugin TBD.
+     New in 1.0.0: initial release — scans visible roofs in the active view, finds overlapping
+     floors in linked files by bounding-box intersection, computes vertical gap (roof bottom face
+     to floor top face), and writes the value to an instance parameter (created if missing).
+     Mirrors: Menu/RoofTools/Coordination/RoofToFloorGap_V001/UI/Views/RoofToFloorGapWindow.xaml (planned)
+     Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window).
+     Artifact: https://claude.ai/artifact/NQdG7th6kEyg8416GSV2VK (republish to this URL on every update) -->
+<style>
+:root{
+  --surface-window:#F3F5F7; --card:#FFFFFF; --border:#D6DCE3; --border-input:#B5C2CF;
+  --action:#1E3A5F; --navy-dark:#14283F; --navy-light:#2C4A6E; --text:#1A2B3C; --text2:#5B7185; --text3:#8FA3B8;
+  --text-disabled:#C3CFDB; --bg2:#ECEFF3; --bg3:#E1E6EC; --sep-thin:#E6EAEF; --on-dark:#EAF1F8;
+  --ok:#2E7D4F; --ok-soft:#E6F4EC; --ok-border:#9FCFB2;
+  --warn:#9A5B00; --warn-soft:#FDF1E1; --warn-border:#E8B66B;
+  --err:#B23A35; --err-soft:#FBE8E7; --err-border:#EDA5A1;
+  --info:#1F5FBF; --info-soft:#E6EEFB; --info-border:#A9C3EE;
+  --log-bg:#14283F; --log-text:#EAF1F8; --log-dim:#7E94AA; --log-ok:#4CC18A; --log-warn:#F0AE5C; --log-err:#F0837D; --log-hi:#7FB0FF;
+  --page:#E9EDF1; --new:#2E7D4F; --new-text:#FFFFFF;
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif; --mono:Consolas,'Cascadia Mono',monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--font);font-size:12.5px;
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:18px;margin:0 0 4px}
+h2{font-size:13px;margin:24px 0 8px;color:var(--action);text-transform:uppercase;letter-spacing:.06em}
+.note{color:var(--text2);max-width:70ch;line-height:1.45;margin:0 0 8px}
+.scroll{overflow-x:auto;padding-bottom:4px}
+input[type=checkbox]{accent-color:var(--action);width:14px;height:14px;margin:0 6px 0 0;vertical-align:-2px}
+
+.new{display:inline-block;background:var(--new);color:var(--new-text);font-size:9.5px;font-weight:700;letter-spacing:.05em;border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+
+/* Window chrome */
+.win{background:var(--surface-window);border:1px solid var(--border-input);display:flex;flex-direction:column}
+.titlebar{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:var(--card);border-bottom:1px solid var(--border);font-size:12px}
+.titlebar span:last-child{color:var(--text2);letter-spacing:14px}
+.header{background:var(--action);color:var(--new-text);padding:12px 16px;display:flex;align-items:center}
+.header .t{font-size:18px;font-weight:600}.header .s{font-size:11.5px;color:#C9D6E3;margin-top:2px}
+.header .v{margin-left:auto;background:var(--navy-light);border-radius:10px;padding:3px 8px;font-size:11px;font-weight:600;color:var(--on-dark)}
+.pad{padding:8px 12px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:4px}
+.section{font-size:11.5px;font-weight:600;color:var(--action)}
+.hint{font-size:10.5px;color:var(--text3);line-height:1.35}
+.lbl{font-size:11.5px;color:var(--text2);margin-right:8px}
+.row{display:flex;align-items:center;gap:6px}
+.sp{flex:1}
+
+/* Metrics */
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px}
+.tile{border:1px solid var(--border);border-radius:4px;padding:8px 12px;background:var(--card);cursor:pointer}
+.tile .n{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile .k{font-size:11px;color:var(--text2)}
+.tile.info{background:var(--info-soft);border-color:var(--info-border)}.tile.info .n{color:#1F4E9A}
+.tile.ok{background:var(--ok-soft);border-color:var(--ok-border)}.tile.ok .n{color:#1F5E3A}
+.tile.warn{background:var(--warn-soft);border-color:var(--warn-border)}.tile.warn .n{color:var(--warn)}
+.tile.err{background:var(--err-soft);border-color:var(--err-border)}.tile.err .n{color:#8E2A26}
+
+/* Controls */
+.combo,.text{height:26px;border:1px solid var(--border-input);border-radius:2px;background:var(--card);display:inline-flex;align-items:center;padding:0 6px;font-size:12.5px}
+.combo{justify-content:space-between}.combo:after{content:"▾";color:var(--text2);font-size:10px;margin-left:8px}
+.text .ph{color:var(--text3)}
+.sbtn{height:26px;padding:0 10px;font-size:11.5px;border:1px solid var(--border-input);border-radius:4px;background:var(--card);color:var(--text);display:inline-flex;align-items:center;white-space:nowrap}
+.sbtn.pri{background:var(--action);border-color:var(--action);color:var(--new-text);font-weight:600}
+.pill{background:var(--bg2);border-radius:10px;padding:3px 8px;font-size:11px;font-weight:600;color:var(--action);white-space:nowrap}
+.cnt{font-size:10.5px;color:var(--text3);margin-left:4px}
+
+/* Status chips */
+.chip{display:inline-block;border-radius:10px;padding:1px 8px;font-size:10.5px;font-weight:600;border:1px solid;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-border)}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-border)}
+.chip.err{background:var(--err-soft);color:var(--err);border-color:var(--err-border)}
+.chip.info{background:var(--info-soft);color:var(--info);border-color:var(--info-border)}
+.chip.mute{background:var(--bg2);color:var(--text2);border-color:var(--border)}
+
+/* Config cards */
+.config{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px;margin-top:8px}
+.tbody{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.form{display:grid;grid-template-columns:120px 1fr;align-items:center;row-gap:8px;column-gap:8px}
+.form .l{font-size:11.5px;color:var(--text2)}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--bg2);color:var(--text2);font-weight:600;text-align:left;padding:6px;border-bottom:1px solid var(--border);font-size:11.5px;white-space:nowrap}
+th .ar{color:var(--action);margin-left:4px}
+td{padding:4px 6px;border-bottom:1px solid var(--sep-thin);height:28px;vertical-align:middle}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.mono{font-family:var(--mono);font-size:11.5px}
+.checks td{height:auto;padding:6px;line-height:1.35}
+.checks td:first-child{white-space:nowrap;font-weight:600;width:170px}
+.summary{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--border);background:var(--bg2);border-radius:0 0 4px 4px;font-weight:600}
+.summary .ok{color:var(--ok)}.summary .warn{color:var(--warn)}.summary .err{color:var(--err)}
+
+/* Grid */
+.grid-card{margin:8px 12px 0;padding:8px 12px}
+.ghead{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+tr.grp td{background:var(--bg3);font-weight:600;color:var(--action);height:26px}
+tr.dim td{color:var(--text3)}
+.nv{font-weight:600}.nv.chg{color:var(--ok)}.nv.skip{color:var(--text3)}
+
+/* Log */
+.log{background:var(--log-bg);border-radius:4px;padding:8px 12px;margin:8px 12px;font-family:var(--mono);font-size:11.5px;color:var(--log-text)}
+.loghead{display:flex;align-items:center;font-family:var(--font)}
+.loghead b{font-size:11.5px}.loghead .dim{color:var(--log-dim);font-size:10.5px;margin-left:8px}
+.ghost{height:24px;padding:0 10px;border:1px solid var(--log-dim);border-radius:4px;color:var(--log-text);display:inline-flex;align-items:center;font-size:11px;margin-left:8px}
+.logline{margin-top:4px;padding:1px 4px;border-radius:2px}
+.logline .tm{color:var(--log-dim);margin-right:8px}.logline .lv{display:inline-block;width:64px;font-weight:600}
+
+/* Footer */
+.footer{border-top:1px solid var(--border);padding:8px 12px;background:var(--surface-window)}
+.status{display:grid;grid-template-columns:1fr 220px auto;align-items:center;gap:12px;margin-bottom:6px}
+.bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--action)}
+.btn{height:30px;padding:0 12px;border-radius:4px;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--action);color:var(--action);background:var(--card)}
+.btn.run{background:var(--action);color:var(--new-text);min-width:150px;font-weight:600}
+.btn.off{background:var(--bg3);border-color:var(--border);color:var(--text-disabled)}
+
+/* Ribbon */
+.ribbon{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.rpanel{background:var(--card);border:1px solid var(--border);width:220px}
+.rbody{display:flex;gap:6px;padding:8px;justify-content:center}
+.rbtn{width:64px;text-align:center;font-size:11px;padding:4px 2px;border-radius:3px}
+.rbtn.hl{background:var(--info-soft);outline:1px solid var(--info-border)}
+.ico{width:32px;height:32px;margin:0 auto 4px;border-radius:4px;background:var(--action);color:var(--on-dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+.ico.g{background:var(--bg3);color:var(--text3)}
+.rtitle{background:var(--bg2);text-align:center;font-size:11px;color:var(--text2);padding:2px}
+.tip{background:var(--card);border:1px solid var(--border-input);box-shadow:0 4px 12px rgba(20,40,63,.15);padding:8px 10px;width:340px;font-size:12px;line-height:1.45}
+.tip b{display:block;margin-bottom:2px}
+
+/* Diagram */
+.diagram{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:16px;margin:8px 0;max-width:500px}
+.diagram svg{width:100%;height:auto}
+</style>
+
+<h1>Roof to Floor Gap <span class="new">1.0.0 · NEW TOOL</span></h1>
+<p class="note">All element ids, names, paths and values on this page are <b>sample data</b>. This tool measures the vertical distance between roof bottom faces (host file) and floor top faces (linked files), then writes the gap value to an instance parameter on each roof. The parameter is created if it does not exist.</p>
+
+<!-- ============ CONCEPT DIAGRAM ============ -->
+<h2>0 · Concept</h2>
+<div class="diagram">
+  <svg viewBox="0 0 460 200" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',system-ui,sans-serif;font-size:11px">
+    <!-- Roof -->
+    <rect x="40" y="30" width="380" height="20" rx="2" fill="#1E3A5F" opacity="0.15" stroke="#1E3A5F" stroke-width="1.5"/>
+    <text x="230" y="44" text-anchor="middle" fill="#1E3A5F" font-weight="600" font-size="11">Roof (host file) — bottom face RL +3450</text>
+    <!-- Gap arrow -->
+    <line x1="230" y1="52" x2="230" y2="128" stroke="#2E7D4F" stroke-width="2" stroke-dasharray="6 3"/>
+    <polygon points="225,125 235,125 230,132" fill="#2E7D4F"/>
+    <polygon points="225,55 235,55 230,48" fill="#2E7D4F"/>
+    <rect x="245" y="78" width="90" height="22" rx="3" fill="#E6F4EC" stroke="#9FCFB2"/>
+    <text x="290" y="93" text-anchor="middle" fill="#2E7D4F" font-weight="700" font-size="12">Gap: 450mm</text>
+    <!-- Floor -->
+    <rect x="40" y="130" width="380" height="20" rx="2" fill="#1F5FBF" opacity="0.15" stroke="#1F5FBF" stroke-width="1.5"/>
+    <text x="230" y="144" text-anchor="middle" fill="#1F5FBF" font-weight="600" font-size="11">Floor (linked file) — top face RL +3000</text>
+    <!-- Labels -->
+    <text x="230" y="175" text-anchor="middle" fill="#5B7185" font-size="10">Matched by bounding-box overlap in plan</text>
+    <text x="230" y="190" text-anchor="middle" fill="#5B7185" font-size="10">Gap = roof bottom Z − floor top Z (vertical, per point or minimum)</text>
+  </svg>
+</div>
+
+<!-- ============ RIBBON ============ -->
+<h2>1 · Ribbon button and tooltip</h2>
+<p class="note">Placed on the Coordination panel (or a new Roof Coordination panel — TBD with the owner).</p>
+<div class="ribbon">
+  <div class="rpanel">
+    <div class="rbody">
+      <div class="rbtn"><div class="ico g">···</div>Base Level<br>to Param</div>
+      <div class="rbtn hl"><div class="ico">R↕F</div>Roof to<br>Floor Gap</div>
+    </div>
+    <div class="rtitle">Coordination</div>
+  </div>
+  <div class="tip"><b>Roof to Floor Gap — v1.0.0 (build V001)</b>Measures the vertical distance between each visible roof's bottom face and the nearest floor's top face in linked files. Writes the gap (mm) to an instance parameter on the roof; creates the parameter as a shared Length parameter if it does not exist. Matches roofs to linked floors by bounding-box overlap in plan.<span class="new">NEW</span></div>
+</div>
+
+<!-- ============ MAIN WINDOW ============ -->
+<h2>2 · Main window, after Scan</h2>
+<div class="scroll">
+<div class="win" style="width:1200px">
+  <div class="titlebar"><span>Roof to Floor Gap — v1.0.0</span><span>—□✕</span></div>
+  <div class="header">
+    <div><div class="t">Roof to Floor Gap</div><div class="s">Sample Project · Active view: Level 03 – Roof Plan</div></div>
+    <div class="v">v1.0.0</div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="pad">
+    <div class="card metrics">
+      <div class="tile info"><div class="n">24</div><div class="k">Roofs Visible</div></div>
+      <div class="tile ok"><div class="n">18</div><div class="k">Matched</div></div>
+      <div class="tile warn"><div class="n">4</div><div class="k">No Floor Below</div></div>
+      <div class="tile err"><div class="n">1</div><div class="k">Blocked</div></div>
+      <div class="tile"><div class="n">1</div><div class="k">Up to Date</div></div>
+    </div>
+    <div class="hint" style="padding:2px 4px 0">Click a tile to filter the grid to those rows.</div>
+  </div>
+
+  <!-- Config: Links + Parameter -->
+  <div class="config">
+    <!-- Linked files card -->
+    <div class="card">
+      <div class="tbody">
+        <div class="section">Linked files (floors)</div>
+        <div class="hint">Select which linked files to scan for floors. Only loaded links are listed.</div>
+        <div style="border:1px solid var(--border-input);border-radius:2px;padding:4px 8px;background:var(--card);max-height:120px;overflow-y:auto">
+          <div style="display:flex;flex-direction:column;gap:2px;font-size:12px">
+            <label><input type="checkbox" checked><b>STR_Model.rvt</b><span class="cnt">· 12 floors</span></label>
+            <label><input type="checkbox" checked><b>ARC_Core.rvt</b><span class="cnt">· 8 floors</span></label>
+            <label><input type="checkbox"><b>MEP_Services.rvt</b><span class="cnt">· 3 floors</span><span class="hint" style="margin-left:4px">(unchecked — no structural floors)</span></label>
+          </div>
+        </div>
+        <div class="row">
+          <span class="sbtn" style="height:22px">Select All</span>
+          <span class="sbtn" style="height:22px">Select None</span>
+          <span class="sp"></span>
+          <span class="pill">2 links · 20 floors</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parameter card -->
+    <div class="card">
+      <div class="tbody">
+        <div class="section">Target parameter</div>
+        <div class="form">
+          <span class="l">Parameter</span>
+          <div>
+            <span class="combo" style="width:100%">Roof_To_Floor_Gap</span>
+            <div class="hint" style="margin-top:4px">Shared · Instance · Length (mm)</div>
+          </div>
+          <span class="l"></span>
+          <span class="row"><span class="sbtn">New Parameter…</span><span class="hint">Creates a shared instance Length parameter.</span></span>
+          <span class="l">Units</span>
+          <span class="combo" style="width:160px">Millimetres (mm)</span>
+          <span class="l">No floor below</span>
+          <div>
+            <span class="combo" style="width:200px">Leave blank</span>
+            <div class="hint" style="margin-top:4px">Leave blank, write 0, or write −1.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pre-checks -->
+  <div class="pad">
+    <div class="card" style="margin-top:8px">
+      <div class="row" style="padding:8px 12px 0"><span class="section">Pre-checks</span><span class="sbtn" style="height:22px">Re-check</span></div>
+      <div style="padding:8px 12px">
+        <table class="checks">
+          <tr><th>Check</th><th style="width:80px">Result</th><th>Detail</th></tr>
+          <tr><td>a · Links loaded</td><td><span class="chip ok">Pass</span></td><td>2 of 3 links selected, all loaded. 20 floor elements found.</td></tr>
+          <tr><td>b · Parameter exists</td><td><span class="chip ok">Pass</span></td><td>"Roof_To_Floor_Gap": shared, instance, Length. Already bound to Roofs.</td></tr>
+          <tr><td>c · Roof geometry</td><td><span class="chip warn">Warning</span></td><td>1 roof has no solid geometry (in-place void family, id 892110) → skipped.</td></tr>
+          <tr><td>d · Ownership</td><td><span class="chip ok">Pass</span></td><td>All 24 roofs are editable (not owned by another user).</td></tr>
+        </table>
+      </div>
+      <div class="summary"><span class="ok">18 matched</span>|<span class="warn">5 warnings</span>|<span class="err">1 blocked</span><span class="sp"></span><span class="hint" style="font-weight:400">1 up to date · Run is enabled.</span></div>
+    </div>
+  </div>
+
+  <!-- Data grid -->
+  <div class="card grid-card">
+    <div class="ghead">
+      <span class="section">Roof–Floor Pairs</span><span class="pill">24</span>
+      <span class="text" style="width:260px;margin-left:12px"><span class="ph">⌕ Filter by id, roof type, link…</span></span>
+      <span class="sbtn">Select All</span><span class="sbtn">Select None</span>
+      <span class="sp"></span>
+      <span class="sbtn">Select in Revit</span><span class="sbtn">Zoom to</span>
+    </div>
+    <table>
+      <tr>
+        <th style="width:30px"><input type="checkbox" checked></th>
+        <th style="width:80px">Roof Id</th>
+        <th style="width:200px">Roof Type</th>
+        <th style="width:90px">Roof Bottom<span class="ar">▼</span></th>
+        <th style="width:130px">Linked File</th>
+        <th style="width:80px">Floor Id</th>
+        <th style="width:170px">Floor Type</th>
+        <th style="width:90px">Floor Top</th>
+        <th class="num" style="width:100px">Gap (mm)<span class="ar">▼</span></th>
+        <th style="width:110px">Current Value</th>
+        <th>Status</th>
+      </tr>
+
+      <!-- Matched rows -->
+      <tr>
+        <td><input type="checkbox" checked></td>
+        <td class="mono">750201</td>
+        <td>Concrete Slab: Roof 200</td>
+        <td class="num">RL +3450</td>
+        <td>STR_Model.rvt</td>
+        <td class="mono">112040</td>
+        <td>Floor: Slab 250</td>
+        <td class="num">RL +3000</td>
+        <td class="num nv chg">450</td>
+        <td style="color:var(--text3)">—</td>
+        <td><span class="chip ok">Ready</span></td>
+      </tr>
+      <tr>
+        <td><input type="checkbox" checked></td>
+        <td class="mono">750215</td>
+        <td>Concrete Slab: Roof 200</td>
+        <td class="num">RL +3450</td>
+        <td>STR_Model.rvt</td>
+        <td class="mono">112055</td>
+        <td>Floor: Slab 250</td>
+        <td class="num">RL +3000</td>
+        <td class="num nv chg">450</td>
+        <td class="mono" style="color:var(--text3)">450</td>
+        <td><span class="chip mute">Up to date</span></td>
+      </tr>
+      <tr>
+        <td><input type="checkbox" checked></td>
+        <td class="mono">750230</td>
+        <td>Metal Deck: Roof Kliplok</td>
+        <td class="num">RL +6800</td>
+        <td>ARC_Core.rvt</td>
+        <td class="mono">204018</td>
+        <td>Floor: Concrete 300</td>
+        <td class="num">RL +6200</td>
+        <td class="num nv chg">600</td>
+        <td style="color:var(--text3)">—</td>
+        <td><span class="chip ok">Ready</span></td>
+      </tr>
+      <tr>
+        <td><input type="checkbox" checked></td>
+        <td class="mono">750244</td>
+        <td>Concrete Slab: Roof 200</td>
+        <td class="num">RL +3200</td>
+        <td>STR_Model.rvt</td>
+        <td class="mono">112080</td>
+        <td>Floor: Slab 250</td>
+        <td class="num">RL +3000</td>
+        <td class="num nv chg">200</td>
+        <td class="mono" style="color:var(--warn)">350</td>
+        <td><span class="chip ok">Ready · overwrites</span></td>
+      </tr>
+      <tr>
+        <td><input type="checkbox" checked></td>
+        <td class="mono">750260</td>
+        <td>Concrete Slab: Roof Sloped</td>
+        <td class="num">RL +3650*</td>
+        <td>STR_Model.rvt</td>
+        <td class="mono">112090</td>
+        <td>Floor: Slab 250</td>
+        <td class="num">RL +3000</td>
+        <td class="num nv chg">650</td>
+        <td style="color:var(--text3)">—</td>
+        <td><span class="chip ok">Ready</span><span class="hint" style="margin-left:4px">*lowest pt</span></td>
+      </tr>
+
+      <!-- No floor below -->
+      <tr>
+        <td><input type="checkbox" checked></td>
+        <td class="mono">750301</td>
+        <td>Metal Deck: Canopy</td>
+        <td class="num">RL +4200</td>
+        <td colspan="4" style="color:var(--text3);font-style:italic">No overlapping floor found in selected links</td>
+        <td class="num nv skip">—</td>
+        <td style="color:var(--text3)">—</td>
+        <td><span class="chip warn">No floor</span></td>
+      </tr>
+      <tr>
+        <td><input type="checkbox" checked></td>
+        <td class="mono">750305</td>
+        <td>Metal Deck: Awning</td>
+        <td class="num">RL +3100</td>
+        <td colspan="4" style="color:var(--text3);font-style:italic">No overlapping floor found in selected links</td>
+        <td class="num nv skip">—</td>
+        <td style="color:var(--text3)">—</td>
+        <td><span class="chip warn">No floor</span></td>
+      </tr>
+
+      <!-- Blocked -->
+      <tr>
+        <td><input type="checkbox" checked></td>
+        <td class="mono">892110</td>
+        <td>In-Place: Void Roof</td>
+        <td class="num" style="color:var(--err)">—</td>
+        <td colspan="4" style="color:var(--err)">No solid geometry</td>
+        <td class="num" style="color:var(--err)">—</td>
+        <td style="color:var(--text3)">—</td>
+        <td><span class="chip err">Blocked</span></td>
+      </tr>
+    </table>
+    <div class="hint" style="margin-top:6px">
+      *Sloped roofs: gap is measured at the <b>lowest point</b> of the roof's bottom face above the floor.
+      Roof Bottom and Floor Top show the elevation used for the gap calculation.
+      Columns sort on click. "Current Value" shows the parameter's existing value; green gap = will be written, grey = matches (up to date).
+    </div>
+  </div>
+
+  <!-- Log (collapsed) -->
+  <div class="log">
+    <div class="loghead"><span style="font-size:11px;margin-right:6px">▸</span><b>Activity Log</b><span class="dim">5 lines</span>
+      <span class="sp"></span><span class="ghost">Copy All</span></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="status"><span class="hint" style="font-size:11px">Ready · 18 roof(s) will be updated, 5 skipped, 1 blocked</span><div class="bar"><i style="width:0"></i></div><span></span></div>
+    <div class="row">
+      <span class="sbtn pri">Scan</span>
+      <span class="hint" style="margin-left:4px">Re-scans roofs and linked floors</span>
+      <span class="sp"></span>
+      <span class="btn run">Write Gap Values</span>
+      <span class="btn" style="width:90px">Close</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============ LOG OPEN ============ -->
+<h2>2a · Activity Log open</h2>
+<div class="scroll">
+<div class="win" style="width:1200px">
+  <div class="log">
+    <div class="loghead"><span style="font-size:11px;margin-right:6px">▾</span><b>Activity Log</b><span class="dim">5 lines</span>
+      <span class="sp"></span><span class="ghost">Copy All</span></div>
+    <div class="logline"><span class="tm">14:22:10</span><span class="lv" style="color:var(--log-hi)">Info</span>Found 24 visible roofs in "Level 03 – Roof Plan".</div>
+    <div class="logline"><span class="tm">14:22:11</span><span class="lv" style="color:var(--log-hi)">Info</span>Scanning 2 linked files: STR_Model.rvt (12 floors), ARC_Core.rvt (8 floors).</div>
+    <div class="logline"><span class="tm">14:22:12</span><span class="lv" style="color:var(--log-ok)">Success</span>Matched 18 of 24 roofs to a floor by bounding-box overlap.</div>
+    <div class="logline"><span class="tm">14:22:12</span><span class="lv" style="color:var(--log-warn)">Warning</span>4 roof(s) have no overlapping floor in the selected links (750301, 750305, 750312, 750318).</div>
+    <div class="logline"><span class="tm">14:22:12</span><span class="lv" style="color:var(--log-err)">Error</span>1 roof has no solid geometry and is blocked (892110 In-Place: Void Roof).</div>
+  </div>
+</div>
+</div>
+
+<!-- ============ FOOTER STATES ============ -->
+<h2>3 · Footer while running and after a run</h2>
+<div class="scroll">
+<div class="win" style="width:1200px">
+  <div class="footer">
+    <div class="status"><span class="hint" style="font-size:11px">Writing… 11 / 18</span><div class="bar"><i style="width:61%"></i></div><span class="sbtn">Cancel</span></div>
+    <div class="row"><span class="sp"></span><span class="btn run off">Write Gap Values</span><span class="btn off" style="width:90px">Close</span></div>
+  </div>
+</div>
+<div class="win" style="width:1200px;margin-top:8px">
+  <div class="footer">
+    <div class="status"><span class="hint" style="font-size:11px">Done: 17 written | 1 overwritten | 5 skipped | 1 blocked. Undo with Ctrl+Z.</span><div class="bar"><i style="width:100%"></i></div><span></span></div>
+    <div class="row"><span style="font-size:12.5px;font-weight:600"><span style="color:var(--ok)">18 written</span> | <span style="color:var(--warn)">5 skipped</span> | <span style="color:var(--err)">1 blocked</span></span><span class="sp"></span><span class="btn run off">Write Gap Values</span><span class="btn" style="width:90px">Close</span></div>
+  </div>
+</div>
+</div>
+
+<!-- ============ NEW PARAMETER DIALOG ============ -->
+<h2>4 · New Parameter dialog</h2>
+<p class="note">Opened by "New Parameter…" when the parameter does not exist. Creates a shared instance Length parameter bound to the Roofs category.</p>
+<div class="scroll">
+<div class="win" style="width:560px">
+  <div class="titlebar"><span>New Parameter — Roof to Floor Gap v1.0.0</span><span>✕</span></div>
+  <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+    <div class="form" style="grid-template-columns:130px 1fr">
+      <span class="l">Name</span><span class="row"><span class="text" style="flex:1">Roof_To_Floor_Gap</span></span>
+      <span class="l">Kind</span><span>Shared parameter · Instance · Length</span>
+      <span class="l">Shared param. file</span><span class="row"><span class="text mono" style="flex:1;font-size:11px">C:\Standards\SharedParameters.txt</span><span class="sbtn">Browse…</span></span>
+      <span class="l">Group in file</span><span class="combo" style="width:200px">Data</span>
+      <span class="l">Properties group</span><span>Data</span>
+      <span class="l">Category</span><span>Roofs</span>
+    </div>
+    <table class="checks">
+      <tr><th>Check</th><th style="width:80px">Result</th><th>Detail</th></tr>
+      <tr><td>Name</td><td><span class="chip ok">Pass</span></td><td>No invalid characters, not a built-in name.</td></tr>
+      <tr><td>Shared param. file</td><td><span class="chip ok">Pass</span></td><td>File is writable. Name not in the file; a new GUID will be added.</td></tr>
+    </table>
+  </div>
+  <div class="footer row"><span class="hint">2 pass | 0 warnings | 0 blocked</span><span class="sp"></span><span class="btn run" style="min-width:110px">Create</span><span class="btn" style="width:90px">Cancel</span></div>
+</div>
+</div>
+
+<!-- ============ DECISIONS ============ -->
+<h2>5 · Decisions</h2>
+<div class="card" style="padding:10px 12px;margin-bottom:12px;max-width:1000px">
+  <div class="section" style="margin-bottom:4px">1.0.0 · initial release <span class="new">NEW</span></div>
+  <ul style="margin:0 0 8px;padding-left:20px;line-height:1.55">
+    <li><b>Matching:</b> roofs and linked floors are paired by bounding-box overlap in plan. When multiple floors overlap a roof, the one with the smallest vertical gap (closest below) is used.</li>
+    <li><b>Gap calculation:</b> vertical distance from roof bottom face to floor top face. For sloped roofs, the lowest point of the bottom face above the floor is used (conservative / minimum gap).</li>
+    <li><b>Parameter:</b> instance, shared, Length type (mm). Created automatically if missing, bound to the Roofs category. The name defaults to <code>Roof_To_Floor_Gap</code>.</li>
+    <li><b>No floor below:</b> configurable — leave the parameter blank (default), write 0, or write −1. Roofs with no overlapping floor in the selected links are skipped by default.</li>
+    <li><b>Scope:</b> all roofs visible in the active view. The user can untick individual roofs in the grid.</li>
+    <li><b>Linked files:</b> the user picks which loaded links to scan for floors. Only floor elements (not generic models or structural foundations) are considered.</li>
+    <li><b>Overwrite:</b> existing parameter values are overwritten by default. "Up to date" rows (value already matches) are not rewritten.</li>
+  </ul>
+  <div class="section" style="margin-bottom:4px">Open questions for the owner</div>
+  <ul style="margin:0;padding-left:20px;line-height:1.55">
+    <li>Parameter name: <code>Roof_To_Floor_Gap</code> or something else?</li>
+    <li>Ribbon panel: Coordination, or a new panel?</li>
+    <li>Should the tool also handle <b>roof-to-roof</b> gaps (e.g., upper roof to lower roof in host)?</li>
+    <li>Should it support measuring at <b>multiple sample points</b> and writing min / max / average?</li>
+  </ul>
+</div>
