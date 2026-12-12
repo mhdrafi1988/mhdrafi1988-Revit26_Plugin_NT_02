@@ -1,0 +1,195 @@
+<Window
+    x:Class="Revit26_Plugin_Revised.RoofSSLNote.V001.UI.Views.RoofSSLNoteWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:svc="clr-namespace:Revit26_Plugin_Revised.Shared.Services"
+    xmlns:models="clr-namespace:Revit26_Plugin_Revised.RoofSSLNote.V001.Core.Models"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+    Title="{Binding Source={x:Static svc:ToolCatalog.RoofSSLNote}, Path=Title}"
+    Background="{DynamicResource BrushSurfaceWindow}"
+    Height="720"
+    Width="1100"
+    MinHeight="560"
+    MinWidth="860"
+    WindowStartupLocation="CenterOwner"
+    ResizeMode="CanResize">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Revit26_Plugin_Revised;component/Shared/SharedStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+            <ObjectDataProvider x:Key="PlacementValues"
+                MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+                <ObjectDataProvider.MethodParameters>
+                    <x:Type TypeName="models:PlacementPosition"/>
+                </ObjectDataProvider.MethodParameters>
+            </ObjectDataProvider>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── Header ────────────────────────────────────────────────── -->
+        <Border Grid.Row="0" Background="{StaticResource BrushSurfaceHeader}" Padding="16,10">
+            <TextBlock Text="Roof SSL Note" FontSize="16" FontWeight="SemiBold"
+                       Foreground="White"/>
+        </Border>
+
+        <!-- ── Main content ──────────────────────────────────────────── -->
+        <Grid Grid.Row="1" Margin="12,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ── Settings panel ────────────────────────────────────── -->
+            <Border Grid.Column="0" Background="{StaticResource BrushSurfaceCard}"
+                    CornerRadius="6" Padding="12" Margin="0,0,8,0"
+                    BorderBrush="{StaticResource BrushSeparatorThin}" BorderThickness="1">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Text Note Type -->
+                        <TextBlock Text="Text Note Type" FontWeight="SemiBold" Margin="0,0,0,4"
+                                   Foreground="{StaticResource BrushTextPrimary}"/>
+                        <ComboBox ItemsSource="{Binding NoteTypes}"
+                                  SelectedItem="{Binding SelectedNoteType}"
+                                  DisplayMemberPath="Name" Margin="0,0,0,12"/>
+
+                        <!-- TOS -->
+                        <CheckBox IsChecked="{Binding ShowTos}" Margin="0,0,0,4"
+                                  Foreground="{StaticResource BrushTextPrimary}">
+                            <TextBlock Text="Include TOS (Top of Slab)"/>
+                        </CheckBox>
+                        <TextBox Text="{Binding TosValue, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding ShowTos}"
+                                 Margin="20,0,0,12"/>
+
+                        <!-- FFL -->
+                        <CheckBox IsChecked="{Binding ShowFfl}" Margin="0,0,0,4"
+                                  Foreground="{StaticResource BrushTextPrimary}">
+                            <TextBlock Text="Include FFL (Finished Floor Level)"/>
+                        </CheckBox>
+                        <TextBox Text="{Binding FflValue, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding ShowFfl}"
+                                 Margin="20,0,0,12"/>
+
+                        <!-- Preview -->
+                        <TextBlock Text="Note Preview" FontWeight="SemiBold" Margin="0,0,0,4"
+                                   Foreground="{StaticResource BrushTextPrimary}"/>
+                        <Border Background="#F8F9FA" CornerRadius="4" Padding="8" Margin="0,0,0,12"
+                                BorderBrush="{StaticResource BrushSeparatorThin}" BorderThickness="1">
+                            <TextBlock Text="SSL: 12500.0&#x0a;TOS: (user value)&#x0a;FFL: (user value)"
+                                       FontFamily="Consolas" FontSize="11"
+                                       Foreground="{StaticResource BrushTextSecondary}"/>
+                        </Border>
+
+                        <!-- Separator -->
+                        <Separator Margin="0,0,0,12"/>
+
+                        <!-- Placement Position -->
+                        <TextBlock Text="Default Placement" FontWeight="SemiBold" Margin="0,0,0,4"
+                                   Foreground="{StaticResource BrushTextPrimary}"/>
+                        <RadioButton Content="Centre (60/40)" Margin="0,2"
+                                     IsChecked="{Binding DefaultPlacement, Converter={StaticResource BoolToVis}, ConverterParameter={x:Static models:PlacementPosition.Centre}}"
+                                     GroupName="Placement"/>
+                        <RadioButton Content="Top-Right" Margin="0,2"
+                                     GroupName="Placement"/>
+                        <RadioButton Content="Bottom-Left" Margin="0,2"
+                                     GroupName="Placement"/>
+                        <RadioButton Content="Bottom-Right" Margin="0,2,0,12"
+                                     GroupName="Placement"/>
+
+                        <!-- Inside/Outside -->
+                        <CheckBox IsChecked="{Binding UseInsideOutside}" Margin="0,0,0,4"
+                                  Foreground="{StaticResource BrushTextPrimary}">
+                            <TextBlock Text="Inside/Outside by area"/>
+                        </CheckBox>
+                        <StackPanel Orientation="Horizontal" Margin="20,0,0,0"
+                                    Visibility="{Binding UseInsideOutside, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Threshold (m²):" VerticalAlignment="Center" Margin="0,0,6,0"
+                                       Foreground="{StaticResource BrushTextSecondary}"/>
+                            <TextBox Text="{Binding AreaThresholdSqm, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="60"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- ── Data grid ─────────────────────────────────────────── -->
+            <DockPanel Grid.Column="1">
+                <!-- Search bar -->
+                <TextBox DockPanel.Dock="Top" Margin="0,0,0,6"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="Search roofs…"/>
+
+                <!-- Select all + count -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,4">
+                    <CheckBox IsChecked="{Binding SelectAll}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="Select All" VerticalAlignment="Center"
+                               Foreground="{StaticResource BrushTextSecondary}" FontSize="11"/>
+                </StackPanel>
+
+                <DataGrid ItemsSource="{Binding RowsView}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          CanUserSortColumns="True"
+                          IsReadOnly="False"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          RowHeaderWidth="0"
+                          BorderThickness="1"
+                          BorderBrush="{StaticResource BrushSeparatorThin}">
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="✓" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="35"/>
+                        <DataGridTextColumn Header="Roof ID" Binding="{Binding RoofIdDisplay}" Width="80" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Roof Type" Binding="{Binding RoofType}" Width="*" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Area (m²)" Binding="{Binding AreaDisplay}" Width="80" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="SSL (mm)" Binding="{Binding SslDisplay}" Width="85" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Floor ID" Binding="{Binding FloorIdDisplay}" Width="75" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Floor Type" Binding="{Binding FloorType}" Width="120" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Floor Top (mm)" Binding="{Binding FloorTopDisplay}" Width="95" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Diff (mm)" Binding="{Binding DifferenceDisplay}" Width="75" IsReadOnly="True"/>
+                        <DataGridComboBoxColumn Header="Placement"
+                            ItemsSource="{Binding Source={StaticResource PlacementValues}}"
+                            SelectedItemBinding="{Binding Placement, UpdateSourceTrigger=PropertyChanged}"
+                            Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Grid>
+
+        <!-- ── Action bar ────────────────────────────────────────────── -->
+        <Border Grid.Row="2" Padding="12,8"
+                BorderBrush="{StaticResource BrushSeparatorThin}" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Analyse" Command="{Binding AnalyzeRoofsCommand}"
+                        Padding="16,6" Margin="0,0,8,0"
+                        Background="{StaticResource BrushSurfaceHeader}" Foreground="White"/>
+                <Button Content="Place Notes" Command="{Binding PlaceNotesCommand}"
+                        Padding="16,6" Margin="0,0,8,0"
+                        Background="{StaticResource BrushSurfaceHeader}" Foreground="White"/>
+                <Button Content="Copy Table" Command="{Binding CopyTableCommand}"
+                        Padding="16,6" Margin="0,0,8,0"/>
+                <Button Content="Close" Click="OnClose" Padding="16,6"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Status bar ────────────────────────────────────────────── -->
+        <Border Grid.Row="3" Background="{StaticResource BrushSurfaceCard}" Padding="12,6">
+            <TextBlock Text="{Binding SummaryText}"
+                       Foreground="{StaticResource BrushTextSecondary}" FontSize="11"/>
+        </Border>
+    </Grid>
+</Window>
