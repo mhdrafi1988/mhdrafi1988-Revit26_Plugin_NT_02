@@ -274,6 +274,18 @@ namespace Revit26_Plugin_Revised.Menu.Ribbon
             planViewIslandSplitter.LargeImage = ImageUtils.Load(Icons + "DetailLineIntersect_32.png");
             planViewPanel.AddItem(planViewIslandSplitter);
 
+            // Roof SSL Note — places text notes on roofs showing SSL from survey point.
+            var roofSSLNote = new PushButtonData("Btn_RoofSSLNote_V001", "Roof SSL\nNote",
+                assemblyPath, "Revit26_Plugin_Revised.RoofSSLNote.V001.Commands.RoofSSLNoteCommand")
+            {
+                Image = ImageUtils.Load(Icons + "RoofTag_16.png"),
+                LargeImage = ImageUtils.Load(Icons + "RoofTag_16.png"),
+                ToolTip = Revit26_Plugin_Revised.Shared.Services.ToolCatalog.RoofSSLNote.Tip(
+                    "Select roofs in a plan view, analyse their SSL (bottom elevation from survey point), " +
+                    "find the floor below each, and place text notes with optional TOS/FFL lines.")
+            };
+            planViewPanel.AddItem(roofSSLNote);
+
             // Compare
             RibbonPanel comparePanel = app.CreateRibbonPanel(tabName, "Roof Compare");
 
