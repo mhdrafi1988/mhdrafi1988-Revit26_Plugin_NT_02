@@ -195,6 +195,12 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
         /// <summary>Make each title line as long as its view is wide.</summary>
         [ObservableProperty] private bool titleLineMatchesWidth;
 
+        /// <summary>Make each title line as long as the title text, plus an offset.</summary>
+        [ObservableProperty] private bool titleLineMatchesText;
+
+        /// <summary>Extra length added after the text when <see cref="TitleLineMatchesText"/> is on, in sheet mm.</summary>
+        [ObservableProperty] private double titleLineTextOffsetMm;
+
         /// <summary>Line up the titles of a row on one baseline (needs the standard position).</summary>
         [ObservableProperty] private bool titleAlignBaselines;
 
@@ -204,20 +210,37 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
             get
             {
                 int on = (TitlesInFootprint ? 1 : 0) + (TitleStandardOffset ? 1 : 0)
-                         + (TitleLineMatchesWidth ? 1 : 0) + (TitleAlignBaselines && TitleStandardOffset ? 1 : 0);
+                         + (TitleLineMatchesWidth ? 1 : 0) + (TitleLineMatchesText ? 1 : 0)
+                         + (TitleAlignBaselines && TitleStandardOffset ? 1 : 0);
                 return on == 0 ? "Off" : $"{on} on";
             }
         }
 
         partial void OnTitlesInFootprintChanged(bool value) => OnPropertyChanged(nameof(TitleSummary));
         partial void OnTitleStandardOffsetChanged(bool value) => OnPropertyChanged(nameof(TitleSummary));
-        partial void OnTitleLineMatchesWidthChanged(bool value) => OnPropertyChanged(nameof(TitleSummary));
+        partial void OnTitleLineMatchesWidthChanged(bool value)
+        {
+            if (value) TitleLineMatchesText = false;
+            OnPropertyChanged(nameof(TitleSummary));
+        }
+        partial void OnTitleLineMatchesTextChanged(bool value)
+        {
+            if (value) TitleLineMatchesWidth = false;
+            OnPropertyChanged(nameof(TitleSummary));
+        }
         partial void OnTitleAlignBaselinesChanged(bool value) => OnPropertyChanged(nameof(TitleSummary));
 
         partial void OnTitleGapMmChanged(double value)
         {
             if (double.IsNaN(value) || value < 0) TitleGapMm = 0;
             else if (value > 50) TitleGapMm = 50;
+        }
+
+        partial void OnTitleLineTextOffsetMmChanged(double value)
+        {
+            if (double.IsNaN(value)) TitleLineTextOffsetMm = 0;
+            else if (value < -50) TitleLineTextOffsetMm = -50;
+            else if (value > 200) TitleLineTextOffsetMm = 200;
         }
 
         /// <summary>The view-title options as one settings object (for packing, Run and saving).</summary>
@@ -227,6 +250,8 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
             StandardOffset = TitleStandardOffset,
             GapBelowMm = TitleGapMm,
             LineMatchesWidth = TitleLineMatchesWidth,
+            LineMatchesText = TitleLineMatchesText,
+            LineTextOffsetMm = TitleLineTextOffsetMm,
             AlignRowBaselines = TitleAlignBaselines
         };
 
@@ -537,6 +562,8 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
             TitleStandardOffset = titles.StandardOffset;
             TitleGapMm = titles.GapBelowMm;
             TitleLineMatchesWidth = titles.LineMatchesWidth;
+            TitleLineMatchesText = titles.LineMatchesText;
+            TitleLineTextOffsetMm = titles.LineTextOffsetMm;
             TitleAlignBaselines = titles.AlignRowBaselines;
 
             EnablePriorityGroups = saved.EnablePriorityGroups;
@@ -688,7 +715,7 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
             nameof(RowAlignment), nameof(WithinColumnAlign), nameof(LeftoverGroupMode), nameof(EnablePriorityGroups),
             nameof(ViewOrderMode),
             nameof(TitlesInFootprint), nameof(TitleStandardOffset), nameof(TitleGapMm), nameof(TitleLineMatchesWidth),
-            nameof(TitleAlignBaselines)
+            nameof(TitleLineMatchesText), nameof(TitleLineTextOffsetMm), nameof(TitleAlignBaselines)
         };
 
         /// <inheritdoc/>

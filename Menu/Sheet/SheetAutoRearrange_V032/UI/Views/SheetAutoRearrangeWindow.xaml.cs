@@ -123,6 +123,8 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.Views
                 case nameof(SheetAutoRearrangeViewModel.TitleStandardOffset):
                 case nameof(SheetAutoRearrangeViewModel.TitleGapMm):
                 case nameof(SheetAutoRearrangeViewModel.TitleLineMatchesWidth):
+                case nameof(SheetAutoRearrangeViewModel.TitleLineMatchesText):
+                case nameof(SheetAutoRearrangeViewModel.TitleLineTextOffsetMm):
                 case nameof(SheetAutoRearrangeViewModel.TitleAlignBaselines):
                     UpdatePreview();
                     break;

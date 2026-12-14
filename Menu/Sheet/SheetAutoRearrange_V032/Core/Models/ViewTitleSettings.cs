@@ -20,6 +20,12 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Models
         /// <summary>Make each title's extension line as long as its view is wide.</summary>
         public bool LineMatchesWidth { get; set; }
 
+        /// <summary>Make each title's extension line as long as its title text, plus <see cref="LineTextOffsetMm"/>.</summary>
+        public bool LineMatchesText { get; set; }
+
+        /// <summary>Extra length added after the text when <see cref="LineMatchesText"/> is on, in sheet mm.</summary>
+        public double LineTextOffsetMm { get; set; }
+
         /// <summary>
         /// Titles in one row sit on one line: views in a row are bottom-aligned, and every
         /// footprint gets the same title band height. Needs <see cref="StandardOffset"/>.
@@ -27,7 +33,7 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Models
         public bool AlignRowBaselines { get; set; }
 
         /// <summary>True when at least one option changes the title or the footprint.</summary>
-        public bool AnyOn => IncludeInFootprint || StandardOffset || LineMatchesWidth || AlignRowBaselines;
+        public bool AnyOn => IncludeInFootprint || StandardOffset || LineMatchesWidth || LineMatchesText || AlignRowBaselines;
 
         /// <summary>Baseline alignment only works on top of the standard offset.</summary>
         public bool BaselinesActive => AlignRowBaselines && StandardOffset;
