@@ -188,6 +188,91 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.Core.Engine
             return summary;
         }
 
+        /// <summary>
+        /// Places reference sections for roof openings, sized to the opening's bounding box plus a margin.
+        /// </summary>
+        public RunSummary RunOpenings(
+            IReadOnlyList<RoofOpeningRow> openingRows,
+            ElementId activeViewId,
+            ElementId sectionTypeId,
+            double marginFeet)
+        {
+            var summary = new RunSummary();
+            var selected = openingRows.Where(r => r.IsSelected && r.MappedDraftingView != null).ToList();
+
+            if (selected.Count == 0)
+            {
+                Log(LogLevel.Warning, "No roof openings with mapped drafting views — nothing to place.");
+                return summary;
+            }
+
+            int total = selected.Count, current = 0;
+            Log(LogLevel.Info, $"Roof openings · {total} opening(s) to place.");
+
+            using (var tx = new Transaction(_hostDoc, "Place Opening Reference Sections"))
+            {
+                tx.Start();
+
+                foreach (var row in selected)
+                {
+                    current++;
+                    ProgressChanged?.Invoke(current, total);
+                    ToolCancellation.CheckCurrent();
+
+                    var mappedView = row.MappedDraftingView.RevitView;
+                    if (mappedView == null || !mappedView.IsValidObject)
+                    {
+                        summary.SkippedCount++;
+                        Log(LogLevel.Warning, $"Skip opening · {row.RoofTypeName} · mapped view no longer exists.");
+                        continue;
+                    }
+
+                    // Centre of the opening in plan (XY), looking down (negative Z).
+                    XYZ centre = row.CentreFeet;
+                    if (centre == null)
+                    {
+                        summary.SkippedCount++;
+                        Log(LogLevel.Warning, $"Skip opening · {row.RoofTypeName} · no centre point.");
+                        continue;
+                    }
+
+                    // Section length = bbox width (or diameter) + 2 × margin, in feet.
+                    double widthFeet = row.BBoxWidthMm / 304.8;
+                    double sectionLength = widthFeet + 2 * marginFeet;
+
+                    // Place along X axis by default.
+                    XYZ direction = XYZ.BasisX;
+                    XYZ head = centre - direction * (sectionLength / 2);
+                    XYZ tail = centre + direction * (sectionLength / 2);
+
+                    using (var sub = new SubTransaction(_hostDoc))
+                    {
+                        sub.Start();
+                        var result = _placementService.PlaceReferenceSection(
+                            activeViewId, head, direction,
+                            mappedView.Id, sectionTypeId, sectionLength);
+
+                        if (result.Success && sub.Commit() == TransactionStatus.Committed)
+                        {
+                            summary.PlacedCount++;
+                            Log(LogLevel.Success, $"Placed opening · {row.RoofTypeName} · {row.OpeningType} · {row.SizeDisplay} → {row.MappedDraftingView.Name}");
+                        }
+                        else
+                        {
+                            if (sub.GetStatus() == TransactionStatus.Started) sub.RollBack();
+                            summary.FailedCount++;
+                            Log(LogLevel.Error, $"Failed opening · {row.RoofTypeName} · {result.Message ?? "sub-transaction not committed"}");
+                        }
+                    }
+                }
+
+                tx.Commit();
+            }
+
+            Log(LogLevel.Info, $"Openings complete — {summary.PlacedCount} placed | {summary.SkippedCount} skipped | {summary.FailedCount} failed.");
+            return summary;
+        }
+
         private void Log(LogLevel level, string message) => LogEmitted?.Invoke(new LogEntry(level, message));
     }
 }

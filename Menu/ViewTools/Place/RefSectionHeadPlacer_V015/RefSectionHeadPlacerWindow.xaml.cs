@@ -35,6 +35,9 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.Views
                 _viewModel.CloseRequested -= Close;
                 _viewModel.Dispose();
             };
+
+            // V16: lazy-load roof openings after the window renders.
+            Loaded += (s, e) => _viewModel.StartLazyOpeningScan();
         }
 
         /// <summary>
@@ -138,9 +141,46 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.Views
 
         private void MappingCombo_LostKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
         {
-            // Focus moving INTO the drop-down popup still counts as "within" â€”
+            // Focus moving INTO the drop-down popup still counts as “within” â€”
             // only revert when keyboard focus has fully left the ComboBox.
             if (sender is System.Windows.Controls.ComboBox { IsKeyboardFocusWithin: false, DataContext: CategoryMappingRow row })
+                row.RevertSearchTextToPick();
+        }
+
+        // ── Grid 4 opening combo handlers (same pattern as Grid 3) ──
+
+        private void OpeningCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (sender is not System.Windows.Controls.ComboBox { SelectedItem: DraftingViewOption option, DataContext: RoofOpeningRow row })
+                return;
+            row.SelectDraftingView(option);
+        }
+
+        private void OpeningCombo_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.ComboBox combo &&
+                combo.IsKeyboardFocusWithin && !combo.IsDropDownOpen)
+                combo.IsDropDownOpen = true;
+        }
+
+        private void OpeningCombo_DropDownOpened(object sender, System.EventArgs e)
+        {
+            if (sender is not System.Windows.Controls.ComboBox { DataContext: RoofOpeningRow row } combo)
+                return;
+            row.ShowFullList();
+            if (row.MappedDraftingView != null && !row.MappedDraftingView.Equals(combo.SelectedItem))
+                combo.SelectedItem = row.MappedDraftingView;
+        }
+
+        private void OpeningCombo_Dismissed(object sender, System.EventArgs e)
+        {
+            if (sender is System.Windows.Controls.ComboBox { DataContext: RoofOpeningRow row })
+                row.RevertSearchTextToPick();
+        }
+
+        private void OpeningCombo_LostKeyboardFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.ComboBox { IsKeyboardFocusWithin: false, DataContext: RoofOpeningRow row })
                 row.RevertSearchTextToPick();
         }
     }

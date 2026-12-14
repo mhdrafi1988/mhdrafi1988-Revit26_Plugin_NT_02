@@ -31,6 +31,10 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.Infrastructure.Extern
             /// <summary>Head-&gt;tail marker length, Revit internal units (feet). Converted
             /// from the user's mm input in the ViewModel before the request is raised.</summary>
             public double TailLengthFeet { get; set; }
+            /// <summary>Roof opening rows with per-row drafting view mapping (v16).</summary>
+            public IReadOnlyList<RoofOpeningRow> OpeningRows { get; set; }
+            /// <summary>Margin around opening bounding box, Revit internal units (feet).</summary>
+            public double MarginFeet { get; set; }
         }
 
         public RequestArgs PendingRequest { get; set; }
@@ -77,6 +81,17 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.Infrastructure.Extern
                 var summary = engine.Run(
                     request.SelectedTypes, request.Mappings, activeView.Id,
                     request.SectionViewFamilyTypeId, request.TailLengthFeet);
+
+                // V16: place reference sections for roof openings (bbox + margin)
+                if (request.OpeningRows != null && request.OpeningRows.Count > 0)
+                {
+                    var openingSummary = engine.RunOpenings(
+                        request.OpeningRows, activeView.Id,
+                        request.SectionViewFamilyTypeId, request.MarginFeet);
+                    summary.PlacedCount += openingSummary.PlacedCount;
+                    summary.SkippedCount += openingSummary.SkippedCount;
+                    summary.FailedCount += openingSummary.FailedCount;
+                }
 
                 RunCompleted?.Invoke(summary);
             }
