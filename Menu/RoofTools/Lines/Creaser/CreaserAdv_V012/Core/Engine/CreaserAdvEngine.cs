@@ -128,7 +128,8 @@ namespace Revit26_Plugin_Revised.CreaserAdv.V012.Core.Engine
 
             // ── 3. Project to the plan view ───────────────────────────────────
             ToolCancellation.CheckCurrent();
-            log.Section($"Step 4/{TotalSteps} — Project to plan view '{planView.Name}' (Z = {planView.Origin.Z * FtToMm:F0} mm)");
+            double projZ = planView.GenLevel?.ProjectElevation ?? planView.Origin.Z;
+            log.Section($"Step 4/{TotalSteps} — Project to plan view '{planView.Name}' (Z = {projZ * FtToMm:F0} mm)");
             (creaseCurves, IList<Line> creaseLines2d) = ProjectToPlanView(doc, log, creaseCurves, planView, "crease");
 
             IList<Line> boundaryLines2d;
@@ -272,10 +273,9 @@ namespace Revit26_Plugin_Revised.CreaserAdv.V012.Core.Engine
             ViewPlan view,
             string label)
         {
-            // Use the view's actual plane Z, not the level elevation — a cut-plane
-            // offset can place the view plane above the level, and NewFamilyInstance
-            // rejects lines that are not coplanar with the view.
-            double viewZ = view.Origin.Z;
+            // NewFamilyInstance requires lines at the view's level elevation.
+            // ViewPlan.Origin.Z is always 0 and not the sketch-plane Z.
+            double viewZ = view.GenLevel?.ProjectElevation ?? view.Origin.Z;
             double tol = doc.Application.ShortCurveTolerance;
             var keptCurves = new List<Curve>();
             var keptLines = new List<Line>();
