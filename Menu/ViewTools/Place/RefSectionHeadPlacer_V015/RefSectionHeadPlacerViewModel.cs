@@ -211,8 +211,50 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.ViewModels
 
         partial void OnCategoryMappingFilterChanged(string value) => ApplyCategoryMappingFilter();
 
+        // ── V016: Source Sheets (drives per-opening drafting view dropdowns) ──
+        public ObservableCollection<SheetRow> Sheets { get; } = new();
+        public string SheetSelectionSummary =>
+            $”{Sheets.Count(s => s.IsSelected)} of {Sheets.Count} selected”;
+
+        // ── V016: Roof Openings ──
+        private List<RoofOpeningRow> _allRoofOpeningRows = new();
+        public ObservableCollection<RoofOpeningRow> RoofOpenings { get; } = new();
+
+        [ObservableProperty]
+        private string roofOpeningFilter = string.Empty;
+
+        partial void OnRoofOpeningFilterChanged(string value) => ApplyRoofOpeningFilter();
+
+        private List<DraftingViewOption> _sheetDraftingViews = new();
+
+        private readonly Dictionary<(long RoofId, long OpeningId), DraftingViewOption>
+            _openingPickMemory = new();
+
+        private const double DefaultMarginMm = 200.0;
+
+        [ObservableProperty]
+        private string marginMmText = DefaultMarginMm.ToString(“F0”);
+
+        public double MarginMm =>
+            double.TryParse(MarginMmText, out var v) && v >= 0 ? v : DefaultMarginMm;
+
+        [ObservableProperty]
+        private bool isOpeningScanRunning;
+
+        public string OpeningSummary
+        {
+            get
+            {
+                var total = _allRoofOpeningRows.Count;
+                var roofs = _allRoofOpeningRows.Select(r => r.RoofId.Value).Distinct().Count();
+                var mapped = _allRoofOpeningRows.Count(r => r.IsSelected && r.MappedDraftingView != null);
+                return $”{total} openings in {roofs} roofs — {mapped} mapped”;
+            }
+        }
+
         // â”€â”€ Metrics â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         [ObservableProperty] private int elementCount;
+        [ObservableProperty] private int openingCount;
         [ObservableProperty] private int mappedCount;
         [ObservableProperty] private int placedCount;
         [ObservableProperty] private int skippedCount;
@@ -289,6 +331,51 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.ViewModels
             // (element types + mapping) are populated before the window is shown,
             // not only after the user touches a checkbox.
             RefreshElementTypes();
+
+            // V016: load sheets (lightweight), defer opening scan to after window shows
+            foreach (var sheet in _collectorService.LoadSheets())
+            {
+                sheet.PropertyChanged += OnSheetRowChanged;
+                Sheets.Add(sheet);
+            }
+        }
+
+        /// <summary>V016: call from code-behind after window is loaded (Loaded event)
+        /// to scan roof openings without blocking launch.</summary>
+        public void StartLazyOpeningScan()
+        {
+            IsOpeningScanRunning = true;
+            Log(LogLevel.Info, "Opening scan started (lazy) — detecting roof openings…");
+
+            // Run on the dispatcher with background priority so the window renders first
+            _uiDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,
+                new Action(() =>
+                {
+                    try
+                    {
+                        _allRoofOpeningRows = _collectorService.CollectRoofOpenings();
+                        OpeningCount = _allRoofOpeningRows.Count;
+                        RefreshSheetDraftingViews();
+                        ApplyRoofOpeningFilter();
+
+                        var roofCount = _allRoofOpeningRows.Select(r => r.RoofId.Value).Distinct().Count();
+                        var circular = _allRoofOpeningRows.Count(r => r.Shape == "Circular");
+                        var rect = _allRoofOpeningRows.Count(r => r.Shape == "Rectangular");
+                        Log(LogLevel.Info,
+                            $"Opening scan complete · {_allRoofOpeningRows.Count} opening(s) found in {roofCount} roof(s) · " +
+                            $"{circular} circular, {rect} rectangular.");
+
+                        OnPropertyChanged(nameof(OpeningSummary));
+                    }
+                    catch (Exception ex)
+                    {
+                        Log(LogLevel.Error, $"Opening scan failed: {ex.Message}");
+                    }
+                    finally
+                    {
+                        IsOpeningScanRunning = false;
+                    }
+                }));
         }
 
         partial void OnPlanViewFilterChanged(string value) => ApplyPlanViewFilter();
@@ -666,7 +753,93 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.ViewModels
         }
 
         private void RecomputeMappedCount()
-            => MappedCount = _allCategoryMappingRows.Count(m => m.IsSelected && m.MappedDraftingView != null);
+        {
+            MappedCount = _allCategoryMappingRows.Count(m => m.IsSelected && m.MappedDraftingView != null)
+                        + _allRoofOpeningRows.Count(r => r.IsSelected && r.MappedDraftingView != null);
+        }
+
+        // ── V016: Sheet / Opening commands ──────────────────────────
+        private void OnSheetRowChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(SheetRow.IsSelected))
+            {
+                OnPropertyChanged(nameof(SheetSelectionSummary));
+                RefreshSheetDraftingViews();
+            }
+        }
+
+        [RelayCommand]
+        private void SelectAllSheets()
+        {
+            foreach (var s in Sheets) s.IsSelected = true;
+        }
+
+        [RelayCommand]
+        private void ClearSheets()
+        {
+            foreach (var s in Sheets) s.IsSelected = false;
+        }
+
+        /// <summary>Rebuilds the drafting view list from selected sheets, then pushes
+        /// it to every opening row's dropdown.</summary>
+        private void RefreshSheetDraftingViews()
+        {
+            var selected = Sheets.Where(s => s.IsSelected).ToList();
+            _sheetDraftingViews = selected.Count > 0
+                ? _collectorService.GetDraftingViewsOnSheets(selected)
+                : new List<DraftingViewOption>();
+
+            Log(LogLevel.Info,
+                $”Source sheets: {selected.Count} selected · {_sheetDraftingViews.Count} drafting view(s) available.”);
+
+            foreach (var row in _allRoofOpeningRows)
+                row.SetAvailableDraftingViews(_sheetDraftingViews);
+
+            OnPropertyChanged(nameof(OpeningSummary));
+            RecomputeMappedCount();
+        }
+
+        private void ApplyRoofOpeningFilter()
+        {
+            foreach (var row in RoofOpenings) row.PropertyChanged -= OnOpeningRowChanged;
+            RoofOpenings.Clear();
+            var filter = RoofOpeningFilter?.Trim() ?? string.Empty;
+            foreach (var row in _allRoofOpeningRows)
+            {
+                if (filter.Length == 0 ||
+                    row.RoofTypeName.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    row.OpeningType.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    row.Shape.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    row.PropertyChanged += OnOpeningRowChanged;
+                    RoofOpenings.Add(row);
+                }
+            }
+        }
+
+        [RelayCommand]
+        private void SelectAllOpenings()
+        {
+            foreach (var row in RoofOpenings) row.IsSelected = true;
+            RecomputeMappedCount();
+        }
+
+        [RelayCommand]
+        private void ClearOpenings()
+        {
+            foreach (var row in RoofOpenings) row.IsSelected = false;
+            RecomputeMappedCount();
+        }
+
+        private void OnOpeningRowChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(RoofOpeningRow.MappedDraftingView) ||
+                e.PropertyName == nameof(RoofOpeningRow.IsSelected))
+            {
+                OnPropertyChanged(nameof(OpeningSummary));
+                RecomputeMappedCount();
+            }
+        }
 
         // â”€â”€ Log commands (Copy Selected is in code-behind, per convention) â”€â”€
         [RelayCommand]
@@ -724,12 +897,18 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.ViewModels
             PlacedCount = 0; SkippedCount = 0; ProgressPercent = 0;
             ProgressStatusText = "Startingâ€¦";
 
+            var selectedOpenings = RoofOpenings.Where(o => o.IsSelected && o.MappedDraftingView != null).ToList();
+            if (selectedOpenings.Count > 0)
+                Log(LogLevel.Info, $"Roof openings · {selectedOpenings.Count} opening(s) with mapped views, margin {MarginMm:F0}mm.");
+
             _eventHandler.PendingRequest = new PlaceSectionsEventHandler.RequestArgs
             {
                 SelectedTypes = selectedTypes,
                 Mappings = _allCategoryMappingRows.ToList(),
                 SectionViewFamilyTypeId = SelectedSectionType?.Id ?? ElementId.InvalidElementId,
-                TailLengthFeet = TailLengthMm / MmPerFoot
+                TailLengthFeet = TailLengthMm / MmPerFoot,
+                OpeningRows = selectedOpenings,
+                MarginFeet = MarginMm / MmPerFoot
             };
             _externalEvent.Raise();
         }
@@ -794,6 +973,8 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.ViewModels
             foreach (var row in _allCategoryMappingRows) row.PropertyChanged -= OnMappingRowChanged;
             foreach (var opt in _allPlanTypeOptions) opt.PropertyChanged -= OnPlanTypeOptionChanged;
             foreach (var opt in _allRoofTypeOptions) opt.PropertyChanged -= OnRoofTypeOptionChanged;
+            foreach (var row in Sheets) row.PropertyChanged -= OnSheetRowChanged;
+            foreach (var row in RoofOpenings) row.PropertyChanged -= OnOpeningRowChanged;
 
             if (_bufferDebounce != null)
             {

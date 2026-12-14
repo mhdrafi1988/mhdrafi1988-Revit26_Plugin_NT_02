@@ -196,6 +196,7 @@ Changes vs V014 (layout only):
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <Border Grid.Column="0" Style="{StaticResource MetricCard}" Padding="10,8" Margin="0,0,4,0">
@@ -206,17 +207,23 @@ Changes vs V014 (layout only):
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource MetricCard}" Padding="10,8" Margin="4,0,4,0">
                     <StackPanel>
+                        <TextBlock Text="Openings" Style="{StaticResource MetricLabel}"/>
+                        <TextBlock Text="{Binding OpeningCount}" Style="{StaticResource MetricNumber}"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource MetricCard}" Padding="10,8" Margin="4,0,4,0">
+                    <StackPanel>
                         <TextBlock Text="Mapped" Style="{StaticResource MetricLabel}"/>
                         <TextBlock Text="{Binding MappedCount}" Style="{StaticResource MetricNumberAccent}"/>
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="2" Style="{StaticResource MetricCard}" Padding="10,8" Margin="4,0,4,0">
+                <Border Grid.Column="3" Style="{StaticResource MetricCard}" Padding="10,8" Margin="4,0,4,0">
                     <StackPanel>
                         <TextBlock Text="Placed" Style="{StaticResource MetricLabel}"/>
                         <TextBlock Text="{Binding PlacedCount}" Style="{StaticResource MetricNumberSuccess}"/>
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="3" Style="{StaticResource MetricCard}" Padding="10,8" Margin="4,0,0,0">
+                <Border Grid.Column="4" Style="{StaticResource MetricCard}" Padding="10,8" Margin="4,0,0,0">
                     <StackPanel>
                         <TextBlock Text="Skipped" Style="{StaticResource MetricLabel}"/>
                         <TextBlock Text="{Binding SkippedCount}" Style="{StaticResource MetricNumberWarning}"/>
@@ -457,6 +464,44 @@ Changes vs V014 (layout only):
                                     </DataGrid>
                                 </StackPanel>
                             </GroupBox>
+
+                            <!-- ── Source Sheets (v16) ── -->
+                            <GroupBox Style="{StaticResource CardGroupBox}">
+                                <GroupBox.Header>
+                                    <Grid Margin="0,0,12,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Source Sheets" Style="{StaticResource CardHeaderText}"/>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource CardMetaText}"
+                                                   Text="{Binding SheetSelectionSummary}"/>
+                                    </Grid>
+                                </GroupBox.Header>
+
+                                <StackPanel Margin="12,4,12,10">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <Button Content="Select all" Style="{StaticResource SmallSecondaryButton}"
+                                                Command="{Binding SelectAllSheetsCommand}" Margin="0,0,6,0"/>
+                                        <Button Content="Clear" Style="{StaticResource SmallSecondaryButton}"
+                                                Command="{Binding ClearSheetsCommand}"/>
+                                    </StackPanel>
+
+                                    <DataGrid shell:ShellBehaviors.MaxHeightRatio="0.15" shell:ShellBehaviors.ForwardMouseWheel="True" MinHeight="80" x:Name="GridSheets" Style="{StaticResource CompactDataGrid}"
+                                              ColumnHeaderStyle="{StaticResource CompactDataGridColumnHeader}"
+                                              CellStyle="{StaticResource CompactDataGridCell}"
+                                              ItemsSource="{Binding Sheets}" AutoGenerateColumns="False"
+                                              VirtualizingPanel.IsVirtualizing="True"
+                                              VirtualizingPanel.VirtualizationMode="Recycling"
+                                              CanUserAddRows="False" HeadersVisibility="Column">
+                                        <DataGrid.Columns>
+                                            <DataGridCheckBoxColumn Binding="{Binding IsSelected}" Width="34"/>
+                                            <DataGridTextColumn Header="Number" Binding="{Binding SheetNumber}" Width="70"/>
+                                            <DataGridTextColumn Header="Name" Binding="{Binding SheetName}" Width="*"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </GroupBox>
                         </StackPanel>
 
                     <!-- ── Vertical divider between panels ── -->
@@ -625,6 +670,86 @@ Changes vs V014 (layout only):
                                             </DataGridTemplateColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
+                                </StackPanel>
+                            </GroupBox>
+
+                            <!-- ── 4 · Roof Openings (v16) ── -->
+                            <GroupBox Style="{StaticResource CardGroupBox}">
+                                <GroupBox.Header>
+                                    <Grid Margin="0,0,12,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="4 · Roof Openings" Style="{StaticResource CardHeaderText}"/>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource CardMetaText}" Text="{Binding OpeningSummary}"/>
+                                    </Grid>
+                                </GroupBox.Header>
+
+                                <StackPanel Margin="12,4,12,10">
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Style="{StaticResource CompactTextInput}" MaxLength="10"
+                                                 Text="{Binding RoofOpeningFilter, UpdateSourceTrigger=PropertyChanged}"
+                                                 Tag="Filter openings…"/>
+                                        <Button Grid.Column="1" Content="Select all" Style="{StaticResource SmallSecondaryButton}"
+                                                Command="{Binding SelectAllOpeningsCommand}" Margin="6,0,0,0"/>
+                                        <Button Grid.Column="2" Content="Clear" Style="{StaticResource SmallSecondaryButton}"
+                                                Command="{Binding ClearOpeningsCommand}" Margin="6,0,0,0"/>
+                                    </Grid>
+
+                                    <!-- Scanning indicator -->
+                                    <TextBlock Text="Scanning roof openings…" FontSize="10.5" FontStyle="Italic"
+                                               Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,4"
+                                               Visibility="{Binding IsOpeningScanRunning, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                                    <DataGrid shell:ShellBehaviors.MaxHeightRatio="0.30" shell:ShellBehaviors.ForwardMouseWheel="True" MinHeight="120" x:Name="GridOpenings" Style="{StaticResource CompactDataGrid}"
+                                              ColumnHeaderStyle="{StaticResource CompactDataGridColumnHeader}"
+                                              CellStyle="{StaticResource CompactDataGridCell}"
+                                              ItemsSource="{Binding RoofOpenings}" AutoGenerateColumns="False"
+                                              CanUserSortColumns="True"
+                                              VirtualizingPanel.IsVirtualizing="True"
+                                              VirtualizingPanel.VirtualizationMode="Standard"
+                                              CanUserAddRows="False" HeadersVisibility="Column">
+                                        <DataGrid.Columns>
+                                            <DataGridCheckBoxColumn Binding="{Binding IsSelected}" Width="34" CanUserSort="False"/>
+                                            <DataGridTextColumn Header="Roof" Binding="{Binding RoofTypeName}" Width="*" SortMemberPath="RoofTypeName"/>
+                                            <DataGridTextColumn Header="Opening" Binding="{Binding OpeningType}" Width="80" SortMemberPath="OpeningType"/>
+                                            <DataGridTextColumn Header="Shape" Binding="{Binding Shape}" Width="70" SortMemberPath="Shape"/>
+                                            <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="90" SortMemberPath="SizeDisplay"/>
+                                            <DataGridTemplateColumn Header="Drafting View" Width="150" SortMemberPath="MappedDraftingViewDisplay">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox Style="{StaticResource MappingSearchComboBox}"
+                                                                  ItemsSource="{Binding FilteredDraftingViews}"
+                                                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                                                  MaxDropDownHeight="180" Width="150"
+                                                                  HorizontalAlignment="Stretch" Margin="2"
+                                                                  SelectionChanged="OpeningCombo_SelectionChanged"
+                                                                  TextBoxBase.TextChanged="OpeningCombo_TextChanged"
+                                                                  DropDownOpened="OpeningCombo_DropDownOpened"
+                                                                  DropDownClosed="OpeningCombo_Dismissed"
+                                                                  LostKeyboardFocus="OpeningCombo_LostKeyboardFocus"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+
+                                    <!-- Margin input -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <TextBlock Text="Margin" Style="{StaticResource CompactFieldLabel}"
+                                                   VerticalAlignment="Center" Width="60"/>
+                                        <TextBox Style="{StaticResource CompactTextInput}" Width="60" MaxLength="10"
+                                                 HorizontalAlignment="Left"
+                                                 Text="{Binding MarginMm, UpdateSourceTrigger=PropertyChanged, StringFormat=F0}"/>
+                                        <TextBlock Text="mm" Style="{StaticResource UnitLabel}" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                 </StackPanel>
                             </GroupBox>
 

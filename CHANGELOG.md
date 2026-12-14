@@ -9,6 +9,16 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.20.0] — 2026-12-14
+
+### Added
+- **Reference Section Head Placer (16.0.0)** — Roof Opening Detection feature: detects all roof
+  openings (Opening elements on roofs and ShaftOpening elements intersecting roof bounding boxes),
+  lists each with size info (diameter, radius, bounding box dimensions). Per-opening drafting view
+  picker sourced from user-selected sheets. Places reference sections sized to opening bounding box
+  plus a configurable margin. Lazy-loaded at Background dispatcher priority so the window opens
+  instantly.
+
 ## [8.19.0] — 2026-12-12
 
 ### Added

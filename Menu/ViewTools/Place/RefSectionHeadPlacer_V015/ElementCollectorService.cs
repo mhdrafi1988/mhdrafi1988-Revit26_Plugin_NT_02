@@ -258,6 +258,166 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.Core.Services
             point.Y >= min.Y && point.Y <= max.Y &&
             point.Z >= min.Z && point.Z <= max.Z;
 
+        // ── V016: Roof opening detection + sheet-based drafting views ──
+
+        /// <summary>Loads all sheets in the host document for the Source Sheets selector.</summary>
+        public List<SheetRow> LoadSheets()
+        {
+            return new FilteredElementCollector(_hostDoc)
+                .OfClass(typeof(ViewSheet))
+                .Cast<ViewSheet>()
+                .Where(s => !s.IsPlaceholder)
+                .OrderBy(s => s.SheetNumber)
+                .Select(s => new SheetRow(s))
+                .ToList();
+        }
+
+        /// <summary>Returns drafting views that are placed (via viewports) on the given sheets.</summary>
+        public List<DraftingViewOption> GetDraftingViewsOnSheets(IEnumerable<SheetRow> selectedSheets)
+        {
+            var viewIds = new HashSet<ElementId>();
+            foreach (var sheet in selectedSheets)
+            {
+                var vps = sheet.RevitSheet.GetAllViewports();
+                foreach (var vpId in vps)
+                {
+                    var vp = _hostDoc.GetElement(vpId) as Viewport;
+                    if (vp == null) continue;
+                    var view = _hostDoc.GetElement(vp.ViewId) as ViewDrafting;
+                    if (view != null && !view.IsTemplate)
+                        viewIds.Add(view.Id);
+                }
+            }
+
+            return viewIds
+                .Select(id => _hostDoc.GetElement(id) as ViewDrafting)
+                .Where(v => v != null)
+                .OrderBy(v => v.Name)
+                .Select(v => new DraftingViewOption(v))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Detects openings hosted on roof elements throughout the model.
+        /// Collects Opening elements (shaft openings, vertical openings, floor openings)
+        /// whose Host is a roof, plus standalone shaft openings intersecting roof bounding boxes.
+        /// Returns one <see cref="RoofOpeningRow"/> per detected opening.
+        /// </summary>
+        public List<RoofOpeningRow> CollectRoofOpenings()
+        {
+            var rows = new List<RoofOpeningRow>();
+
+            // All roofs in the model (not view-scoped — user asked for "all roof elements")
+            var allRoofs = new FilteredElementCollector(_hostDoc)
+                .OfCategory(BuiltInCategory.OST_Roofs)
+                .WhereElementIsNotElementType()
+                .ToDictionary(e => e.Id, e => e);
+
+            if (allRoofs.Count == 0) return rows;
+
+            // 1. Opening elements whose Host is a roof
+            var openingElements = new FilteredElementCollector(_hostDoc)
+                .OfClass(typeof(Opening))
+                .Cast<Opening>()
+                .ToList();
+
+            foreach (var opening in openingElements)
+            {
+                var hostId = opening.Host?.Id ?? ElementId.InvalidElementId;
+                if (hostId == ElementId.InvalidElementId || !allRoofs.ContainsKey(hostId))
+                    continue;
+
+                var roof = allRoofs[hostId];
+                var roofTypeName = GetTypeName(roof);
+                var openingType = ClassifyOpening(opening);
+                var bbox = opening.get_BoundingBox(null);
+                if (bbox == null) continue;
+
+                var isCircular = IsCircularOpening(opening);
+                var centre = (bbox.Min + bbox.Max) / 2.0;
+                var w = bbox.Max.X - bbox.Min.X;
+                var d = bbox.Max.Y - bbox.Min.Y;
+                var h = bbox.Max.Z - bbox.Min.Z;
+
+                rows.Add(new RoofOpeningRow(roofTypeName, openingType, isCircular,
+                    w, d, h, centre, hostId, opening.Id));
+            }
+
+            // 2. Shaft openings (GenericModel family instances in OST_ShaftOpening category)
+            //    that intersect any roof's bounding box
+            var shaftOpenings = new FilteredElementCollector(_hostDoc)
+                .OfCategory(BuiltInCategory.OST_ShaftOpening)
+                .WhereElementIsNotElementType()
+                .ToList();
+
+            foreach (var shaft in shaftOpenings)
+            {
+                var shaftBbox = shaft.get_BoundingBox(null);
+                if (shaftBbox == null) continue;
+
+                foreach (var kvp in allRoofs)
+                {
+                    var roofBbox = kvp.Value.get_BoundingBox(null);
+                    if (roofBbox == null) continue;
+
+                    if (!BBoxOverlapsXY(shaftBbox, roofBbox)) continue;
+
+                    // Check Z overlap (shaft passes through roof elevation)
+                    if (shaftBbox.Max.Z < roofBbox.Min.Z || shaftBbox.Min.Z > roofBbox.Max.Z)
+                        continue;
+
+                    var roofTypeName = GetTypeName(kvp.Value);
+                    var isCircular = IsCircularBBox(shaftBbox);
+                    var centre = (shaftBbox.Min + shaftBbox.Max) / 2.0;
+                    var w = shaftBbox.Max.X - shaftBbox.Min.X;
+                    var d = shaftBbox.Max.Y - shaftBbox.Min.Y;
+                    var h = shaftBbox.Max.Z - shaftBbox.Min.Z;
+
+                    rows.Add(new RoofOpeningRow(roofTypeName, "Shaft Opening", isCircular,
+                        w, d, h, centre, kvp.Key, shaft.Id));
+                    break; // one shaft counts once even if it hits multiple roofs
+                }
+            }
+
+            return rows.OrderBy(r => r.RoofTypeName).ThenBy(r => r.OpeningType).ToList();
+        }
+
+        private static string ClassifyOpening(Opening opening)
+        {
+            if (opening is ShaftOpening) return "Shaft Opening";
+            if (opening.IsRectBoundary) return "Vertical Opening";
+            return "Floor Opening";
+        }
+
+        private static bool IsCircularOpening(Opening opening)
+        {
+            try
+            {
+                var curves = opening.BoundaryCurves;
+                if (curves == null) return false;
+                foreach (Curve c in curves)
+                    if (c is Arc) return true;
+            }
+            catch { /* some openings don't expose boundary curves */ }
+
+            // Fall back to bounding box aspect ratio
+            var bbox = opening.get_BoundingBox(null);
+            return bbox != null && IsCircularBBox(bbox);
+        }
+
+        private static bool IsCircularBBox(BoundingBox bbox)
+        {
+            var w = bbox.Max.X - bbox.Min.X;
+            var d = bbox.Max.Y - bbox.Min.Y;
+            if (w < 0.01 || d < 0.01) return false;
+            var ratio = w / d;
+            return ratio > 0.9 && ratio < 1.1;
+        }
+
+        private static bool BBoxOverlapsXY(BoundingBox a, BoundingBox b) =>
+            a.Min.X <= b.Max.X && a.Max.X >= b.Min.X &&
+            a.Min.Y <= b.Max.Y && a.Max.Y >= b.Min.Y;
+
         /// <summary>
         /// V012 FIX: previously fell back to elem.Name when the type lookup came
         /// up empty. For a Wall INSTANCE, elem.Name is NOT a type name — it's
