@@ -9,6 +9,13 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.21.0] — 2026-12-14
+
+### Added
+- **Sheet Auto Rearrange (32.1.0)** — new "Title line as wide as the text" option on the Titles
+  tab. Sets each title's extension line to match the title text length, with a configurable offset
+  in mm. Mutually exclusive with "Title line as wide as the view".
+
 ## [8.20.0] — 2026-12-14
 
 ### Added
