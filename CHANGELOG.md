@@ -9,6 +9,14 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.22.0] — 2026-12-15
+
+### Changed
+- **Creaser Adv (12.2.0)** — ridge points now keep edges in all descent directions instead of
+  being excluded. When a crease point is a local Z maximum (ridge), detail items are placed from
+  that ridge going both ways down the slope. Previously ridge points were dropped entirely and no
+  creaser was placed there.
+
 ## [8.21.0] — 2026-12-14
 
 ### Added
