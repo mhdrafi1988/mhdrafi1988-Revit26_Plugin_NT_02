@@ -85,18 +85,38 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
             _placeTextNote1 = _settings.PlaceTextNote1;
             _textNote1 = _settings.TextNote1 ?? string.Empty;
             _textNote1Position = _settings.TextNote1Position;
+            _textNote1Mode = _settings.TextNote1Mode;
+            _textNote1GapMm = _settings.TextNote1GapMm;
             _placeTextNote2 = _settings.PlaceTextNote2;
             _textNote2 = _settings.TextNote2 ?? string.Empty;
             _textNote2Position = _settings.TextNote2Position;
+            _textNote2Mode = _settings.TextNote2Mode;
+            _textNote2GapMm = _settings.TextNote2GapMm;
             _placeTextNote3 = _settings.PlaceTextNote3;
             _textNote3 = _settings.TextNote3 ?? string.Empty;
             _textNote3Position = _settings.TextNote3Position;
+            _textNote3Mode = _settings.TextNote3Mode;
+            _textNote3GapMm = _settings.TextNote3GapMm;
+            _textNoteOutsideOffsetMm = _settings.TextNoteOutsideOffsetMm;
+            _textNoteLeaderStyleName = _settings.TextNoteLeaderStyleName ?? string.Empty;
             _placeFilledRegion1 = _settings.PlaceFilledRegion1;
             _filledRegionTypeName1 = _settings.FilledRegionTypeName1 ?? string.Empty;
+            _filledRegion1Mode = _settings.FilledRegion1Mode;
+            _filledRegion1GapMm = _settings.FilledRegion1GapMm;
+            _filledRegion1WidthMm = _settings.FilledRegion1WidthMm;
+            _filledRegion1HeightMm = _settings.FilledRegion1HeightMm;
             _placeFilledRegion2 = _settings.PlaceFilledRegion2;
             _filledRegionTypeName2 = _settings.FilledRegionTypeName2 ?? string.Empty;
+            _filledRegion2Mode = _settings.FilledRegion2Mode;
+            _filledRegion2GapMm = _settings.FilledRegion2GapMm;
+            _filledRegion2WidthMm = _settings.FilledRegion2WidthMm;
+            _filledRegion2HeightMm = _settings.FilledRegion2HeightMm;
             _placeFilledRegion3 = _settings.PlaceFilledRegion3;
             _filledRegionTypeName3 = _settings.FilledRegionTypeName3 ?? string.Empty;
+            _filledRegion3Mode = _settings.FilledRegion3Mode;
+            _filledRegion3GapMm = _settings.FilledRegion3GapMm;
+            _filledRegion3WidthMm = _settings.FilledRegion3WidthMm;
+            _filledRegion3HeightMm = _settings.FilledRegion3HeightMm;
             _sectionSource = (snapshot ?? new ModelSnapshot()).SectionSource;
 
             Apply(snapshot ?? new ModelSnapshot(), resetTicks: true);
@@ -300,6 +320,55 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
         /// <summary>The 9 positions a text note can be placed at.</summary>
         public IReadOnlyList<TextNotePosition> TextNotePositionOptions { get; } = (TextNotePosition[])System.Enum.GetValues(typeof(TextNotePosition));
 
+        /// <summary>Placement mode options for text notes.</summary>
+        public IReadOnlyList<TextNotePlacementMode> TextNoteModeOptions { get; } = (TextNotePlacementMode[])System.Enum.GetValues(typeof(TextNotePlacementMode));
+
+        /// <summary>Placement mode for text note 1.</summary>
+        [ObservableProperty]
+        private TextNotePlacementMode _textNote1Mode = TextNotePlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap (mm) for text note 1 distributed mode.</summary>
+        [ObservableProperty]
+        private double _textNote1GapMm = 200.0;
+
+        /// <summary>Placement mode for text note 2.</summary>
+        [ObservableProperty]
+        private TextNotePlacementMode _textNote2Mode = TextNotePlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap (mm) for text note 2 distributed mode.</summary>
+        [ObservableProperty]
+        private double _textNote2GapMm = 200.0;
+
+        /// <summary>Placement mode for text note 3.</summary>
+        [ObservableProperty]
+        private TextNotePlacementMode _textNote3Mode = TextNotePlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap (mm) for text note 3 distributed mode.</summary>
+        [ObservableProperty]
+        private double _textNote3GapMm = 200.0;
+
+        /// <summary>Horizontal offset (mm) from crop box right edge for Outside mode.</summary>
+        [ObservableProperty]
+        private double _textNoteOutsideOffsetMm = 50.0;
+
+        /// <summary>Leader line style name for Outside mode.</summary>
+        [ObservableProperty]
+        private string _textNoteLeaderStyleName = string.Empty;
+
+        /// <summary>Available line style names for leader lines (Outside mode).</summary>
+        public ObservableCollection<string> LeaderLineStyleOptions { get; } = new();
+
+        /// <summary>Available TextNoteType names in the project.</summary>
+        public ObservableCollection<string> TextNoteTypeOptions { get; } = new();
+
+        /// <summary>Selected TextNoteType name.</summary>
+        [ObservableProperty]
+        private string _textNoteTypeName = string.Empty;
+
+        /// <summary>Recently used TextNoteType names (tracked in settings).</summary>
+        [ObservableProperty]
+        private string _recentTextNoteTypeName = string.Empty;
+
         // ── V004: Individual filled regions ──────────────────────────────
 
         /// <summary>Place filled region 1.</summary>
@@ -328,6 +397,57 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
 
         /// <summary>Available FilledRegionType names in the project.</summary>
         public ObservableCollection<string> FilledRegionTypeOptions { get; } = new();
+
+        /// <summary>Placement mode options for filled regions.</summary>
+        public IReadOnlyList<FilledRegionPlacementMode> FilledRegionModeOptions { get; } = (FilledRegionPlacementMode[])System.Enum.GetValues(typeof(FilledRegionPlacementMode));
+
+        /// <summary>Placement mode for filled region 1.</summary>
+        [ObservableProperty]
+        private FilledRegionPlacementMode _filledRegion1Mode = FilledRegionPlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap (mm) for filled region 1 distributed mode.</summary>
+        [ObservableProperty]
+        private double _filledRegion1GapMm = 200.0;
+
+        /// <summary>Tile width (mm) for filled region 1 distributed mode.</summary>
+        [ObservableProperty]
+        private double _filledRegion1WidthMm = 100.0;
+
+        /// <summary>Tile height (mm) for filled region 1 distributed mode.</summary>
+        [ObservableProperty]
+        private double _filledRegion1HeightMm = 100.0;
+
+        /// <summary>Placement mode for filled region 2.</summary>
+        [ObservableProperty]
+        private FilledRegionPlacementMode _filledRegion2Mode = FilledRegionPlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap (mm) for filled region 2 distributed mode.</summary>
+        [ObservableProperty]
+        private double _filledRegion2GapMm = 200.0;
+
+        /// <summary>Tile width (mm) for filled region 2 distributed mode.</summary>
+        [ObservableProperty]
+        private double _filledRegion2WidthMm = 100.0;
+
+        /// <summary>Tile height (mm) for filled region 2 distributed mode.</summary>
+        [ObservableProperty]
+        private double _filledRegion2HeightMm = 100.0;
+
+        /// <summary>Placement mode for filled region 3.</summary>
+        [ObservableProperty]
+        private FilledRegionPlacementMode _filledRegion3Mode = FilledRegionPlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap (mm) for filled region 3 distributed mode.</summary>
+        [ObservableProperty]
+        private double _filledRegion3GapMm = 200.0;
+
+        /// <summary>Tile width (mm) for filled region 3 distributed mode.</summary>
+        [ObservableProperty]
+        private double _filledRegion3WidthMm = 100.0;
+
+        /// <summary>Tile height (mm) for filled region 3 distributed mode.</summary>
+        [ObservableProperty]
+        private double _filledRegion3HeightMm = 100.0;
 
         // ──────────────────────────────────────────────────────────────────
 
@@ -575,6 +695,15 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
                 FilledRegionTypeName2 = fallback;
             if (!string.IsNullOrEmpty(FilledRegionTypeName3) && !FilledRegionTypeOptions.Contains(FilledRegionTypeName3))
                 FilledRegionTypeName3 = fallback;
+
+            TextNoteTypeOptions.Clear();
+            foreach (string name in snapshot.TextNoteTypeNames) TextNoteTypeOptions.Add(name);
+            if (!string.IsNullOrEmpty(TextNoteTypeName) && !TextNoteTypeOptions.Contains(TextNoteTypeName))
+                TextNoteTypeName = TextNoteTypeOptions.Count > 0 ? TextNoteTypeOptions[0] : string.Empty;
+
+            LeaderLineStyleOptions.Clear();
+            LeaderLineStyleOptions.Add(string.Empty);
+            foreach (string name in snapshot.LineStyleNames) LeaderLineStyleOptions.Add(name);
 
             BuildTree(snapshot);
 
@@ -972,18 +1101,38 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
             _settings.PlaceTextNote1 = PlaceTextNote1;
             _settings.TextNote1 = TextNote1 ?? string.Empty;
             _settings.TextNote1Position = TextNote1Position;
+            _settings.TextNote1Mode = TextNote1Mode;
+            _settings.TextNote1GapMm = TextNote1GapMm;
             _settings.PlaceTextNote2 = PlaceTextNote2;
             _settings.TextNote2 = TextNote2 ?? string.Empty;
             _settings.TextNote2Position = TextNote2Position;
+            _settings.TextNote2Mode = TextNote2Mode;
+            _settings.TextNote2GapMm = TextNote2GapMm;
             _settings.PlaceTextNote3 = PlaceTextNote3;
             _settings.TextNote3 = TextNote3 ?? string.Empty;
             _settings.TextNote3Position = TextNote3Position;
+            _settings.TextNote3Mode = TextNote3Mode;
+            _settings.TextNote3GapMm = TextNote3GapMm;
+            _settings.TextNoteOutsideOffsetMm = TextNoteOutsideOffsetMm;
+            _settings.TextNoteLeaderStyleName = TextNoteLeaderStyleName ?? string.Empty;
             _settings.PlaceFilledRegion1 = PlaceFilledRegion1;
             _settings.FilledRegionTypeName1 = FilledRegionTypeName1 ?? string.Empty;
+            _settings.FilledRegion1Mode = FilledRegion1Mode;
+            _settings.FilledRegion1GapMm = FilledRegion1GapMm;
+            _settings.FilledRegion1WidthMm = FilledRegion1WidthMm;
+            _settings.FilledRegion1HeightMm = FilledRegion1HeightMm;
             _settings.PlaceFilledRegion2 = PlaceFilledRegion2;
             _settings.FilledRegionTypeName2 = FilledRegionTypeName2 ?? string.Empty;
+            _settings.FilledRegion2Mode = FilledRegion2Mode;
+            _settings.FilledRegion2GapMm = FilledRegion2GapMm;
+            _settings.FilledRegion2WidthMm = FilledRegion2WidthMm;
+            _settings.FilledRegion2HeightMm = FilledRegion2HeightMm;
             _settings.PlaceFilledRegion3 = PlaceFilledRegion3;
             _settings.FilledRegionTypeName3 = FilledRegionTypeName3 ?? string.Empty;
+            _settings.FilledRegion3Mode = FilledRegion3Mode;
+            _settings.FilledRegion3GapMm = FilledRegion3GapMm;
+            _settings.FilledRegion3WidthMm = FilledRegion3WidthMm;
+            _settings.FilledRegion3HeightMm = FilledRegion3HeightMm;
 
             // ActiveViewOnly is a fallback the collector falls into, not a source to reopen on, so
             // the sheet is saved in its place.

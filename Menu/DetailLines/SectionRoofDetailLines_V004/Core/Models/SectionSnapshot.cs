@@ -146,6 +146,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
         /// <summary>Names of the project's filled region types, for the annotation picker.</summary>
         public List<string> FilledRegionTypeNames { get; set; } = new();
 
+        /// <summary>Names of the project's text note types, for the type picker.</summary>
+        public List<string> TextNoteTypeNames { get; set; } = new();
+
         /// <summary>Links that are loaded but could not be read, with the reason.</summary>
         public List<LogEntry> Notes { get; set; } = new();
     }

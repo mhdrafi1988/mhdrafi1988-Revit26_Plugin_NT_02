@@ -39,6 +39,8 @@ ToolWindowShell layout:
             <local:EnumMatchConverter x:Key="EnumMatch"/>
             <local:SectionSourceLabelConverter x:Key="SourceLabel"/>
             <local:TextNotePositionLabelConverter x:Key="PosLabel"/>
+            <local:EnumMatchToVisibilityConverter x:Key="EnumMatchVis"/>
+            <local:EnumNotMatchToVisibilityConverter x:Key="EnumNotMatchVis"/>
 
             <!-- Status chip in the grid. Coloured from StatusKind ("ok" / "info" / "warn" /
                  "error") with the semantic BrushStatus* tokens, not the deprecated BrushTile*
@@ -631,99 +633,263 @@ ToolWindowShell layout:
                             <TextBlock Text="Text Notes" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
 
                             <!-- Text Note 1 -->
-                            <DockPanel Margin="0,0,0,4">
-                                <CheckBox DockPanel.Dock="Left" Content="1" VerticalAlignment="Center" Margin="0,0,6,0"
-                                          IsChecked="{Binding PlaceTextNote1}" ToolTip="Place text note 1."/>
-                                <ComboBox DockPanel.Dock="Right" Width="110" Margin="6,0,0,0" VerticalAlignment="Center"
-                                          Style="{StaticResource StandardComboBox}"
-                                          ItemsSource="{Binding TextNotePositionOptions}"
-                                          SelectedItem="{Binding TextNote1Position}"
-                                          IsEnabled="{Binding PlaceTextNote1}"
-                                          ToolTip="Position of text note 1 in the section view.">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate><TextBlock Text="{Binding Converter={StaticResource PosLabel}}"/></DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                                <TextBox Style="{StaticResource StyledTextInput}" MaxLength="500"
-                                         Text="{Binding TextNote1, UpdateSourceTrigger=PropertyChanged}"
-                                         IsEnabled="{Binding PlaceTextNote1}"
-                                         ToolTip="First text note. Leave empty to skip."/>
-                            </DockPanel>
+                            <StackPanel Margin="0,0,0,4">
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Left" Content="1" VerticalAlignment="Center" Margin="0,0,6,0"
+                                              IsChecked="{Binding PlaceTextNote1}" ToolTip="Place text note 1."/>
+                                    <ComboBox DockPanel.Dock="Right" Width="90" Margin="6,0,0,0" VerticalAlignment="Center"
+                                              Style="{StaticResource StandardComboBox}"
+                                              ItemsSource="{Binding TextNoteModeOptions}"
+                                              SelectedItem="{Binding TextNote1Mode}"
+                                              IsEnabled="{Binding PlaceTextNote1}"
+                                              ToolTip="Placement mode: Position, Distributed or Outside."/>
+                                    <TextBox Style="{StaticResource StyledTextInput}" MaxLength="500"
+                                             Text="{Binding TextNote1, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding PlaceTextNote1}"
+                                             ToolTip="First text note. Leave empty to skip."/>
+                                </DockPanel>
+                                <DockPanel Margin="24,2,0,0"
+                                           Visibility="{Binding TextNote1Mode, Converter={StaticResource EnumMatchVis}, ConverterParameter=Position}">
+                                    <TextBlock DockPanel.Dock="Left" Text="Position:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <ComboBox Style="{StaticResource StandardComboBox}"
+                                              ItemsSource="{Binding TextNotePositionOptions}"
+                                              SelectedItem="{Binding TextNote1Position}"
+                                              IsEnabled="{Binding PlaceTextNote1}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding Converter={StaticResource PosLabel}}"/></DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </DockPanel>
+                                <DockPanel Margin="24,2,0,0"
+                                           Visibility="{Binding TextNote1Mode, Converter={StaticResource EnumMatchVis}, ConverterParameter=Distributed}">
+                                    <TextBlock DockPanel.Dock="Left" Text="Gap (mm):" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBox Style="{StaticResource StyledTextInput}" Width="70"
+                                             Text="{Binding TextNote1GapMm, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding PlaceTextNote1}"
+                                             ToolTip="Centre-to-centre gap in mm for the distributed grid."/>
+                                </DockPanel>
+                            </StackPanel>
 
                             <!-- Text Note 2 -->
-                            <DockPanel Margin="0,0,0,4">
-                                <CheckBox DockPanel.Dock="Left" Content="2" VerticalAlignment="Center" Margin="0,0,6,0"
-                                          IsChecked="{Binding PlaceTextNote2}" ToolTip="Place text note 2."/>
-                                <ComboBox DockPanel.Dock="Right" Width="110" Margin="6,0,0,0" VerticalAlignment="Center"
-                                          Style="{StaticResource StandardComboBox}"
-                                          ItemsSource="{Binding TextNotePositionOptions}"
-                                          SelectedItem="{Binding TextNote2Position}"
-                                          IsEnabled="{Binding PlaceTextNote2}"
-                                          ToolTip="Position of text note 2 in the section view.">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate><TextBlock Text="{Binding Converter={StaticResource PosLabel}}"/></DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                                <TextBox Style="{StaticResource StyledTextInput}" MaxLength="500"
-                                         Text="{Binding TextNote2, UpdateSourceTrigger=PropertyChanged}"
-                                         IsEnabled="{Binding PlaceTextNote2}"
-                                         ToolTip="Second text note. Leave empty to skip."/>
-                            </DockPanel>
+                            <StackPanel Margin="0,0,0,4">
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Left" Content="2" VerticalAlignment="Center" Margin="0,0,6,0"
+                                              IsChecked="{Binding PlaceTextNote2}" ToolTip="Place text note 2."/>
+                                    <ComboBox DockPanel.Dock="Right" Width="90" Margin="6,0,0,0" VerticalAlignment="Center"
+                                              Style="{StaticResource StandardComboBox}"
+                                              ItemsSource="{Binding TextNoteModeOptions}"
+                                              SelectedItem="{Binding TextNote2Mode}"
+                                              IsEnabled="{Binding PlaceTextNote2}"
+                                              ToolTip="Placement mode: Position, Distributed or Outside."/>
+                                    <TextBox Style="{StaticResource StyledTextInput}" MaxLength="500"
+                                             Text="{Binding TextNote2, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding PlaceTextNote2}"
+                                             ToolTip="Second text note. Leave empty to skip."/>
+                                </DockPanel>
+                                <DockPanel Margin="24,2,0,0"
+                                           Visibility="{Binding TextNote2Mode, Converter={StaticResource EnumMatchVis}, ConverterParameter=Position}">
+                                    <TextBlock DockPanel.Dock="Left" Text="Position:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <ComboBox Style="{StaticResource StandardComboBox}"
+                                              ItemsSource="{Binding TextNotePositionOptions}"
+                                              SelectedItem="{Binding TextNote2Position}"
+                                              IsEnabled="{Binding PlaceTextNote2}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding Converter={StaticResource PosLabel}}"/></DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </DockPanel>
+                                <DockPanel Margin="24,2,0,0"
+                                           Visibility="{Binding TextNote2Mode, Converter={StaticResource EnumMatchVis}, ConverterParameter=Distributed}">
+                                    <TextBlock DockPanel.Dock="Left" Text="Gap (mm):" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBox Style="{StaticResource StyledTextInput}" Width="70"
+                                             Text="{Binding TextNote2GapMm, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding PlaceTextNote2}"
+                                             ToolTip="Centre-to-centre gap in mm for the distributed grid."/>
+                                </DockPanel>
+                            </StackPanel>
 
                             <!-- Text Note 3 -->
-                            <DockPanel Margin="0,0,0,8">
-                                <CheckBox DockPanel.Dock="Left" Content="3" VerticalAlignment="Center" Margin="0,0,6,0"
-                                          IsChecked="{Binding PlaceTextNote3}" ToolTip="Place text note 3."/>
-                                <ComboBox DockPanel.Dock="Right" Width="110" Margin="6,0,0,0" VerticalAlignment="Center"
-                                          Style="{StaticResource StandardComboBox}"
-                                          ItemsSource="{Binding TextNotePositionOptions}"
-                                          SelectedItem="{Binding TextNote3Position}"
-                                          IsEnabled="{Binding PlaceTextNote3}"
-                                          ToolTip="Position of text note 3 in the section view.">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate><TextBlock Text="{Binding Converter={StaticResource PosLabel}}"/></DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                                <TextBox Style="{StaticResource StyledTextInput}" MaxLength="500"
-                                         Text="{Binding TextNote3, UpdateSourceTrigger=PropertyChanged}"
-                                         IsEnabled="{Binding PlaceTextNote3}"
-                                         ToolTip="Third text note. Leave empty to skip."/>
-                            </DockPanel>
+                            <StackPanel Margin="0,0,0,4">
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Left" Content="3" VerticalAlignment="Center" Margin="0,0,6,0"
+                                              IsChecked="{Binding PlaceTextNote3}" ToolTip="Place text note 3."/>
+                                    <ComboBox DockPanel.Dock="Right" Width="90" Margin="6,0,0,0" VerticalAlignment="Center"
+                                              Style="{StaticResource StandardComboBox}"
+                                              ItemsSource="{Binding TextNoteModeOptions}"
+                                              SelectedItem="{Binding TextNote3Mode}"
+                                              IsEnabled="{Binding PlaceTextNote3}"
+                                              ToolTip="Placement mode: Position, Distributed or Outside."/>
+                                    <TextBox Style="{StaticResource StyledTextInput}" MaxLength="500"
+                                             Text="{Binding TextNote3, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding PlaceTextNote3}"
+                                             ToolTip="Third text note. Leave empty to skip."/>
+                                </DockPanel>
+                                <DockPanel Margin="24,2,0,0"
+                                           Visibility="{Binding TextNote3Mode, Converter={StaticResource EnumMatchVis}, ConverterParameter=Position}">
+                                    <TextBlock DockPanel.Dock="Left" Text="Position:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <ComboBox Style="{StaticResource StandardComboBox}"
+                                              ItemsSource="{Binding TextNotePositionOptions}"
+                                              SelectedItem="{Binding TextNote3Position}"
+                                              IsEnabled="{Binding PlaceTextNote3}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding Converter={StaticResource PosLabel}}"/></DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </DockPanel>
+                                <DockPanel Margin="24,2,0,0"
+                                           Visibility="{Binding TextNote3Mode, Converter={StaticResource EnumMatchVis}, ConverterParameter=Distributed}">
+                                    <TextBlock DockPanel.Dock="Left" Text="Gap (mm):" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBox Style="{StaticResource StyledTextInput}" Width="70"
+                                             Text="{Binding TextNote3GapMm, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding PlaceTextNote3}"
+                                             ToolTip="Centre-to-centre gap in mm for the distributed grid."/>
+                                </DockPanel>
+                            </StackPanel>
+
+                            <!-- Outside Mode Settings (shared) -->
+                            <Border Margin="0,0,0,4" Padding="8,4" CornerRadius="4"
+                                    Background="{StaticResource BrushBannerInfoBackground}"
+                                    BorderBrush="{StaticResource BrushBannerInfoBorder}" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="Outside Mode Settings" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <DockPanel Margin="0,0,0,2">
+                                        <TextBlock DockPanel.Dock="Left" Text="Offset (mm):" VerticalAlignment="Center" Margin="0,0,4,0" Width="80"/>
+                                        <TextBox Style="{StaticResource StyledTextInput}" Width="70"
+                                                 Text="{Binding TextNoteOutsideOffsetMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Horizontal offset from crop box right edge (mm)."/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,2">
+                                        <TextBlock DockPanel.Dock="Left" Text="Leader style:" VerticalAlignment="Center" Margin="0,0,4,0" Width="80"/>
+                                        <ComboBox Style="{StaticResource StandardComboBox}" MaxDropDownHeight="200"
+                                                  ItemsSource="{Binding LeaderLineStyleOptions}"
+                                                  SelectedItem="{Binding TextNoteLeaderStyleName}"
+                                                  IsEditable="True"
+                                                  ToolTip="Line style for the leader from crop box to text. Leave empty for view default."/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
 
                             <TextBlock Text="Filled Regions (Hatches)" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
 
                             <!-- Filled Region 1 -->
-                            <DockPanel Margin="0,0,0,4">
-                                <CheckBox DockPanel.Dock="Left" Content="1" VerticalAlignment="Center" Margin="0,0,6,0"
-                                          IsChecked="{Binding PlaceFilledRegion1}" ToolTip="Place filled region 1."/>
-                                <ComboBox Style="{StaticResource StandardComboBox}" MaxDropDownHeight="260"
-                                          ItemsSource="{Binding FilledRegionTypeOptions}"
-                                          SelectedItem="{Binding FilledRegionTypeName1}"
-                                          IsEnabled="{Binding PlaceFilledRegion1}"
-                                          ToolTip="Hatch type for filled region 1."/>
-                            </DockPanel>
+                            <StackPanel Margin="0,0,0,4">
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Left" Content="1" VerticalAlignment="Center" Margin="0,0,6,0"
+                                              IsChecked="{Binding PlaceFilledRegion1}" ToolTip="Place filled region 1."/>
+                                    <ComboBox DockPanel.Dock="Right" Width="90" Margin="6,0,0,0" VerticalAlignment="Center"
+                                              Style="{StaticResource StandardComboBox}"
+                                              ItemsSource="{Binding FilledRegionModeOptions}"
+                                              SelectedItem="{Binding FilledRegion1Mode}"
+                                              IsEnabled="{Binding PlaceFilledRegion1}"
+                                              ToolTip="Placement mode: Position or Distributed."/>
+                                    <ComboBox Style="{StaticResource StandardComboBox}" MaxDropDownHeight="260"
+                                              ItemsSource="{Binding FilledRegionTypeOptions}"
+                                              SelectedItem="{Binding FilledRegionTypeName1}"
+                                              IsEnabled="{Binding PlaceFilledRegion1}"
+                                              ToolTip="Hatch type for filled region 1."/>
+                                </DockPanel>
+                                <WrapPanel Margin="24,2,0,0"
+                                           Visibility="{Binding FilledRegion1Mode, Converter={StaticResource EnumMatchVis}, ConverterParameter=Distributed}">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                        <TextBlock Text="Gap:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox Style="{StaticResource StyledTextInput}" Width="55"
+                                                 Text="{Binding FilledRegion1GapMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Centre-to-centre gap (mm)."/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                        <TextBlock Text="W:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox Style="{StaticResource StyledTextInput}" Width="50"
+                                                 Text="{Binding FilledRegion1WidthMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Tile width (mm)."/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="H:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox Style="{StaticResource StyledTextInput}" Width="50"
+                                                 Text="{Binding FilledRegion1HeightMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Tile height (mm)."/>
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
 
                             <!-- Filled Region 2 -->
-                            <DockPanel Margin="0,0,0,4">
-                                <CheckBox DockPanel.Dock="Left" Content="2" VerticalAlignment="Center" Margin="0,0,6,0"
-                                          IsChecked="{Binding PlaceFilledRegion2}" ToolTip="Place filled region 2."/>
-                                <ComboBox Style="{StaticResource StandardComboBox}" MaxDropDownHeight="260"
-                                          ItemsSource="{Binding FilledRegionTypeOptions}"
-                                          SelectedItem="{Binding FilledRegionTypeName2}"
-                                          IsEnabled="{Binding PlaceFilledRegion2}"
-                                          ToolTip="Hatch type for filled region 2."/>
-                            </DockPanel>
+                            <StackPanel Margin="0,0,0,4">
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Left" Content="2" VerticalAlignment="Center" Margin="0,0,6,0"
+                                              IsChecked="{Binding PlaceFilledRegion2}" ToolTip="Place filled region 2."/>
+                                    <ComboBox DockPanel.Dock="Right" Width="90" Margin="6,0,0,0" VerticalAlignment="Center"
+                                              Style="{StaticResource StandardComboBox}"
+                                              ItemsSource="{Binding FilledRegionModeOptions}"
+                                              SelectedItem="{Binding FilledRegion2Mode}"
+                                              IsEnabled="{Binding PlaceFilledRegion2}"
+                                              ToolTip="Placement mode: Position or Distributed."/>
+                                    <ComboBox Style="{StaticResource StandardComboBox}" MaxDropDownHeight="260"
+                                              ItemsSource="{Binding FilledRegionTypeOptions}"
+                                              SelectedItem="{Binding FilledRegionTypeName2}"
+                                              IsEnabled="{Binding PlaceFilledRegion2}"
+                                              ToolTip="Hatch type for filled region 2."/>
+                                </DockPanel>
+                                <WrapPanel Margin="24,2,0,0"
+                                           Visibility="{Binding FilledRegion2Mode, Converter={StaticResource EnumMatchVis}, ConverterParameter=Distributed}">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                        <TextBlock Text="Gap:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox Style="{StaticResource StyledTextInput}" Width="55"
+                                                 Text="{Binding FilledRegion2GapMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Centre-to-centre gap (mm)."/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                        <TextBlock Text="W:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox Style="{StaticResource StyledTextInput}" Width="50"
+                                                 Text="{Binding FilledRegion2WidthMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Tile width (mm)."/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="H:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox Style="{StaticResource StyledTextInput}" Width="50"
+                                                 Text="{Binding FilledRegion2HeightMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Tile height (mm)."/>
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
 
                             <!-- Filled Region 3 -->
-                            <DockPanel Margin="0,0,0,8">
-                                <CheckBox DockPanel.Dock="Left" Content="3" VerticalAlignment="Center" Margin="0,0,6,0"
-                                          IsChecked="{Binding PlaceFilledRegion3}" ToolTip="Place filled region 3."/>
-                                <ComboBox Style="{StaticResource StandardComboBox}" MaxDropDownHeight="260"
-                                          ItemsSource="{Binding FilledRegionTypeOptions}"
-                                          SelectedItem="{Binding FilledRegionTypeName3}"
-                                          IsEnabled="{Binding PlaceFilledRegion3}"
-                                          ToolTip="Hatch type for filled region 3."/>
-                            </DockPanel>
+                            <StackPanel Margin="0,0,0,8">
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Left" Content="3" VerticalAlignment="Center" Margin="0,0,6,0"
+                                              IsChecked="{Binding PlaceFilledRegion3}" ToolTip="Place filled region 3."/>
+                                    <ComboBox DockPanel.Dock="Right" Width="90" Margin="6,0,0,0" VerticalAlignment="Center"
+                                              Style="{StaticResource StandardComboBox}"
+                                              ItemsSource="{Binding FilledRegionModeOptions}"
+                                              SelectedItem="{Binding FilledRegion3Mode}"
+                                              IsEnabled="{Binding PlaceFilledRegion3}"
+                                              ToolTip="Placement mode: Position or Distributed."/>
+                                    <ComboBox Style="{StaticResource StandardComboBox}" MaxDropDownHeight="260"
+                                              ItemsSource="{Binding FilledRegionTypeOptions}"
+                                              SelectedItem="{Binding FilledRegionTypeName3}"
+                                              IsEnabled="{Binding PlaceFilledRegion3}"
+                                              ToolTip="Hatch type for filled region 3."/>
+                                </DockPanel>
+                                <WrapPanel Margin="24,2,0,0"
+                                           Visibility="{Binding FilledRegion3Mode, Converter={StaticResource EnumMatchVis}, ConverterParameter=Distributed}">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                        <TextBlock Text="Gap:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox Style="{StaticResource StyledTextInput}" Width="55"
+                                                 Text="{Binding FilledRegion3GapMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Centre-to-centre gap (mm)."/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                        <TextBlock Text="W:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox Style="{StaticResource StyledTextInput}" Width="50"
+                                                 Text="{Binding FilledRegion3WidthMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Tile width (mm)."/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="H:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBox Style="{StaticResource StyledTextInput}" Width="50"
+                                                 Text="{Binding FilledRegion3HeightMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Tile height (mm)."/>
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
 
                             <Border Style="{StaticResource BaseCard}" Padding="10,8" Margin="0,2,0,0"
                                     Background="{StaticResource BrushBannerInfoBackground}"

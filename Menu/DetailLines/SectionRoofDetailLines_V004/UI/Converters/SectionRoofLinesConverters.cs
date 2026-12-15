@@ -137,4 +137,40 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.Converters
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
             => throw new NotSupportedException();
     }
+
+    /// <summary>
+    /// Returns <see cref="System.Windows.Visibility.Visible"/> when the bound enum equals the
+    /// parameter, <see cref="System.Windows.Visibility.Collapsed"/> otherwise.
+    /// </summary>
+    public sealed class EnumMatchToVisibilityConverter : IValueConverter
+    {
+        /// <inheritdoc/>
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value != null && parameter != null
+               && string.Equals(value.ToString(), parameter.ToString(), StringComparison.Ordinal)
+                ? System.Windows.Visibility.Visible
+                : System.Windows.Visibility.Collapsed;
+
+        /// <inheritdoc/>
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Returns <see cref="System.Windows.Visibility.Visible"/> when the bound enum does NOT equal
+    /// the parameter, <see cref="System.Windows.Visibility.Collapsed"/> otherwise.
+    /// </summary>
+    public sealed class EnumNotMatchToVisibilityConverter : IValueConverter
+    {
+        /// <inheritdoc/>
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value != null && parameter != null
+               && string.Equals(value.ToString(), parameter.ToString(), StringComparison.Ordinal)
+                ? System.Windows.Visibility.Collapsed
+                : System.Windows.Visibility.Visible;
+
+        /// <inheritdoc/>
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => throw new NotSupportedException();
+    }
 }

@@ -9,6 +9,20 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.21.0] — 2026-12-15
+
+### Added
+- **Section Roof Detail Lines V004 (4.1.0)** — new placement modes for text notes and filled
+  regions:
+  - **Distributed mode** for text notes and hatches: tiles the annotation across the entire crop
+    box in a grid with a user-specified centre-to-centre gap (horizontal and vertical).
+  - **Outside mode** for text notes: places text to the right of the crop box with a horizontal
+    leader line and auto-expands the annotation crop region so it stays visible.
+  - User-specified tile size (width × height in mm) for filled regions in Distributed mode.
+  - TextNoteType picker populated from the project's available types.
+  - Leader line style picker for Outside mode.
+  - Settings version bumped to 6; old settings migrate automatically.
+
 ## [8.20.0] — 2026-12-14
 
 ### Added

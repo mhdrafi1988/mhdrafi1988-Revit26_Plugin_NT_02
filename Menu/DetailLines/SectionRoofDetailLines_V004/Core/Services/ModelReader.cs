@@ -44,6 +44,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
             snapshot.SheetLabel = sheetLabel;
             snapshot.LineStyleNames = SectionDetailLineWriter.GetLineStyleNames(doc);
             snapshot.FilledRegionTypeNames = FilledRegionWriter.FindFilledRegionTypeNames(doc);
+            snapshot.TextNoteTypeNames = TextNoteWriter.FindTextNoteTypeNames(doc);
 
             // A view with no crop box cannot be drawn in, and that is cheap to find out, so it is
             // settled in phase 1 rather than leaving the row to look ready until it is ticked.

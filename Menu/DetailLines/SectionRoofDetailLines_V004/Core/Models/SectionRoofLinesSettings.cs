@@ -159,6 +159,16 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
         /// <summary>Centre-to-centre gap in mm when text note 3 is distributed.</summary>
         public double TextNote3GapMm { get; set; } = 200.0;
 
+        // ── V004 fields: Outside mode (text notes to the right of the crop box) ──
+
+        /// <summary>Horizontal offset in mm from the crop box right edge when a text note is placed
+        /// Outside. The annotation crop is expanded by this amount plus a margin.</summary>
+        public double TextNoteOutsideOffsetMm { get; set; } = 50.0;
+
+        /// <summary>Line style name for the horizontal leader line drawn from the crop box edge to
+        /// the text note in Outside mode. Empty = the view's default line style.</summary>
+        public string TextNoteLeaderStyleName { get; set; } = string.Empty;
+
         // ── V004 fields: individual filled regions ───────────────────────
 
         /// <summary>Place filled region 1.</summary>
@@ -354,6 +364,10 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
             TextNote1GapMm = ClampGap(TextNote1GapMm);
             TextNote2GapMm = ClampGap(TextNote2GapMm);
             TextNote3GapMm = ClampGap(TextNote3GapMm);
+            TextNoteLeaderStyleName ??= string.Empty;
+            if (double.IsNaN(TextNoteOutsideOffsetMm) || double.IsInfinity(TextNoteOutsideOffsetMm))
+                TextNoteOutsideOffsetMm = 50.0;
+            TextNoteOutsideOffsetMm = Math.Min(1000.0, Math.Max(5.0, TextNoteOutsideOffsetMm));
 
             if (!System.Enum.IsDefined(typeof(FilledRegionPlacementMode), FilledRegion1Mode))
                 FilledRegion1Mode = FilledRegionPlacementMode.Position;

@@ -231,11 +231,22 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Run
                 var textWriter = new TextNoteWriter();
                 var textSlots = new[]
                 {
-                    new TextNoteSlot(settings.TextNote1, settings.PlaceTextNote1, settings.TextNote1Position),
-                    new TextNoteSlot(settings.TextNote2, settings.PlaceTextNote2, settings.TextNote2Position),
-                    new TextNoteSlot(settings.TextNote3, settings.PlaceTextNote3, settings.TextNote3Position),
+                    new TextNoteSlot(settings.TextNote1, settings.PlaceTextNote1, settings.TextNote1Position,
+                        settings.TextNote1Mode, settings.TextNote1GapMm),
+                    new TextNoteSlot(settings.TextNote2, settings.PlaceTextNote2, settings.TextNote2Position,
+                        settings.TextNote2Mode, settings.TextNote2GapMm),
+                    new TextNoteSlot(settings.TextNote3, settings.PlaceTextNote3, settings.TextNote3Position,
+                        settings.TextNote3Mode, settings.TextNote3GapMm),
                 };
-                int tn = textWriter.Write(doc, view, frame, textSlots,
+
+                GraphicsStyle leaderStyle = null;
+                if (!string.IsNullOrWhiteSpace(settings.TextNoteLeaderStyleName))
+                    leaderStyle = SectionDetailLineWriter.FindStyle(doc, settings.TextNoteLeaderStyleName);
+
+                var outsideSettings = new TextNoteOutsideSettings(
+                    settings.TextNoteOutsideOffsetMm, leaderStyle);
+
+                int tn = textWriter.Write(doc, view, frame, textSlots, outsideSettings,
                     message => report.Details.Add(new LogEntry(LogLevel.Warning, $"'{view.Name}': {message}")));
                 textNotesHere = tn;
                 report.TextNotesCreated += tn;
@@ -245,9 +256,15 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Run
                 var regionWriter = new FilledRegionWriter();
                 var regionSlots = new[]
                 {
-                    new FilledRegionSlot(settings.PlaceFilledRegion1, settings.FilledRegionTypeName1),
-                    new FilledRegionSlot(settings.PlaceFilledRegion2, settings.FilledRegionTypeName2),
-                    new FilledRegionSlot(settings.PlaceFilledRegion3, settings.FilledRegionTypeName3),
+                    new FilledRegionSlot(settings.PlaceFilledRegion1, settings.FilledRegionTypeName1,
+                        settings.FilledRegion1Mode, settings.FilledRegion1GapMm,
+                        settings.FilledRegion1WidthMm, settings.FilledRegion1HeightMm),
+                    new FilledRegionSlot(settings.PlaceFilledRegion2, settings.FilledRegionTypeName2,
+                        settings.FilledRegion2Mode, settings.FilledRegion2GapMm,
+                        settings.FilledRegion2WidthMm, settings.FilledRegion2HeightMm),
+                    new FilledRegionSlot(settings.PlaceFilledRegion3, settings.FilledRegionTypeName3,
+                        settings.FilledRegion3Mode, settings.FilledRegion3GapMm,
+                        settings.FilledRegion3WidthMm, settings.FilledRegion3HeightMm),
                 };
                 int fr = regionWriter.Write(doc, view, frame, regionSlots,
                     message => report.Details.Add(new LogEntry(LogLevel.Warning, $"'{view.Name}': {message}")));
