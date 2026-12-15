@@ -6,7 +6,7 @@
   Artifact: https://claude.ai/artifact/GMAT74f1e1zkk9Ti9mh1cz
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="claude:search" content="Section Roof Detail Lines V004 tool window preview. Shows text note and filled region placement modes: Position, Distributed, and Outside. Distributed tiles annotations across a crop box grid. Outside places text right of crop box with leader lines. Revit 2026 plugin UI mock-up with WPF-style controls.">
+<meta name="claude:search" content="Section Roof Detail Lines V004 tool window preview. Shows text note and filled region placement modes: Position, Distributed, and Outside. Distributed tiles annotations across a crop box grid. Outside places text right of crop box with leader lines. Centre text option places a text note at the centre of each filled region. Revit 2026 plugin UI mock-up with WPF-style controls.">
 <style>
 :root {
   /* WPF-inspired palette */
@@ -155,7 +155,7 @@ h2 { font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
     <div class="sep"></div>
     <h2>Filled Regions (Hatches)</h2>
 
-    <!-- Filled Region 1: Distributed -->
+    <!-- Filled Region 1: Distributed with centre text -->
     <div class="row">
       <input type="checkbox" class="cb" checked>
       <span class="lbl">1</span>
@@ -172,13 +172,25 @@ h2 { font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
       <input class="input input-xs" value="60" readonly>
       <span class="tag">NEW</span>
     </div>
+    <div class="row-sub">
+      <input type="checkbox" class="cb" checked style="width:12px;height:12px">
+      <span class="lbl-s">Centre text:</span>
+      <input class="input" value="SOIL" readonly style="flex:1">
+      <span class="tag">NEW</span>
+    </div>
 
-    <!-- Filled Region 2: disabled -->
+    <!-- Filled Region 2: Position with centre text -->
     <div class="row">
-      <input type="checkbox" class="cb">
+      <input type="checkbox" class="cb" checked>
       <span class="lbl">2</span>
-      <select class="select select-wide" disabled><option>Sand - Dense</option></select>
-      <select class="select" disabled><option selected>Position</option></select>
+      <select class="select select-wide"><option selected>Concrete</option><option>Sand - Dense</option></select>
+      <select class="select"><option selected>Position</option><option>Distributed</option></select>
+    </div>
+    <div class="row-sub">
+      <input type="checkbox" class="cb" checked style="width:12px;height:12px">
+      <span class="lbl-s">Centre text:</span>
+      <input class="input" value="MASS CONCRETE BY ALEC" readonly style="flex:1">
+      <span class="tag">NEW</span>
     </div>
 
     <!-- Filled Region 3: disabled -->
@@ -187,6 +199,11 @@ h2 { font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
       <span class="lbl">3</span>
       <select class="select select-wide" disabled><option>Sand - Dense</option></select>
       <select class="select" disabled><option selected>Position</option></select>
+    </div>
+    <div class="row-sub" style="opacity:0.5">
+      <input type="checkbox" class="cb" disabled style="width:12px;height:12px">
+      <span class="lbl-s">Centre text:</span>
+      <input class="input" placeholder="(empty)" readonly disabled style="flex:1">
     </div>
 
     <div class="sep"></div>

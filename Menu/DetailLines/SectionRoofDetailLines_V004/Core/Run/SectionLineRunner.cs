@@ -258,15 +258,37 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Run
                 {
                     new FilledRegionSlot(settings.PlaceFilledRegion1, settings.FilledRegionTypeName1,
                         settings.FilledRegion1Mode, settings.FilledRegion1GapMm,
-                        settings.FilledRegion1WidthMm, settings.FilledRegion1HeightMm),
+                        settings.FilledRegion1WidthMm, settings.FilledRegion1HeightMm,
+                        settings.FilledRegion1PlaceCentreText, settings.FilledRegion1CentreText),
                     new FilledRegionSlot(settings.PlaceFilledRegion2, settings.FilledRegionTypeName2,
                         settings.FilledRegion2Mode, settings.FilledRegion2GapMm,
-                        settings.FilledRegion2WidthMm, settings.FilledRegion2HeightMm),
+                        settings.FilledRegion2WidthMm, settings.FilledRegion2HeightMm,
+                        settings.FilledRegion2PlaceCentreText, settings.FilledRegion2CentreText),
                     new FilledRegionSlot(settings.PlaceFilledRegion3, settings.FilledRegionTypeName3,
                         settings.FilledRegion3Mode, settings.FilledRegion3GapMm,
-                        settings.FilledRegion3WidthMm, settings.FilledRegion3HeightMm),
+                        settings.FilledRegion3WidthMm, settings.FilledRegion3HeightMm,
+                        settings.FilledRegion3PlaceCentreText, settings.FilledRegion3CentreText),
                 };
-                int fr = regionWriter.Write(doc, view, frame, regionSlots,
+
+                // Resolve the TextNoteType for centre text placement.
+                ElementId centreTextTypeId = null;
+                if (regionSlots.Any(s => s.Enabled && s.PlaceCentreText && !string.IsNullOrWhiteSpace(s.CentreText)))
+                {
+                    var textNoteType = new FilteredElementCollector(doc)
+                        .OfClass(typeof(TextNoteType))
+                        .Cast<TextNoteType>()
+                        .FirstOrDefault(t => t.Name == settings.TextNoteTypeName);
+                    if (textNoteType == null)
+                    {
+                        textNoteType = new FilteredElementCollector(doc)
+                            .OfClass(typeof(TextNoteType))
+                            .Cast<TextNoteType>()
+                            .FirstOrDefault();
+                    }
+                    centreTextTypeId = textNoteType?.Id;
+                }
+
+                int fr = regionWriter.Write(doc, view, frame, regionSlots, centreTextTypeId,
                     message => report.Details.Add(new LogEntry(LogLevel.Warning, $"'{view.Name}': {message}")));
                 filledRegionsHere = fr;
                 report.FilledRegionsCreated += fr;

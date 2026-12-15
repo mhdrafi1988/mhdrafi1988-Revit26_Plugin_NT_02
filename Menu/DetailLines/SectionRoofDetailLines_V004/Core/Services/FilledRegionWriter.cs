@@ -18,10 +18,13 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
         public double GapMm { get; }
         public double WidthMm { get; }
         public double HeightMm { get; }
+        public bool PlaceCentreText { get; }
+        public string CentreText { get; }
 
         public FilledRegionSlot(bool enabled, string typeName,
             FilledRegionPlacementMode mode = FilledRegionPlacementMode.Position,
-            double gapMm = 200.0, double widthMm = 100.0, double heightMm = 100.0)
+            double gapMm = 200.0, double widthMm = 100.0, double heightMm = 100.0,
+            bool placeCentreText = false, string centreText = "")
         {
             Enabled = enabled;
             TypeName = typeName;
@@ -29,6 +32,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
             GapMm = gapMm;
             WidthMm = widthMm;
             HeightMm = heightMm;
+            PlaceCentreText = placeCentreText;
+            CentreText = centreText ?? string.Empty;
         }
     }
 
@@ -50,10 +55,21 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
 
         /// <summary>
         /// Creates filled regions for each enabled slot that names a valid type.
-        /// Returns the number created.
+        /// Returns the total number of annotations created (filled regions + centre text notes).
         /// </summary>
         public int Write(Document doc, View view, SectionFrame frame,
             FilledRegionSlot[] slots, Action<string> onWarning)
+            => Write(doc, view, frame, slots, null, onWarning);
+
+        /// <summary>
+        /// Creates filled regions for each enabled slot that names a valid type.
+        /// When a slot has <see cref="FilledRegionSlot.PlaceCentreText"/> set and
+        /// <paramref name="textNoteTypeId"/> is not null, a text note is placed at
+        /// the centre of each filled region. Returns the total number of annotations
+        /// created (filled regions + centre text notes).
+        /// </summary>
+        public int Write(Document doc, View view, SectionFrame frame,
+            FilledRegionSlot[] slots, ElementId textNoteTypeId, Action<string> onWarning)
         {
             if (doc == null || view == null || frame == null) return 0;
             if (slots == null || slots.Length == 0) return 0;
@@ -82,7 +98,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
 
                 if (slot.Mode == FilledRegionPlacementMode.Distributed)
                 {
-                    created += WriteDistributed(doc, view, frame, slot, regionType, onWarning);
+                    created += WriteDistributed(doc, view, frame, slot, regionType, textNoteTypeId, onWarning);
                 }
                 else
                 {
@@ -91,7 +107,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
             }
 
             if (positionSlots.Count > 0)
-                created += WritePosition(doc, view, frame, positionSlots, onWarning);
+                created += WritePosition(doc, view, frame, positionSlots, textNoteTypeId, onWarning);
 
             return created;
         }
@@ -99,7 +115,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
         // ── Position mode (original: side by side at centre) ────────────────
 
         private int WritePosition(Document doc, View view, SectionFrame frame,
-            List<(FilledRegionSlot slot, FilledRegionType type)> items, Action<string> onWarning)
+            List<(FilledRegionSlot slot, FilledRegionType type)> items,
+            ElementId textNoteTypeId, Action<string> onWarning)
         {
             double size = SizeMm * MmToFeet;
             double gap = GapMm * MmToFeet;
@@ -124,8 +141,18 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
                 double left = startX + i * (size + gap);
                 double right = left + size;
 
-                created += CreateOneRegion(doc, view, frame, regionType,
+                int regionCreated = CreateOneRegion(doc, view, frame, regionType,
                     left, right, botY, topY, nudgeDir, nudgeStep, i + 1, onWarning);
+                created += regionCreated;
+
+                if (regionCreated > 0 && slot.PlaceCentreText
+                    && !string.IsNullOrWhiteSpace(slot.CentreText) && textNoteTypeId != null)
+                {
+                    double centreTileX = (left + right) / 2.0;
+                    double centreTileY = (botY + topY) / 2.0;
+                    created += PlaceCentreTextNote(doc, view, frame,
+                        centreTileX, centreTileY, slot.CentreText, textNoteTypeId, onWarning);
+                }
             }
 
             return created;
@@ -134,7 +161,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
         // ── Distributed mode (grid) ─────────────────────────────────────────
 
         private int WriteDistributed(Document doc, View view, SectionFrame frame,
-            FilledRegionSlot slot, FilledRegionType regionType, Action<string> onWarning)
+            FilledRegionSlot slot, FilledRegionType regionType,
+            ElementId textNoteTypeId, Action<string> onWarning)
         {
             double inset = InsetMm * MmToFeet;
             double gap = slot.GapMm * MmToFeet;
@@ -190,6 +218,13 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
                         FilledRegion.Create(doc, regionType.Id, view.Id,
                             new List<CurveLoop> { loop });
                         created++;
+
+                        if (slot.PlaceCentreText
+                            && !string.IsNullOrWhiteSpace(slot.CentreText) && textNoteTypeId != null)
+                        {
+                            created += PlaceCentreTextNote(doc, view, frame,
+                                cx, cy, slot.CentreText, textNoteTypeId, onWarning);
+                        }
                     }
                     catch (Exception ex)
                     {
@@ -244,6 +279,26 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Services
             catch (Exception ex)
             {
                 onWarning?.Invoke($"Filled region {index} failed: {ex.Message}");
+                return 0;
+            }
+        }
+
+        /// <summary>
+        /// Places a text note at the given box-space centre, converted to model space.
+        /// Returns 1 on success, 0 on failure.
+        /// </summary>
+        private static int PlaceCentreTextNote(Document doc, View view, SectionFrame frame,
+            double boxX, double boxY, string text, ElementId textNoteTypeId, Action<string> onWarning)
+        {
+            try
+            {
+                XYZ modelPt = frame.ToModel(new XYZ(boxX, boxY, 0));
+                TextNote.Create(doc, view.Id, modelPt, text, textNoteTypeId);
+                return 1;
+            }
+            catch (Exception ex)
+            {
+                onWarning?.Invoke($"Centre text note failed: {ex.Message}");
                 return 0;
             }
         }

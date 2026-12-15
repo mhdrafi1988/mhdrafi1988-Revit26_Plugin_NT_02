@@ -101,18 +101,24 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
             _textNoteLeaderStyleName = _settings.TextNoteLeaderStyleName ?? string.Empty;
             _placeFilledRegion1 = _settings.PlaceFilledRegion1;
             _filledRegionTypeName1 = _settings.FilledRegionTypeName1 ?? string.Empty;
+            _filledRegion1PlaceCentreText = _settings.FilledRegion1PlaceCentreText;
+            _filledRegion1CentreText = _settings.FilledRegion1CentreText ?? string.Empty;
             _filledRegion1Mode = _settings.FilledRegion1Mode;
             _filledRegion1GapMm = _settings.FilledRegion1GapMm;
             _filledRegion1WidthMm = _settings.FilledRegion1WidthMm;
             _filledRegion1HeightMm = _settings.FilledRegion1HeightMm;
             _placeFilledRegion2 = _settings.PlaceFilledRegion2;
             _filledRegionTypeName2 = _settings.FilledRegionTypeName2 ?? string.Empty;
+            _filledRegion2PlaceCentreText = _settings.FilledRegion2PlaceCentreText;
+            _filledRegion2CentreText = _settings.FilledRegion2CentreText ?? string.Empty;
             _filledRegion2Mode = _settings.FilledRegion2Mode;
             _filledRegion2GapMm = _settings.FilledRegion2GapMm;
             _filledRegion2WidthMm = _settings.FilledRegion2WidthMm;
             _filledRegion2HeightMm = _settings.FilledRegion2HeightMm;
             _placeFilledRegion3 = _settings.PlaceFilledRegion3;
             _filledRegionTypeName3 = _settings.FilledRegionTypeName3 ?? string.Empty;
+            _filledRegion3PlaceCentreText = _settings.FilledRegion3PlaceCentreText;
+            _filledRegion3CentreText = _settings.FilledRegion3CentreText ?? string.Empty;
             _filledRegion3Mode = _settings.FilledRegion3Mode;
             _filledRegion3GapMm = _settings.FilledRegion3GapMm;
             _filledRegion3WidthMm = _settings.FilledRegion3WidthMm;
@@ -401,6 +407,14 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
         /// <summary>Placement mode options for filled regions.</summary>
         public IReadOnlyList<FilledRegionPlacementMode> FilledRegionModeOptions { get; } = (FilledRegionPlacementMode[])System.Enum.GetValues(typeof(FilledRegionPlacementMode));
 
+        /// <summary>Place a text note at the centre of filled region 1.</summary>
+        [ObservableProperty]
+        private bool _filledRegion1PlaceCentreText;
+
+        /// <summary>Text placed at the centre of filled region 1.</summary>
+        [ObservableProperty]
+        private string _filledRegion1CentreText = string.Empty;
+
         /// <summary>Placement mode for filled region 1.</summary>
         [ObservableProperty]
         private FilledRegionPlacementMode _filledRegion1Mode = FilledRegionPlacementMode.Position;
@@ -417,6 +431,14 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
         [ObservableProperty]
         private double _filledRegion1HeightMm = 100.0;
 
+        /// <summary>Place a text note at the centre of filled region 2.</summary>
+        [ObservableProperty]
+        private bool _filledRegion2PlaceCentreText;
+
+        /// <summary>Text placed at the centre of filled region 2.</summary>
+        [ObservableProperty]
+        private string _filledRegion2CentreText = string.Empty;
+
         /// <summary>Placement mode for filled region 2.</summary>
         [ObservableProperty]
         private FilledRegionPlacementMode _filledRegion2Mode = FilledRegionPlacementMode.Position;
@@ -432,6 +454,14 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
         /// <summary>Tile height (mm) for filled region 2 distributed mode.</summary>
         [ObservableProperty]
         private double _filledRegion2HeightMm = 100.0;
+
+        /// <summary>Place a text note at the centre of filled region 3.</summary>
+        [ObservableProperty]
+        private bool _filledRegion3PlaceCentreText;
+
+        /// <summary>Text placed at the centre of filled region 3.</summary>
+        [ObservableProperty]
+        private string _filledRegion3CentreText = string.Empty;
 
         /// <summary>Placement mode for filled region 3.</summary>
         [ObservableProperty]
@@ -1159,20 +1189,27 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
             _settings.TextNote3GapMm = TextNote3GapMm;
             _settings.TextNoteOutsideOffsetMm = TextNoteOutsideOffsetMm;
             _settings.TextNoteLeaderStyleName = TextNoteLeaderStyleName ?? string.Empty;
+            _settings.TextNoteTypeName = TextNoteTypeName ?? string.Empty;
             _settings.PlaceFilledRegion1 = PlaceFilledRegion1;
             _settings.FilledRegionTypeName1 = FilledRegionTypeName1 ?? string.Empty;
+            _settings.FilledRegion1PlaceCentreText = FilledRegion1PlaceCentreText;
+            _settings.FilledRegion1CentreText = FilledRegion1CentreText ?? string.Empty;
             _settings.FilledRegion1Mode = FilledRegion1Mode;
             _settings.FilledRegion1GapMm = FilledRegion1GapMm;
             _settings.FilledRegion1WidthMm = FilledRegion1WidthMm;
             _settings.FilledRegion1HeightMm = FilledRegion1HeightMm;
             _settings.PlaceFilledRegion2 = PlaceFilledRegion2;
             _settings.FilledRegionTypeName2 = FilledRegionTypeName2 ?? string.Empty;
+            _settings.FilledRegion2PlaceCentreText = FilledRegion2PlaceCentreText;
+            _settings.FilledRegion2CentreText = FilledRegion2CentreText ?? string.Empty;
             _settings.FilledRegion2Mode = FilledRegion2Mode;
             _settings.FilledRegion2GapMm = FilledRegion2GapMm;
             _settings.FilledRegion2WidthMm = FilledRegion2WidthMm;
             _settings.FilledRegion2HeightMm = FilledRegion2HeightMm;
             _settings.PlaceFilledRegion3 = PlaceFilledRegion3;
             _settings.FilledRegionTypeName3 = FilledRegionTypeName3 ?? string.Empty;
+            _settings.FilledRegion3PlaceCentreText = FilledRegion3PlaceCentreText;
+            _settings.FilledRegion3CentreText = FilledRegion3CentreText ?? string.Empty;
             _settings.FilledRegion3Mode = FilledRegion3Mode;
             _settings.FilledRegion3GapMm = FilledRegion3GapMm;
             _settings.FilledRegion3WidthMm = FilledRegion3WidthMm;

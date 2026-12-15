@@ -23,6 +23,9 @@ Each release lists every tool whose version changed, under the plugin version.
     shown first (tracked across sessions).
   - FilledRegionType dropdowns also show recently used types first.
   - Leader line style picker for Outside mode.
+  - **Centre text on hatches**: each filled region slot has an optional "Centre text" checkbox
+    and text input — places a text note at the centre of each filled region (works in both
+    Position and Distributed modes, using the selected TextNoteType).
   - Settings version bumped to 7; old settings migrate automatically.
 
 ## [8.20.0] — 2026-12-14

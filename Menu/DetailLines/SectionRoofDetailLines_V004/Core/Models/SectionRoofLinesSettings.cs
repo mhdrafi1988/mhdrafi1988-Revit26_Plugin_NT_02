@@ -161,6 +161,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
 
         // ── V004 fields: Outside mode (text notes to the right of the crop box) ──
 
+        /// <summary>Selected TextNoteType name from the project. Empty = first available.</summary>
+        public string TextNoteTypeName { get; set; } = string.Empty;
+
         /// <summary>Horizontal offset in mm from the crop box right edge when a text note is placed
         /// Outside. The annotation crop is expanded by this amount plus a margin.</summary>
         public double TextNoteOutsideOffsetMm { get; set; } = 50.0;
@@ -176,6 +179,12 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
 
         /// <summary>Hatch type name for filled region 1.</summary>
         public string FilledRegionTypeName1 { get; set; } = string.Empty;
+
+        /// <summary>Place a text note at the centre of filled region 1.</summary>
+        public bool FilledRegion1PlaceCentreText { get; set; }
+
+        /// <summary>Text placed at the centre of filled region 1.</summary>
+        public string FilledRegion1CentreText { get; set; } = string.Empty;
 
         /// <summary>How filled region 1 is placed: single position or distributed grid.</summary>
         public FilledRegionPlacementMode FilledRegion1Mode { get; set; } = FilledRegionPlacementMode.Position;
@@ -195,6 +204,12 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
         /// <summary>Hatch type name for filled region 2.</summary>
         public string FilledRegionTypeName2 { get; set; } = string.Empty;
 
+        /// <summary>Place a text note at the centre of filled region 2.</summary>
+        public bool FilledRegion2PlaceCentreText { get; set; }
+
+        /// <summary>Text placed at the centre of filled region 2.</summary>
+        public string FilledRegion2CentreText { get; set; } = string.Empty;
+
         /// <summary>How filled region 2 is placed: single position or distributed grid.</summary>
         public FilledRegionPlacementMode FilledRegion2Mode { get; set; } = FilledRegionPlacementMode.Position;
 
@@ -212,6 +227,12 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
 
         /// <summary>Hatch type name for filled region 3.</summary>
         public string FilledRegionTypeName3 { get; set; } = string.Empty;
+
+        /// <summary>Place a text note at the centre of filled region 3.</summary>
+        public bool FilledRegion3PlaceCentreText { get; set; }
+
+        /// <summary>Text placed at the centre of filled region 3.</summary>
+        public string FilledRegion3CentreText { get; set; } = string.Empty;
 
         /// <summary>How filled region 3 is placed: single position or distributed grid.</summary>
         public FilledRegionPlacementMode FilledRegion3Mode { get; set; } = FilledRegionPlacementMode.Position;
@@ -364,6 +385,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
             FilledRegionTypeName1 ??= string.Empty;
             FilledRegionTypeName2 ??= string.Empty;
             FilledRegionTypeName3 ??= string.Empty;
+            FilledRegion1CentreText ??= string.Empty;
+            FilledRegion2CentreText ??= string.Empty;
+            FilledRegion3CentreText ??= string.Empty;
 
             // Clamp distributed-mode fields.
             if (!System.Enum.IsDefined(typeof(TextNotePlacementMode), TextNote1Mode))
@@ -375,6 +399,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
             TextNote1GapMm = ClampGap(TextNote1GapMm);
             TextNote2GapMm = ClampGap(TextNote2GapMm);
             TextNote3GapMm = ClampGap(TextNote3GapMm);
+            TextNoteTypeName ??= string.Empty;
             TextNoteLeaderStyleName ??= string.Empty;
             if (double.IsNaN(TextNoteOutsideOffsetMm) || double.IsInfinity(TextNoteOutsideOffsetMm))
                 TextNoteOutsideOffsetMm = 50.0;

@@ -809,6 +809,16 @@ ToolWindowShell layout:
                                                  ToolTip="Tile height (mm)."/>
                                     </StackPanel>
                                 </WrapPanel>
+                                <DockPanel Margin="24,2,0,0">
+                                    <CheckBox DockPanel.Dock="Left" Content="Centre text:" VerticalAlignment="Center" Margin="0,0,6,0"
+                                              IsChecked="{Binding FilledRegion1PlaceCentreText}"
+                                              IsEnabled="{Binding PlaceFilledRegion1}"
+                                              ToolTip="Place a text note at the centre of each hatch."/>
+                                    <TextBox Style="{StaticResource StyledTextInput}"
+                                             Text="{Binding FilledRegion1CentreText, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding FilledRegion1PlaceCentreText}"
+                                             ToolTip="Text to place at the centre of each filled region."/>
+                                </DockPanel>
                             </StackPanel>
 
                             <!-- Filled Region 2 -->
@@ -849,6 +859,16 @@ ToolWindowShell layout:
                                                  ToolTip="Tile height (mm)."/>
                                     </StackPanel>
                                 </WrapPanel>
+                                <DockPanel Margin="24,2,0,0">
+                                    <CheckBox DockPanel.Dock="Left" Content="Centre text:" VerticalAlignment="Center" Margin="0,0,6,0"
+                                              IsChecked="{Binding FilledRegion2PlaceCentreText}"
+                                              IsEnabled="{Binding PlaceFilledRegion2}"
+                                              ToolTip="Place a text note at the centre of each hatch."/>
+                                    <TextBox Style="{StaticResource StyledTextInput}"
+                                             Text="{Binding FilledRegion2CentreText, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding FilledRegion2PlaceCentreText}"
+                                             ToolTip="Text to place at the centre of each filled region."/>
+                                </DockPanel>
                             </StackPanel>
 
                             <!-- Filled Region 3 -->
@@ -889,6 +909,16 @@ ToolWindowShell layout:
                                                  ToolTip="Tile height (mm)."/>
                                     </StackPanel>
                                 </WrapPanel>
+                                <DockPanel Margin="24,2,0,0">
+                                    <CheckBox DockPanel.Dock="Left" Content="Centre text:" VerticalAlignment="Center" Margin="0,0,6,0"
+                                              IsChecked="{Binding FilledRegion3PlaceCentreText}"
+                                              IsEnabled="{Binding PlaceFilledRegion3}"
+                                              ToolTip="Place a text note at the centre of each hatch."/>
+                                    <TextBox Style="{StaticResource StyledTextInput}"
+                                             Text="{Binding FilledRegion3CentreText, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding FilledRegion3PlaceCentreText}"
+                                             ToolTip="Text to place at the centre of each filled region."/>
+                                </DockPanel>
                             </StackPanel>
 
                             <Border Style="{StaticResource BaseCard}" Padding="10,8" Margin="0,2,0,0"
