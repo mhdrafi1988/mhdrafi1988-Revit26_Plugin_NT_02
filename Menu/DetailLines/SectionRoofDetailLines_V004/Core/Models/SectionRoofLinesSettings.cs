@@ -225,6 +225,14 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
         /// <summary>Tile height in mm when filled region 3 is distributed.</summary>
         public double FilledRegion3HeightMm { get; set; } = 100.0;
 
+        // ── V004 fields: recent type tracking ────────────────────────────
+
+        /// <summary>Recently used TextNoteType names, most recent first (capped at 10).</summary>
+        public System.Collections.Generic.List<string> RecentTextNoteTypeNames { get; set; } = new();
+
+        /// <summary>Recently used FilledRegionType names, most recent first (capped at 10).</summary>
+        public System.Collections.Generic.List<string> RecentFilledRegionTypeNames { get; set; } = new();
+
         // ── V003 compat fields (read during migration, not used at runtime) ──
 
         /// <summary>V003 single toggle — migrated into individual PlaceTextNote1/2/3.</summary>
@@ -311,6 +319,9 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
             // 100×100 mm, so an older file opens the same way it always did. Nothing to migrate.
             if (Version < 6) Version = 6;
 
+            // Version 7: recent type name tracking — empty lists by default, nothing to migrate.
+            if (Version < 7) Version = 7;
+
             if (!System.Enum.IsDefined(typeof(SectionSourceKind), SectionSource))
                 SectionSource = SectionSourceKind.ActiveSheet;
 
@@ -384,6 +395,13 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
             FilledRegion2HeightMm = ClampSize(FilledRegion2HeightMm);
             FilledRegion3WidthMm = ClampSize(FilledRegion3WidthMm);
             FilledRegion3HeightMm = ClampSize(FilledRegion3HeightMm);
+
+            RecentTextNoteTypeNames ??= new();
+            if (RecentTextNoteTypeNames.Count > 10)
+                RecentTextNoteTypeNames.RemoveRange(10, RecentTextNoteTypeNames.Count - 10);
+            RecentFilledRegionTypeNames ??= new();
+            if (RecentFilledRegionTypeNames.Count > 10)
+                RecentFilledRegionTypeNames.RemoveRange(10, RecentFilledRegionTypeNames.Count - 10);
 
             return this;
         }

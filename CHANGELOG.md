@@ -19,9 +19,11 @@ Each release lists every tool whose version changed, under the plugin version.
   - **Outside mode** for text notes: places text to the right of the crop box with a horizontal
     leader line and auto-expands the annotation crop region so it stays visible.
   - User-specified tile size (width × height in mm) for filled regions in Distributed mode.
-  - TextNoteType picker populated from the project's available types.
+  - TextNoteType picker populated from the project's available types, with recently used types
+    shown first (tracked across sessions).
+  - FilledRegionType dropdowns also show recently used types first.
   - Leader line style picker for Outside mode.
-  - Settings version bumped to 6; old settings migrate automatically.
+  - Settings version bumped to 7; old settings migrate automatically.
 
 ## [8.20.0] — 2026-12-14
 

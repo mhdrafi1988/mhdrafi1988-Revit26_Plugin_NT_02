@@ -687,7 +687,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
             OnPropertyChanged(nameof(WallLineStylePick));
 
             FilledRegionTypeOptions.Clear();
-            foreach (string name in snapshot.FilledRegionTypeNames) FilledRegionTypeOptions.Add(name);
+            foreach (string name in RecentFirst(snapshot.FilledRegionTypeNames, _settings.RecentFilledRegionTypeNames))
+                FilledRegionTypeOptions.Add(name);
             string fallback = FilledRegionTypeOptions.Count > 0 ? FilledRegionTypeOptions[0] : string.Empty;
             if (!string.IsNullOrEmpty(FilledRegionTypeName1) && !FilledRegionTypeOptions.Contains(FilledRegionTypeName1))
                 FilledRegionTypeName1 = fallback;
@@ -697,7 +698,8 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
                 FilledRegionTypeName3 = fallback;
 
             TextNoteTypeOptions.Clear();
-            foreach (string name in snapshot.TextNoteTypeNames) TextNoteTypeOptions.Add(name);
+            foreach (string name in RecentFirst(snapshot.TextNoteTypeNames, _settings.RecentTextNoteTypeNames))
+                TextNoteTypeOptions.Add(name);
             if (!string.IsNullOrEmpty(TextNoteTypeName) && !TextNoteTypeOptions.Contains(TextNoteTypeName))
                 TextNoteTypeName = TextNoteTypeOptions.Count > 0 ? TextNoteTypeOptions[0] : string.Empty;
 
@@ -930,6 +932,48 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
                 foreach (CategoryNode category in source.Categories) category.RefreshFromChildren();
                 source.RefreshCounts();
             }
+        }
+
+        /// <summary>
+        /// Returns <paramref name="all"/> reordered so that names in <paramref name="recent"/>
+        /// come first (in their recent order), followed by the rest in their original order.
+        /// </summary>
+        private static IEnumerable<string> RecentFirst(IEnumerable<string> all, List<string> recent)
+        {
+            if (recent == null || recent.Count == 0) return all;
+            var allList = all.ToList();
+            var allSet = new HashSet<string>(allList, StringComparer.OrdinalIgnoreCase);
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var result = new List<string>(allList.Count);
+            foreach (string r in recent)
+            {
+                if (!string.IsNullOrEmpty(r) && allSet.Contains(r) && seen.Add(r))
+                    result.Add(r);
+            }
+            foreach (string name in allList)
+            {
+                if (seen.Add(name)) result.Add(name);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Prepends the type names used in this run to the recent lists in settings (capped at 10).
+        /// </summary>
+        private void RecordRecentTypes()
+        {
+            PrependRecent(_settings.RecentTextNoteTypeNames, TextNoteTypeName);
+            PrependRecent(_settings.RecentFilledRegionTypeNames, FilledRegionTypeName1);
+            PrependRecent(_settings.RecentFilledRegionTypeNames, FilledRegionTypeName2);
+            PrependRecent(_settings.RecentFilledRegionTypeNames, FilledRegionTypeName3);
+        }
+
+        private static void PrependRecent(List<string> recent, string name)
+        {
+            if (string.IsNullOrEmpty(name)) return;
+            recent.RemoveAll(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
+            recent.Insert(0, name);
+            if (recent.Count > 10) recent.RemoveRange(10, recent.Count - 10);
         }
 
         private bool HasOption(string name) => LineStyleOptions.Any(o => o.Name == (name ?? string.Empty));

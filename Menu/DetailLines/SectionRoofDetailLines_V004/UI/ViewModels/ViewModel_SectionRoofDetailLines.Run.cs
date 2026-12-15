@@ -193,6 +193,7 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.UI.ViewModels
             foreach (SectionRowViewModel shown in Sections) shown.Refresh();
 
             LinesCreatedText = report.LinesCreated.ToString();
+            RecordRecentTypes();
 
             int totalCreated = report.LinesCreated + report.TextNotesCreated + report.FilledRegionsCreated;
             AddLog(totalCreated > 0 ? LogLevel.Success : LogLevel.Warning,
