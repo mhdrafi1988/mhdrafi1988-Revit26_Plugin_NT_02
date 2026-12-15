@@ -1,7 +1,7 @@
 <title>Creaser Adv V012 — UI Preview</title>
 <!--
-  Tool: Creaser Adv V012 (12.1.1)
-  Plugin: Revit26_Plugin_Revised
+  Tool: Creaser Adv V012 (12.2.0)
+  Plugin: Revit26_Plugin_Revised 8.22.0
   XAML: Menu/RoofTools/Lines/Creaser/CreaserAdv_V012/CreaserAdvWindow.xaml
   Artifact: https://claude.ai/artifact/2GfJqskx7s3wwTedAvrbFB
 -->
@@ -313,14 +313,14 @@ body {
 }
 </style>
 
-<p class="sample-note">UI Preview — Creaser Adv V012 (12.1.1) &middot; Sample data shown</p>
+<p class="sample-note">UI Preview — Creaser Adv V012 (12.2.0) &middot; Sample data shown</p>
 
 <div class="window-wrap">
 <div class="window">
 
   <!-- Title bar -->
   <div class="title-bar">
-    <span>Creaser Adv v12.1.1</span>
+    <span>Creaser Adv v12.2.0</span>
     <div class="title-bar-buttons">
       <span class="btn-min"></span>
       <span class="btn-max"></span>
@@ -331,7 +331,7 @@ body {
   <!-- Shell header -->
   <div class="shell-header">
     <div class="shell-title">Creaser Advanced</div>
-    <div class="shell-subtitle">Roof creases &rarr; detail items &nbsp;&middot;&nbsp; v12.1.1</div>
+    <div class="shell-subtitle">Roof creases &rarr; detail items &nbsp;&middot;&nbsp; v12.2.0</div>
 
     <!-- Metrics row 1 -->
     <div class="metrics-row">
@@ -345,7 +345,7 @@ body {
       </div>
       <div class="metric-card">
         <div class="metric-label">Created</div>
-        <div class="metric-number success">18</div>
+        <div class="metric-number success">22</div>
       </div>
     </div>
     <!-- Metrics row 2 -->
@@ -436,13 +436,13 @@ body {
         <div>Step 2/6 &mdash; Horizontal filter</div>
         <div class="ok">&nbsp; kept: 22 creases, 16 boundary</div>
         <div>Step 3/6 &mdash; Dijkstra path filter</div>
-        <div class="warn">&nbsp; ridge points excluded: 4</div>
-        <div class="ok">&nbsp; kept: 20 creases</div>
+        <div class="ok">&nbsp; ridge points: 4 — edges kept in all descent directions <span style="color:#4CC18A;font-size:10px;background:rgba(76,193,138,0.15);padding:1px 5px;border-radius:3px;margin-left:4px;">NEW</span></div>
+        <div class="ok">&nbsp; kept: 24 creases</div>
         <div>Step 4/6 &mdash; Project to plan</div>
         <div>Step 5/6 &mdash; Minimum length filter</div>
-        <div class="ok">&nbsp; kept: 18 creases, 16 boundary</div>
+        <div class="ok">&nbsp; kept: 22 creases, 16 boundary</div>
         <div>Step 6/6 &mdash; Place detail items</div>
-        <div class="ok">&nbsp; created: 18 &nbsp;<span class="err">failed: 2</span></div>
+        <div class="ok">&nbsp; created: 22 &nbsp;<span class="err">failed: 2</span></div>
       </div>
     </div>
 
@@ -450,7 +450,7 @@ body {
 
   <!-- Footer -->
   <div class="footer">
-    <span class="status-text">Completed &mdash; 18 created, 2 failed</span>
+    <span class="status-text">Completed &mdash; 22 created, 2 failed</span>
     <button class="btn-primary">Run</button>
     <button class="btn-outline">Close</button>
   </div>
