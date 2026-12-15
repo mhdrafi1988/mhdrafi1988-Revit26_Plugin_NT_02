@@ -123,6 +123,12 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
         /// <summary>Where text note 1 is placed in the section view.</summary>
         public TextNotePosition TextNote1Position { get; set; } = TextNotePosition.TopLeft;
 
+        /// <summary>How text note 1 is placed: single position or distributed grid.</summary>
+        public TextNotePlacementMode TextNote1Mode { get; set; } = TextNotePlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap in mm when text note 1 is distributed.</summary>
+        public double TextNote1GapMm { get; set; } = 200.0;
+
         /// <summary>Place text note 2.</summary>
         public bool PlaceTextNote2 { get; set; }
 
@@ -131,6 +137,12 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
 
         /// <summary>Where text note 2 is placed in the section view.</summary>
         public TextNotePosition TextNote2Position { get; set; } = TextNotePosition.TopCentre;
+
+        /// <summary>How text note 2 is placed: single position or distributed grid.</summary>
+        public TextNotePlacementMode TextNote2Mode { get; set; } = TextNotePlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap in mm when text note 2 is distributed.</summary>
+        public double TextNote2GapMm { get; set; } = 200.0;
 
         /// <summary>Place text note 3.</summary>
         public bool PlaceTextNote3 { get; set; }
@@ -141,6 +153,12 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
         /// <summary>Where text note 3 is placed in the section view.</summary>
         public TextNotePosition TextNote3Position { get; set; } = TextNotePosition.TopRight;
 
+        /// <summary>How text note 3 is placed: single position or distributed grid.</summary>
+        public TextNotePlacementMode TextNote3Mode { get; set; } = TextNotePlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap in mm when text note 3 is distributed.</summary>
+        public double TextNote3GapMm { get; set; } = 200.0;
+
         // ── V004 fields: individual filled regions ───────────────────────
 
         /// <summary>Place filled region 1.</summary>
@@ -149,17 +167,53 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
         /// <summary>Hatch type name for filled region 1.</summary>
         public string FilledRegionTypeName1 { get; set; } = string.Empty;
 
+        /// <summary>How filled region 1 is placed: single position or distributed grid.</summary>
+        public FilledRegionPlacementMode FilledRegion1Mode { get; set; } = FilledRegionPlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap in mm when filled region 1 is distributed.</summary>
+        public double FilledRegion1GapMm { get; set; } = 200.0;
+
+        /// <summary>Tile width in mm when filled region 1 is distributed.</summary>
+        public double FilledRegion1WidthMm { get; set; } = 100.0;
+
+        /// <summary>Tile height in mm when filled region 1 is distributed.</summary>
+        public double FilledRegion1HeightMm { get; set; } = 100.0;
+
         /// <summary>Place filled region 2.</summary>
         public bool PlaceFilledRegion2 { get; set; }
 
         /// <summary>Hatch type name for filled region 2.</summary>
         public string FilledRegionTypeName2 { get; set; } = string.Empty;
 
+        /// <summary>How filled region 2 is placed: single position or distributed grid.</summary>
+        public FilledRegionPlacementMode FilledRegion2Mode { get; set; } = FilledRegionPlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap in mm when filled region 2 is distributed.</summary>
+        public double FilledRegion2GapMm { get; set; } = 200.0;
+
+        /// <summary>Tile width in mm when filled region 2 is distributed.</summary>
+        public double FilledRegion2WidthMm { get; set; } = 100.0;
+
+        /// <summary>Tile height in mm when filled region 2 is distributed.</summary>
+        public double FilledRegion2HeightMm { get; set; } = 100.0;
+
         /// <summary>Place filled region 3.</summary>
         public bool PlaceFilledRegion3 { get; set; }
 
         /// <summary>Hatch type name for filled region 3.</summary>
         public string FilledRegionTypeName3 { get; set; } = string.Empty;
+
+        /// <summary>How filled region 3 is placed: single position or distributed grid.</summary>
+        public FilledRegionPlacementMode FilledRegion3Mode { get; set; } = FilledRegionPlacementMode.Position;
+
+        /// <summary>Centre-to-centre gap in mm when filled region 3 is distributed.</summary>
+        public double FilledRegion3GapMm { get; set; } = 200.0;
+
+        /// <summary>Tile width in mm when filled region 3 is distributed.</summary>
+        public double FilledRegion3WidthMm { get; set; } = 100.0;
+
+        /// <summary>Tile height in mm when filled region 3 is distributed.</summary>
+        public double FilledRegion3HeightMm { get; set; } = 100.0;
 
         // ── V003 compat fields (read during migration, not used at runtime) ──
 
@@ -243,6 +297,10 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
                 Version = 5;
             }
 
+            // Version 6: distributed placement modes — new fields default to Position / 200 mm /
+            // 100×100 mm, so an older file opens the same way it always did. Nothing to migrate.
+            if (Version < 6) Version = 6;
+
             if (!System.Enum.IsDefined(typeof(SectionSourceKind), SectionSource))
                 SectionSource = SectionSourceKind.ActiveSheet;
 
@@ -285,7 +343,47 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
             FilledRegionTypeName1 ??= string.Empty;
             FilledRegionTypeName2 ??= string.Empty;
             FilledRegionTypeName3 ??= string.Empty;
+
+            // Clamp distributed-mode fields.
+            if (!System.Enum.IsDefined(typeof(TextNotePlacementMode), TextNote1Mode))
+                TextNote1Mode = TextNotePlacementMode.Position;
+            if (!System.Enum.IsDefined(typeof(TextNotePlacementMode), TextNote2Mode))
+                TextNote2Mode = TextNotePlacementMode.Position;
+            if (!System.Enum.IsDefined(typeof(TextNotePlacementMode), TextNote3Mode))
+                TextNote3Mode = TextNotePlacementMode.Position;
+            TextNote1GapMm = ClampGap(TextNote1GapMm);
+            TextNote2GapMm = ClampGap(TextNote2GapMm);
+            TextNote3GapMm = ClampGap(TextNote3GapMm);
+
+            if (!System.Enum.IsDefined(typeof(FilledRegionPlacementMode), FilledRegion1Mode))
+                FilledRegion1Mode = FilledRegionPlacementMode.Position;
+            if (!System.Enum.IsDefined(typeof(FilledRegionPlacementMode), FilledRegion2Mode))
+                FilledRegion2Mode = FilledRegionPlacementMode.Position;
+            if (!System.Enum.IsDefined(typeof(FilledRegionPlacementMode), FilledRegion3Mode))
+                FilledRegion3Mode = FilledRegionPlacementMode.Position;
+            FilledRegion1GapMm = ClampGap(FilledRegion1GapMm);
+            FilledRegion2GapMm = ClampGap(FilledRegion2GapMm);
+            FilledRegion3GapMm = ClampGap(FilledRegion3GapMm);
+            FilledRegion1WidthMm = ClampSize(FilledRegion1WidthMm);
+            FilledRegion1HeightMm = ClampSize(FilledRegion1HeightMm);
+            FilledRegion2WidthMm = ClampSize(FilledRegion2WidthMm);
+            FilledRegion2HeightMm = ClampSize(FilledRegion2HeightMm);
+            FilledRegion3WidthMm = ClampSize(FilledRegion3WidthMm);
+            FilledRegion3HeightMm = ClampSize(FilledRegion3HeightMm);
+
             return this;
+        }
+
+        private static double ClampGap(double v)
+        {
+            if (double.IsNaN(v) || double.IsInfinity(v)) return 200.0;
+            return Math.Min(5000.0, Math.Max(10.0, v));
+        }
+
+        private static double ClampSize(double v)
+        {
+            if (double.IsNaN(v) || double.IsInfinity(v)) return 100.0;
+            return Math.Min(1000.0, Math.Max(5.0, v));
         }
     }
 }

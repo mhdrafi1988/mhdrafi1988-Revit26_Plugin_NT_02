@@ -116,6 +116,26 @@ namespace Revit26_Plugin_Revised.SectionRoofDetailLines.V004.Core.Models
         AdjacentToRoof
     }
 
+    /// <summary>How a text note slot is placed: at a named position, or tiled across the crop box.</summary>
+    public enum TextNotePlacementMode
+    {
+        /// <summary>Place at a single <see cref="TextNotePosition"/>.</summary>
+        Position,
+
+        /// <summary>Tile across the crop box in a grid with a fixed centre-to-centre gap.</summary>
+        Distributed
+    }
+
+    /// <summary>How a filled region slot is placed: at the centre, or tiled across the crop box.</summary>
+    public enum FilledRegionPlacementMode
+    {
+        /// <summary>Place side by side at the centre of the crop box (current behaviour).</summary>
+        Position,
+
+        /// <summary>Tile across the crop box in a grid with a fixed centre-to-centre gap.</summary>
+        Distributed
+    }
+
     /// <summary>
     /// Where a text note is placed inside the section view's crop box.
     /// </summary>
