@@ -9,6 +9,13 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.23.0] — 2026-12-16
+
+### Fixed
+- **Base Level to Parameter (1.4.2)** — element listing now excludes categories that cannot carry
+  bound parameters (cameras, etc.). Previously these appeared in the list but were skipped at
+  run time with "category takes no parameters". Now they are filtered out up front.
+
 ## [8.22.0] — 2026-12-15
 
 ### Changed

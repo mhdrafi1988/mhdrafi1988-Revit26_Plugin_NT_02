@@ -90,11 +90,12 @@ namespace Revit26_Plugin_Revised.BaseLevelToParameter.V001.Infrastructure
             }
         }
 
-        /// <summary>A placed model element of the host model: has a model category, is not view-specific, a link, an import or a model line.</summary>
+        /// <summary>A placed model element of the host model: has a model category that allows bound parameters, is not view-specific, a link, an import or a model line.</summary>
         private static bool IsModelElement(Element e)
         {
             Category c = e.Category;
             if (c == null || c.CategoryType != CategoryType.Model) return false;
+            if (!c.AllowsBoundParameters) return false;
             if (e.ViewSpecific) return false;
             if (e is RevitLinkInstance || e is ImportInstance || e is CurveElement || e is SketchPlane) return false;
             if (e.Id.Value < 0) return false;
