@@ -16,6 +16,19 @@ Each release lists every tool whose version changed, under the plugin version.
   now keep edges in all descent directions instead of being excluded. Detail items are placed from
   the ridge going both ways down the slope.
 
+### Fixed
+- **Base Level to Parameter (1.4.2)** — element listing now excludes categories that cannot carry
+  bound parameters (cameras, etc.). Previously these appeared in the list but were skipped at
+  run time with "category takes no parameters". Now they are filtered out up front.
+
+## [8.22.1] — 2026-12-16
+
+### Fixed
+- **Schedule Export / Import (7.2.2)** — export no longer crashes with "The referenced object is
+  not valid" when a schedule contains elements that have been deleted or whose creation was undone.
+  Invalid elements are now skipped and reported in the export notes instead of aborting the entire
+  export.
+
 ## [8.22.0] — 2026-12-15
 
 ### Changed
