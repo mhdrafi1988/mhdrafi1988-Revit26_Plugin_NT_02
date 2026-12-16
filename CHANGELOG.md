@@ -9,6 +9,13 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.21.1] — 2026-12-16
+
+### Changed
+- **Divide Inner Loops (13.0.1)** — improved padding and spacing in the sidebar Division settings
+  and Selection sections: taller and wider text inputs (30×68 px), more breathing room between
+  radio buttons, inputs, hint texts and separators.
+
 ## [8.21.0] — 2026-12-14
 
 ### Added
