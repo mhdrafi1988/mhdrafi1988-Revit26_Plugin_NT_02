@@ -11,6 +11,11 @@ Each release lists every tool whose version changed, under the plugin version.
 
 ## [8.23.0] — 2026-12-16
 
+### Changed
+- **Floor Creaser (1.2.0)** — same ridge fix as Creaser Adv 12.2.0: ridge points (local Z maxima)
+  now keep edges in all descent directions instead of being excluded. Detail items are placed from
+  the ridge going both ways down the slope.
+
 ### Fixed
 - **Base Level to Parameter (1.4.2)** — element listing now excludes categories that cannot carry
   bound parameters (cameras, etc.). Previously these appeared in the list but were skipped at
