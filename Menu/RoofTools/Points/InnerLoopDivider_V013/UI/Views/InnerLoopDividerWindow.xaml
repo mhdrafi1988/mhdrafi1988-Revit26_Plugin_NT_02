@@ -25,6 +25,9 @@ Changes vs V012:
           Shared/SharedStyles.xaml), with the line count in its header.
           Copy All / Copy Selected / Clear unchanged.
   SIZE    1180x820 (was 1000x760), MinWidth 1000, MinHeight 640.
+  PAD     sidebar inputs: taller TextBoxes (30px, was 26), wider (68px, was
+          64), inner Padding 4,3; more vertical breathing room between radio
+          buttons, inputs, hint text and separators; Selection button gap 8px.
   FOOTER  unchanged: Add Shape Points → Close.
 =======================================================
 -->
@@ -272,13 +275,14 @@ Changes vs V012:
                     <Border Style="{StaticResource SectionCard}">
                         <StackPanel>
                             <TextBlock Text="Division settings" Style="{StaticResource SectionTitle}"/>
-                            <StackPanel Margin="12,0,12,12">
+                            <StackPanel Margin="12,4,12,14">
 
                                 <!-- Count mode -->
                                 <RadioButton GroupName="DivisionMode"
                                              Content="Points per loop"
-                                             IsChecked="{Binding UseCount, Mode=TwoWay}"/>
-                                <Grid Margin="0,6,0,0">
+                                             IsChecked="{Binding UseCount, Mode=TwoWay}"
+                                             Margin="0,2,0,0"/>
+                                <Grid Margin="0,8,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
@@ -289,19 +293,21 @@ Changes vs V012:
                                              Style="{StaticResource BorderlessTextInput}"
                                              Text="{Binding GlobalDivisionPoints, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              IsEnabled="{Binding UseCount}"
-                                             MaxLength="3" Width="64" Height="26"
+                                             MaxLength="3" Width="68" Height="30"
+                                             Padding="4,3"
                                              HorizontalContentAlignment="Center"/>
                                 </Grid>
                                 <TextBlock Text="Points around the whole loop, corners included. Rows stay editable."
-                                           Style="{StaticResource HintText}"/>
+                                           Style="{StaticResource HintText}" Margin="0,4,0,0"/>
 
-                                <Border Style="{StaticResource SeparatorLine}" Margin="0,10,0,10"/>
+                                <Border Style="{StaticResource SeparatorLine}" Margin="0,12,0,12"/>
 
                                 <!-- Spacing mode -->
                                 <RadioButton GroupName="DivisionMode"
                                              Content="Max spacing"
-                                             IsChecked="{Binding UseSpacing, Mode=TwoWay}"/>
-                                <Grid Margin="0,6,0,0">
+                                             IsChecked="{Binding UseSpacing, Mode=TwoWay}"
+                                             Margin="0,2,0,0"/>
+                                <Grid Margin="0,8,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
@@ -312,19 +318,21 @@ Changes vs V012:
                                              Style="{StaticResource BorderlessTextInput}"
                                              Text="{Binding SpacingMeters, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:0.###}}"
                                              IsEnabled="{Binding UseSpacing}"
-                                             MaxLength="6" Width="64" Height="26"
+                                             MaxLength="6" Width="68" Height="30"
+                                             Padding="4,3"
                                              HorizontalContentAlignment="Center"/>
                                 </Grid>
                                 <TextBlock Text="No gap along a loop longer than this. Circles get at least 3 points."
-                                           Style="{StaticResource HintText}"/>
+                                           Style="{StaticResource HintText}" Margin="0,4,0,0"/>
 
-                                <Border Style="{StaticResource SeparatorLine}" Margin="0,10,0,10"/>
+                                <Border Style="{StaticResource SeparatorLine}" Margin="0,12,0,12"/>
 
                                 <!-- Reset -->
                                 <CheckBox Content="Reset existing offsets to 0 first"
-                                          IsChecked="{Binding ResetOffsetsFirst, Mode=TwoWay}"/>
+                                          IsChecked="{Binding ResetOffsetsFirst, Mode=TwoWay}"
+                                          Margin="0,2,0,0"/>
                                 <TextBlock Text="Off by default. Flattens EVERY shape point on the roof, in the same Undo step as Apply."
-                                           Style="{StaticResource HintText}"/>
+                                           Style="{StaticResource HintText}" Margin="0,4,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -333,10 +341,10 @@ Changes vs V012:
                     <Border Style="{StaticResource SectionCard}">
                         <StackPanel>
                             <TextBlock Text="Selection" Style="{StaticResource SectionTitle}"/>
-                            <Grid Margin="12,0,12,12">
+                            <Grid Margin="12,4,12,14">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
@@ -351,7 +359,7 @@ Changes vs V012:
                                         Command="{Binding ClearSelectionCommand}"/>
                                 <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Content="Re-analyze"
                                         Style="{StaticResource SmallSecondaryButton}"
-                                        Margin="0,6,0,0"
+                                        Margin="0,8,0,0"
                                         Command="{Binding AnalyzeCommand}"/>
                             </Grid>
                         </StackPanel>
