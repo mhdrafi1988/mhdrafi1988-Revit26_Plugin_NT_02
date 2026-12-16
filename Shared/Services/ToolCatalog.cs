@@ -105,7 +105,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo CreaserAdv = Add("Creaser Adv", "12.2.0", "V012", "Revit26_Plugin_Revised.CreaserAdv.V012");
         public static readonly ToolInfo FloorCreaseLinesByOpenings = Add("Floor Crease Lines By Openings", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorCreaseLinesByOpenings.V001");
         public static readonly ToolInfo FloorCreaseLinesByPoints = Add("Floor Crease Lines By Points", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorCreaseLinesByPoints.V001");
-        public static readonly ToolInfo FloorCreaser = Add("Floor Creaser", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorCreaser.V001");
+        public static readonly ToolInfo FloorCreaser = Add("Floor Creaser", "1.2.0", "V001", "Revit26_Plugin_Revised.FloorCreaser.V001");
         public static readonly ToolInfo RoofTag = Add("Roof Tag", "18.2.0", "V018", "Revit26_Plugin_Revised.RoofTag.V018");
         public static readonly ToolInfo TagToText = Add("Tag To Text", "1.4.0", "V001", "Revit26_Plugin_Revised.TagToText.V001");
         public static readonly ToolInfo AlignSpotElevations = Add("Align Spot Elevations", "1.10.1", "V001", "Revit26_Plugin_Revised.AlignSpotElevations.V001");
