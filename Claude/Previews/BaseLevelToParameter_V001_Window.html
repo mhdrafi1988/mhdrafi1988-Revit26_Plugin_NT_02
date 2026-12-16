@@ -1,6 +1,9 @@
 <title>Base Level to Parameter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Base Level to Parameter V001, tool 1.4.1, plugin 7.13.1.
+<!-- UI preview (CLAUDE.md "UI previews"): Base Level to Parameter V001, tool 1.4.2, plugin 8.23.0.
+     New in 1.4.2: element listing now filters out categories that cannot carry bound parameters
+     (cameras, mass, etc.) — they no longer appear in the grid. Previously they were listed but
+     skipped at run time with "category takes no parameters".
      New in 1.4.1: the Activity Log is collapsible, collapsed by default ("▸ Activity Log · N lines"), remembered,
      and opens by itself when an error is logged. Section 2 shows it collapsed, 2d shows it open.
      New in 1.4.0: New Parameter dialog → Categories: "Categories of the ticked elements" (default, as before) or
@@ -27,7 +30,7 @@
      Mirrors: Menu/Coordination/Parameters/BaseLevelToParameter_V001/UI/Views/BaseLevelToParameterWindow.xaml,
               .../UI/Views/NewParameterDialog.xaml (+ BaseLevelToParameterViewModel, NewParameterViewModel),
               Shared/Controls/ToolWindowShellTemplate.xaml, Menu/00_Push_Button_Menu_items/Ribbon/CoordinationRibbon.cs
-     Artifact: https://claude.ai/artifact/C62nZhWEAr4pE46Z292uYq (republish to this URL on every update)
+     Artifact: https://claude.ai/artifact/37y7DFJNq14c1bX2EPKz8z (republish to this URL on every update)
      Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
 <style>
 /* Layout: stacked fixed-width WPF windows, each in its own horizontal scroll box. */
@@ -179,8 +182,8 @@ tr.dim td{color:var(--text3)}
 @media (max-width:760px){.lists{grid-template-columns:1fr}}
 </style>
 
-<h1>Base Level to Parameter <span class="new">1.4.1 · ACTIVITY LOG COLLAPSED</span></h1>
-<p class="note">All element ids, names, paths and values on this page are <b>sample data</b>. New in 1.4.1: the <b>Activity Log</b> starts collapsed (section 2) and opens on click (2d). Green tags also mark what is new in 1.4.0: the <b>Target parameter</b> and <b>Pre-checks</b> cards can be collapsed (section 2 and 2c), and a new parameter can be bound to <b>only the selected categories</b> chosen in a searchable grid (section 3). The decisions behind the layout are listed at the end.</p>
+<h1>Base Level to Parameter <span class="new">1.4.2 · FILTER FIX</span></h1>
+<p class="note">All element ids, names, paths and values on this page are <b>sample data</b>. New in 1.4.2: the element listing <b>excludes categories that cannot carry bound parameters</b> (cameras, mass, etc.) — they no longer appear in the grid. <span class="new">NEW</span> 1.4.1: the <b>Activity Log</b> starts collapsed (section 2) and opens on click (2d). Green tags also mark what is new in 1.4.0: the <b>Target parameter</b> and <b>Pre-checks</b> cards can be collapsed (section 2 and 2c), and a new parameter can be bound to <b>only the selected categories</b> chosen in a searchable grid (section 3). The decisions behind the layout are listed at the end.</p>
 
 <!-- ============ RIBBON ============ -->
 <h2>1 · Ribbon button and tooltip (Documents 2 tab · Coordination panel)</h2>
@@ -199,10 +202,10 @@ tr.dim td{color:var(--text3)}
 <h2>2 · Main window, after “Load Base Level”</h2>
 <div class="scroll">
 <div class="win" style="width:1240px">
-  <div class="titlebar"><span>Base Level to Parameter — v1.4.1</span><span>—□✕</span></div>
+  <div class="titlebar"><span>Base Level to Parameter — v1.4.2</span><span>—□✕</span></div>
   <div class="header">
     <div><div class="t">Base Level to Parameter</div><div class="s">Sample Project · Active view: Level 02 – Floor Plan</div></div>
-    <div class="v">v1.4.1</div>
+    <div class="v">v1.4.2</div>
   </div>
 
   <!-- HEADER CONTENT: metrics -->
@@ -431,7 +434,7 @@ tr.dim td{color:var(--text3)}
 <p class="note">Pre-check c (here and in the main window) blocks a name that appears twice in the shared parameter file; the main window also blocks a file GUID that another project parameter already uses (example: “The GUID of “Base Level Info” in SharedParameters.txt (3f2a…c9e1) is already used in the project by “Old Level Note”.”). Opened by “New Parameter…”. Nothing is created here: Create sets this parameter as the target, and Run in the main window creates it (shared parameter file first, then the project, in the run's transaction).</p>
 <div class="scroll">
 <div class="win dlg" style="width:640px">
-  <div class="titlebar"><span>New Parameter — Base Level to Parameter v1.4.1</span><span>✕</span></div>
+  <div class="titlebar"><span>New Parameter — Base Level to Parameter v1.4.2</span><span>✕</span></div>
   <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
     <div class="form" style="grid-template-columns:130px 1fr">
       <span class="l">Name</span><span class="row"><span class="text" style="flex:1">Base Level Info</span><span class="hint">15 / 25</span></span>
