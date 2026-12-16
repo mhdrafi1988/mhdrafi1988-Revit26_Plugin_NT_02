@@ -9,6 +9,14 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.22.1] — 2026-12-16
+
+### Fixed
+- **Schedule Export / Import (7.2.2)** — export no longer crashes with "The referenced object is
+  not valid" when a schedule contains elements that have been deleted or whose creation was undone.
+  Invalid elements are now skipped and reported in the export notes instead of aborting the entire
+  export.
+
 ## [8.22.0] — 2026-12-15
 
 ### Changed

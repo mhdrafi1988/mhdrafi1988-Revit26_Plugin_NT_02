@@ -209,51 +209,60 @@ namespace Revit26_Plugin_Revised.ScheduleExportImport.V007.Infrastructure.Extern
             var rowsByElement = new List<(Element Elem, ScheduleRow Row)>();
             int tableMisses = 0;
 
+            int invalidElements = 0;
             foreach (var elem in elements)
             {
                 ToolCancellation.CheckCurrent();
-                var row = new ScheduleRow { ElementId = elem.Id.Value };
-                Dictionary<int, string> elemTable = null;
-                if (tableValues != null && !tableValues.TryGetValue(elem.Id.Value, out elemTable))
-                    tableMisses++;
-
-                foreach (var col in columns)
+                if (!elem.IsValidObject) { invalidElements++; continue; }
+                try
                 {
-                    ToolCancellation.CheckCurrent();
-                    string value = string.Empty;
-                    try
+                    var row = new ScheduleRow { ElementId = elem.Id.Value };
+                    Dictionary<int, string> elemTable = null;
+                    if (tableValues != null && !tableValues.TryGetValue(elem.Id.Value, out elemTable))
+                        tableMisses++;
+
+                    foreach (var col in columns)
                     {
-                        switch (col.Source)
+                        ToolCancellation.CheckCurrent();
+                        string value = string.Empty;
+                        try
                         {
-                            case ColumnSource.Count:
-                                value = "1"; // one row per element
-                                break;
-                            case ColumnSource.Table:
-                                if (elemTable != null && elemTable.TryGetValue(col.FieldId, out var text))
-                                    value = text;
-                                break;
-                            default:
-                                var param = FindFieldParameter(elem, col.FieldType, col.ParameterId);
-                                if (param != null)
-                                {
-                                    value = GetParameterDisplayValue(param);
-                                    if (IsImportWritable(elem, col, param))
-                                        editable.Add(col.Header);
-                                    if (!extras.Dropdowns.ContainsKey(col.Header))
+                            switch (col.Source)
+                            {
+                                case ColumnSource.Count:
+                                    value = "1"; // one row per element
+                                    break;
+                                case ColumnSource.Table:
+                                    if (elemTable != null && elemTable.TryGetValue(col.FieldId, out var text))
+                                        value = text;
+                                    break;
+                                default:
+                                    var param = FindFieldParameter(elem, col.FieldType, col.ParameterId);
+                                    if (param != null)
                                     {
-                                        var options = GetDropdownOptions(param);
-                                        if (options != null) extras.Dropdowns[col.Header] = options;
+                                        value = GetParameterDisplayValue(param);
+                                        if (IsImportWritable(elem, col, param))
+                                            editable.Add(col.Header);
+                                        if (!extras.Dropdowns.ContainsKey(col.Header))
+                                        {
+                                            var options = GetDropdownOptions(param);
+                                            if (options != null) extras.Dropdowns[col.Header] = options;
+                                        }
                                     }
-                                }
-                                break;
+                                    break;
+                            }
                         }
+                        catch { }
+                        row.Values[col.Header] = value ?? string.Empty;
                     }
-                    catch { }
-                    row.Values[col.Header] = value ?? string.Empty;
+                    rowsByElement.Add((elem, row));
                 }
-                rowsByElement.Add((elem, row));
+                catch (OperationCanceledException) { throw; }
+                catch { invalidElements++; }
             }
 
+            if (invalidElements > 0)
+                notes.Add($"{invalidElements} element(s) were skipped because they are no longer valid in the model (deleted or undone).");
             if (tableMisses > 0)
                 notes.Add($"{tableMisses} element(s) could not be matched to a schedule table row (Comments not editable for them) — " +
                           $"calculated columns are blank for those rows: {string.Join(", ", tableColumns.Select(c => c.Header))}");
@@ -374,6 +383,7 @@ namespace Revit26_Plugin_Revised.ScheduleExportImport.V007.Infrastructure.Extern
                 foreach (var elem in elements)
                 {
                     ToolCancellation.CheckCurrent();
+                    if (!elem.IsValidObject) continue;
                     var p = elem.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS);
                     if (p == null || p.IsReadOnly) continue;
                     try { p.Set(RowMarker + elem.Id.Value); } catch { }
@@ -756,7 +766,10 @@ namespace Revit26_Plugin_Revised.ScheduleExportImport.V007.Infrastructure.Extern
                ?? throw new InvalidOperationException("Schedule view not found in document.");
 
         private List<Element> CollectScheduleElements(ViewSchedule schedule)
-            => new FilteredElementCollector(_doc, schedule.Id).WhereElementIsNotElementType().ToList();
+            => new FilteredElementCollector(_doc, schedule.Id)
+                .WhereElementIsNotElementType()
+                .Where(e => e.IsValidObject)
+                .ToList();
 
         private Parameter GetTypeParameter(Element elem, string name)
         {
