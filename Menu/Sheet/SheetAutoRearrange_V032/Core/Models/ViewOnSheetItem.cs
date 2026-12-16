@@ -179,6 +179,15 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Models
                     bool textLonger = (tMaxX - tMinX) > LineLengthFt + 1.0 * MmToFeet;
                     tMaxX = textLonger ? Math.Max(tMaxX, tMaxX + delta) : Math.Max(tMinX + 1e-6, tMaxX + delta);
                 }
+                if (s.LineMatchesText && LineLengthFt > 0)
+                {
+                    double offsetFt = s.LineTextOffsetMm * MmToFeet;
+                    bool textLonger = (tMaxX - tMinX) > LineLengthFt + 1.0 * MmToFeet;
+                    // When text is longer the outline already ends at the text; offset extends it.
+                    // When the line is longer the outline shrinks to text width + offset (approximation).
+                    double delta = textLonger ? Math.Max(0, offsetFt) : (offsetFt - LineLengthFt);
+                    tMaxX = Math.Max(tMinX + 1e-6, tMaxX + delta);
+                }
                 if (s.StandardOffset)
                 {
                     XYZ shift = StandardTitleShift(s.GapBelowMm * MmToFeet);

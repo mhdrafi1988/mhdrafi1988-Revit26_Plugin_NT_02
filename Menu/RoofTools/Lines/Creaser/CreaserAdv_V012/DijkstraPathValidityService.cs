@@ -406,6 +406,7 @@ namespace Revit26_Plugin_Revised.CreaserAdv.V012.Services
             string PointStr(int i) => $"({nodes[i].X:F2}, {nodes[i].Y:F2}, {nodes[i].Z:F2})";
 
             double descentTolFt = DescentToleranceMm * MmToFt;
+            double ridgeZTolFt  = DescentToleranceMm * MmToFt;
             var chosenHops = new HashSet<(int, int)>(); // undirected (u,v) pairs that survive
 
             int ridges = 0;
@@ -429,6 +430,38 @@ namespace Revit26_Plugin_Revised.CreaserAdv.V012.Services
                     continue;
                 }
 
+                // Detect ridge: local Z maximum — no neighbor is appreciably higher.
+                bool isRidge = true;
+                foreach (var (nb, _) in nbrs)
+                {
+                    if (nodes[nb].Z > nodes[u].Z + ridgeZTolFt)
+                    {
+                        isRidge = false;
+                        break;
+                    }
+                }
+
+                if (isRidge)
+                {
+                    // Ridge node: keep edges to ALL drain-reachable neighbors
+                    // (water flows from a ridge in both/all directions).
+                    int keptFromRidge = 0;
+                    foreach (var (nb, w) in nbrs)
+                    {
+                        if (!double.IsPositiveInfinity(dist[nb]))
+                        {
+                            chosenHops.Add((Math.Min(u, nb), Math.Max(u, nb)));
+                            keptFromRidge++;
+                        }
+                    }
+                    ridges++;
+                    if (keptFromRidge > 0)
+                        _log.Info($"Ridge point at node {u} {PointStr(u)} — edges kept in all {keptFromRidge} descent direction(s).");
+                    else
+                        _log.Warning($"Ridge point at node {u} {PointStr(u)} — no reachable neighbors, excluded.");
+                    continue;
+                }
+
                 int best = -1;
                 double bestDist = dist[u] - descentTolFt; // must strictly improve beyond tolerance
                 foreach (var (nb, w) in nbrs)
@@ -442,8 +475,21 @@ namespace Revit26_Plugin_Revised.CreaserAdv.V012.Services
 
                 if (best == -1)
                 {
+                    // Not a Z-ridge but no single best descent — keep all reachable edges.
+                    int keptFallback = 0;
+                    foreach (var (nb, w) in nbrs)
+                    {
+                        if (!double.IsPositiveInfinity(dist[nb]))
+                        {
+                            chosenHops.Add((Math.Min(u, nb), Math.Max(u, nb)));
+                            keptFallback++;
+                        }
+                    }
                     ridges++;
-                    _log.Warning($"Ridge point at node {u} {PointStr(u)} — no valid descending edge, excluded.");
+                    if (keptFallback > 0)
+                        _log.Info($"Ridge point at node {u} {PointStr(u)} — no single best descent, edges kept in all {keptFallback} direction(s).");
+                    else
+                        _log.Warning($"Ridge point at node {u} {PointStr(u)} — no valid descending edge, excluded.");
                     continue;
                 }
 

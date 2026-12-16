@@ -86,10 +86,10 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Services
         public static void ApplyToViewports(Document doc, IReadOnlyCollection<ViewOnSheetItem> items,
             ViewTitleSettings settings, ObservableCollection<LogEntry> log)
         {
-            if (!settings.StandardOffset && !settings.LineMatchesWidth)
+            if (!settings.StandardOffset && !settings.LineMatchesWidth && !settings.LineMatchesText)
                 return;
 
-            // Two passes, each followed by a regenerate and a fresh measurement: the line length
+            // Passes each followed by a regenerate and a fresh measurement: the line length
             // can move the title's outline, so the standard position is worked out afterwards.
             var failed = new HashSet<ElementId>();
             if (settings.LineMatchesWidth)
@@ -98,6 +98,24 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Services
                     if (item.BoxWidthFt > 0 && Math.Abs(vp.LabelLineLength - item.BoxWidthFt) > 1e-6)
                         vp.LabelLineLength = item.BoxWidthFt;
                 });
+            if (settings.LineMatchesText)
+            {
+                // Pass 1: shrink each line to minimum so the outline reveals the text width.
+                ChangeTitles(doc, items, failed, log, (vp, item) =>
+                {
+                    if (vp.LabelLineLength > 1e-6)
+                        vp.LabelLineLength = 0;
+                });
+                // Pass 2: set line to measured text width + offset.
+                double offsetFt = settings.LineTextOffsetMm * MmToFeet;
+                ChangeTitles(doc, items, failed, log, (vp, item) =>
+                {
+                    double textWidth = item.TitleMaxX - item.TitleMinX;
+                    double target = Math.Max(0, textWidth + offsetFt);
+                    if (Math.Abs(vp.LabelLineLength - target) > 1e-6)
+                        vp.LabelLineLength = target;
+                });
+            }
             if (settings.StandardOffset)
                 ChangeTitles(doc, items, failed, log, (vp, item) =>
                 {

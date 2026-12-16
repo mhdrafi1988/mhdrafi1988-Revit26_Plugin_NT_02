@@ -1,15 +1,14 @@
 <title>Sheet Auto Rearrange V032</title>
 <meta name="claude:search" content="UI mock-up of the Sheet Auto Rearrange Revit add-in window, version 32. Shows the new Titles tab that packs each view with its title, puts every title in one position and lines titles up per row, with a live sheet preview drawing the titles, plus the Rearrange ribbon dropdown.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Sheet Auto Rearrange 32.0.0 (V032) — new version next to V031. Plugin 8.15.0.
-     Shown: the V032 window with the new Titles tab open (pack each view with its title, same title position with
-     the gap below the view, title line as wide as the view, line up titles in each row), the live preview drawing
-     each view's title under its box, and the Rearrange dropdown (V032, V031, V030, V029, V028). The Order tab
-     (V031) is still there. The preview's packing is a simplified illustration.
-     Built from the view-titles work (PR #164, first written as V031) brought on top of the V031 Order tab.
+<!-- UI preview (CLAUDE.md "UI previews"): Sheet Auto Rearrange 32.1.0 (V032) — Plugin 8.21.0.
+     Shown: the V032 window with the Titles tab open, including the new "Title line as wide as the text" option
+     with an Offset (mm) field, plus the existing options (pack each view with its title, same title position
+     with the gap below the view, title line as wide as the view, line up titles in each row), the live preview
+     drawing each view's title under its box, and the Rearrange dropdown (V032, V031, V030, V029, V028).
      Mirrors: Menu/Sheet/SheetAutoRearrange_V032/UI/Views/SheetAutoRearrangeWindow.xaml
               (+ UI/ViewModels/SheetAutoRearrangeViewModel.cs, Core/Services/ViewTitleService.cs,
-              Menu/00_Push_Button_Menu_items/Ribbon/SheetToolsRibbon.cs; version from Shared/Services/ToolCatalog.cs).
+              Core/Models/ViewTitleSettings.cs; version from Shared/Services/ToolCatalog.cs).
      Artifact: https://claude.ai/artifact/NhfZa7YREWt7zU6e89SqZ8 (republish to this URL on every update)
      Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
 <style>
@@ -160,8 +159,8 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
 
 <div class="page">
   <header>
-    <h1>Sheet Auto Rearrange 32.0.0 <span class="tag">NEW VERSION</span></h1>
-    <p class="muted">V032 is V031 plus a <b>Titles</b> tab: Rearrange can place each view together with its title. Green marks what is new. The Order tab from V031 is unchanged; click the tabs to see them.</p>
+    <h1>Sheet Auto Rearrange 32.1.0</h1>
+    <p class="muted">V032 Titles tab updated: adds <b>"Title line as wide as the text"</b> with an offset field. Mutually exclusive with "Title line as wide as the view". Green marks what is new.</p>
     <span class="sample">Sample data. Sheet, view names and sizes are made up. The preview packing here is simplified.</span>
   </header>
 
@@ -169,8 +168,8 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
     <h2>Tool window</h2>
     <div class="frame">
       <div class="win">
-        <div class="tb"><span>Sheet Auto Rearrange — v32.0.0</span><span>—  ☐  ✕</span></div>
-        <div class="hdr"><span class="t">Sheet Auto Rearrange</span><span class="chip">Active Sheet: A-501 — Wall Sections</span><span class="v">v32.0.0</span></div>
+        <div class="tb"><span>Sheet Auto Rearrange — v32.1.0</span><span>—  ☐  ✕</span></div>
+        <div class="hdr"><span class="t">Sheet Auto Rearrange</span><span class="chip">Active Sheet: A-501 — Wall Sections</span><span class="v">v32.1.0</span></div>
 
         <div class="body">
           <div class="col">
@@ -246,6 +245,9 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
                 <div class="hint sub">Left edge on the view's left edge, top this far below the view.</div></div>
               <div><div class="ck"><span class="cb"></span>Title line as wide as the view</div>
                 <div class="hint sub">Sets each title's extension line to its view's width.</div></div>
+              <div><div class="ck"><span class="cb off"></span>Title line as wide as the text <span class="tag">NEW</span></div>
+                <div class="sub" style="margin-top:4px;opacity:.5"><div class="num">Offset (mm)<span>0</span></div></div>
+                <div class="hint sub">Sets each title's extension line to its text length, plus the offset.</div></div>
               <div><div class="ck"><span class="cb off"></span>Line up titles in each row</div>
                 <div class="hint sub">Needs the same title position. Bottom-aligns the views of each row (sets Align rows to Bottom), so their titles share one line.</div></div>
               <div class="hint">Only the title's position and line length change. The text comes from Title on Sheet and the viewport type.</div>
@@ -273,14 +275,11 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
   </section>
 
   <section>
-    <h2>What changes from V031 <span class="tag">NEW</span></h2>
+    <h2>What's new in 32.1.0 <span class="tag">NEW</span></h2>
     <div class="cmp">
-      <div><b>Titles in the footprint</b><span class="muted">Each view is packed as its box plus its title, so titles no longer overlap the next row or run past the margins.</span></div>
-      <div><b>One title position</b><span class="muted">Every title starts at its view's left edge, a set gap (3 mm) below the view.</span></div>
-      <div><b>Line matches the view</b><span class="muted">Each title's extension line is set to its view's width.</span></div>
-      <div><b>Titles on one line per row</b><span class="muted">Views in a row are bottom-aligned with the same title band, so the titles read across in a line.</span></div>
-      <div><b>Text untouched</b><span class="muted">Only position and line length change. Title on Sheet and the viewport type stay as they are.</span></div>
-      <div><b>Off by default</b><span class="muted">With every title option off, V032 lays out a sheet like V031. Settings go to settings_v032.json; the first open carries V031's over.</span></div>
+      <div><b>Line matches the text <span class="tag">NEW</span></b><span class="muted">Each title's extension line is set to the title text length, plus a configurable offset in mm. Mutually exclusive with "Title line as wide as the view" — checking one unchecks the other.</span></div>
+      <div><b>Offset field</b><span class="muted">A numeric field (mm) under the new checkbox. Positive extends the line past the text, negative shortens it. Range: -50 to 200 mm.</span></div>
+      <div><b>Two-pass detection</b><span class="muted">On Run the tool shrinks lines to minimum to measure the actual text width, then sets each line to text width + offset.</span></div>
     </div>
   </section>
 

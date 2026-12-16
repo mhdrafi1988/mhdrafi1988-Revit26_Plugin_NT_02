@@ -9,6 +9,40 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.22.0] — 2026-12-15
+
+### Changed
+- **Creaser Adv (12.2.0)** — ridge points now keep edges in all descent directions instead of
+  being excluded. When a crease point is a local Z maximum (ridge), detail items are placed from
+  that ridge going both ways down the slope. Previously ridge points were dropped entirely and no
+  creaser was placed there.
+
+## [8.21.0] — 2026-12-14
+
+### Added
+- **Sheet Auto Rearrange (32.1.0)** — new "Title line as wide as the text" option on the Titles
+  tab. Sets each title's extension line to match the title text length, with a configurable offset
+  in mm. Mutually exclusive with "Title line as wide as the view".
+
+## [8.20.0] — 2026-12-14
+
+### Added
+- **Reference Section Head Placer (16.0.0)** — Roof Opening Detection feature: detects all roof
+  openings (Opening elements on roofs and ShaftOpening elements intersecting roof bounding boxes),
+  lists each with size info (diameter, radius, bounding box dimensions). Per-opening drafting view
+  picker sourced from user-selected sheets. Places reference sections sized to opening bounding box
+  plus a configurable margin. Lazy-loaded at Background dispatcher priority so the window opens
+  instantly.
+
+## [8.19.0] — 2026-12-12
+
+### Added
+- **Roof SSL Note V001 (1.0.0)** — places text notes on selected roofs in plan view showing
+  their SSL (Structural Slab Level — bottom elevation from survey point). Optionally includes
+  TOS (Top of Slab) and FFL (Finished Floor Level) as user-typed values. Finds the floor
+  geometrically directly underneath each roof, shows a comparison table (Roof SSL vs Floor Top
+  Elevation), and supports 4 placement positions with an inside/outside area threshold rule.
+
 ## [8.18.0] — 2026-12-11
 
 ### Added

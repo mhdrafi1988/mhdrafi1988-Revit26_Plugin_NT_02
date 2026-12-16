@@ -694,6 +694,15 @@ Changes vs V029 (V030):
                                         <TextBlock Text="Sets each title's extension line to its view's width."
                                                    Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,0,0,8"/>
 
+                                        <CheckBox Content="Title line as wide as the text" IsChecked="{Binding TitleLineMatchesText}" Margin="0,3"/>
+                                        <Grid Margin="20,2,0,0" IsEnabled="{Binding TitleLineMatchesText}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="70"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Offset (mm)" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Column="1" MaxLength="6" FontSize="11" Style="{StaticResource StyledTextInput}" Text="{Binding TitleLineTextOffsetMm}"/>
+                                        </Grid>
+                                        <TextBlock Text="Sets each title's extension line to its text length, plus the offset."
+                                                   Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,2,0,8"/>
+
                                         <CheckBox Content="Line up titles in each row" IsChecked="{Binding TitleAlignBaselines}"
                                                   IsEnabled="{Binding TitleStandardOffset}" Margin="0,3"/>
                                         <TextBlock Text="Needs the same title position. Bottom-aligns the views of each row (sets Align rows to Bottom), so their titles share one line."

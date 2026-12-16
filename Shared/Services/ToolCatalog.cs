@@ -102,7 +102,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo FloorShapeFromLink = Add("Floor Shape From Link", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorShapeFromLink.V001");
         public static readonly ToolInfo RidgeByOpenings = Add("Ridge By Openings", "70.2.0", "V070", "Revit26_Plugin_Revised.RoofRidgeLines.V070");
         public static readonly ToolInfo RidgeByPoints = Add("Ridge By Points", "59.2.0", "V059", "Revit26_Plugin_Revised.RoofTools.LineAndPoints.RoofRidgeLines.V059");
-        public static readonly ToolInfo CreaserAdv = Add("Creaser Adv", "12.1.1", "V012", "Revit26_Plugin_Revised.CreaserAdv.V012");
+        public static readonly ToolInfo CreaserAdv = Add("Creaser Adv", "12.2.0", "V012", "Revit26_Plugin_Revised.CreaserAdv.V012");
         public static readonly ToolInfo FloorCreaseLinesByOpenings = Add("Floor Crease Lines By Openings", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorCreaseLinesByOpenings.V001");
         public static readonly ToolInfo FloorCreaseLinesByPoints = Add("Floor Crease Lines By Points", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorCreaseLinesByPoints.V001");
         public static readonly ToolInfo FloorCreaser = Add("Floor Creaser", "1.1.0", "V001", "Revit26_Plugin_Revised.FloorCreaser.V001");
@@ -136,7 +136,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo SheetAutoRearrangeV029 = Add("Sheet Auto Rearrange", "29.0.2", "V029", "Revit26_Plugin_Revised.SheetAutoRearrange.V029");
         public static readonly ToolInfo SheetAutoRearrangeV030 = Add("Sheet Auto Rearrange", "30.0.1", "V030", "Revit26_Plugin_Revised.SheetAutoRearrange.V030");
         public static readonly ToolInfo SheetAutoRearrangeV031 = Add("Sheet Auto Rearrange", "31.0.0", "V031", "Revit26_Plugin_Revised.SheetAutoRearrange.V031");
-        public static readonly ToolInfo SheetAutoRearrangeV032 = Add("Sheet Auto Rearrange", "32.0.0", "V032", "Revit26_Plugin_Revised.SheetAutoRearrange.V032");
+        public static readonly ToolInfo SheetAutoRearrangeV032 = Add("Sheet Auto Rearrange", "32.1.0", "V032", "Revit26_Plugin_Revised.SheetAutoRearrange.V032");
         public static readonly ToolInfo SheetViewArrange = Add("Sheet View Arrange", "1.5.0", "V001", "Revit26_Plugin_Revised.SheetViewArrange.V001");
         public static readonly ToolInfo SheetAlignDistribute = Add("Sheet Align and Distribute", "1.2.0", "V001", "Revit26_Plugin_Revised.SheetAlignDistribute.V001");
         public static readonly ToolInfo SectionsToSheet = Add("Sections To Sheet", "1.3.0", "V001", "Revit26_Plugin_Revised.SectionsToSheet.V001");
@@ -152,6 +152,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo IslandRoofSplitterV002 = Add("Island Roof Splitter", "2.1.0", "V002", "Revit26_Plugin_Revised.IslandRoofSplitter.V002");
         public static readonly ToolInfo RoofShapeFromLink = Add("Roof Shape From Link", "2.1.0", "V002", "Revit26_Plugin_Revised.RoofShapeFromLink.V002");
         public static readonly ToolInfo RoofPointsAndSlope = Add("Roof Points & Slope", "1.2.0", "V001", "Revit26_Plugin_Revised.RoofPointsAndSlope.V001");
+        public static readonly ToolInfo RoofSSLNote = Add("Roof SSL Note", "1.0.0", "V001", "Revit26_Plugin_Revised.RoofSSLNote.V001");
         public static readonly ToolInfo RoofSlopeBuilder = Add("Roof Slope Builder", "1.1.0", "V001", "Revit26_Plugin_Revised.RoofSlopeBuilder.V001");
         public static readonly ToolInfo RoofSlopeBuilderV002 = Add("Roof Slope Builder", "2.0.0", "V002", "Revit26_Plugin_Revised.RoofSlopeBuilder.V002");
         public static readonly ToolInfo VoidOpenings = Add("Void Openings", "0.4.0", "V001", "Revit26_Plugin_Revised.VoidOpenings.V001");
@@ -171,7 +172,7 @@ namespace Revit26_Plugin_Revised.Shared.Services
         public static readonly ToolInfo CreateSections = Add("Create Sections From Detail Lines", "13.2.0", "V013", "Revit26_Plugin_Revised.CreateSections.V013");
         public static readonly ToolInfo APUS = Add("Auto Place Sections", "324.2.0", "V324", "Revit26_Plugin_Revised.APUS.V324");
         public static readonly ToolInfo CalloutCOP = Add("Callout To Section View Placement", "22.0.0", "V021", "Revit26_Plugin_Revised.CalloutCOP.V021");
-        public static readonly ToolInfo RefSectionHeadPlacer = Add("Reference Section Head Placer", "15.3.0", "V015", "Revit26_Plugin_Revised.RefSectionHeadPlacer.V015");
+        public static readonly ToolInfo RefSectionHeadPlacer = Add("Reference Section Head Placer", "16.0.0", "V015", "Revit26_Plugin_Revised.RefSectionHeadPlacer.V015");
         public static readonly ToolInfo IsolatedSection = Add("Isolated Section", "1.1.0", "V001", "Revit26_Plugin_Revised.IsolatedSection.V001");
         public static readonly ToolInfo SectionViewAutoTagger = Add("Section View Auto Tagger", "6.2.0", "V006", "Revit26_Plugin_Revised.SectionViewAutoTagger.V006");
         public static readonly ToolInfo ViewAutoRenamerV007 = Add("View Auto Renamer", "7.5.0", "V007", "Revit26_Plugin_Revised.ViewAutoRenamer.V007");
