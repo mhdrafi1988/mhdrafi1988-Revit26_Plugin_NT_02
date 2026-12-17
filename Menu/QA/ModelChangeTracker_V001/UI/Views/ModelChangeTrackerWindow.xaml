@@ -261,7 +261,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBox Style="{StaticResource StyledTextInput}" Text="{Binding NewIgnoreParam, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding NewIgnoreParam, UpdateSourceTrigger=PropertyChanged}"
                                      Height="22" FontSize="11" ToolTip="Parameter name to ignore"/>
                             <Button Grid.Column="1" Content="Add" Command="{Binding AddIgnoreCommand}"
                                     Style="{StaticResource SecondaryButton}" Height="22" Margin="4,0,0,0"

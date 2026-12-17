@@ -193,7 +193,7 @@
                                     <ColumnDefinition Width="120" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Water falls to" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                                <TextBox Style="{StaticResource BoxedTextInput}" Grid.Column="1" Text="{Binding Board.WaterFallsTo, Mode=OneWay}" IsReadOnly="True"
+                                <TextBox Style="{StaticResource BorderlessTextInput}" Grid.Column="1" Text="{Binding Board.WaterFallsTo, Mode=OneWay}" IsReadOnly="True"
                                          IsEnabled="False" ToolTip="Locked in this version" />
                             </Grid>
                         </StackPanel>
