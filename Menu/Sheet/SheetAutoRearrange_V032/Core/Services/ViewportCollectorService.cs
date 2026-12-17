@@ -49,10 +49,58 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Services
                     currentCenter: center);
                 // V032: the title's outline and line length too, for the view-title options.
                 ViewTitleService.Measure(viewport, item);
+
+                // V032.2: crop region bounds projected to sheet space, and detail number.
+                MeasureCropRegion(viewport, view, box, item);
+                item.DetailNumber = viewport.get_Parameter(BuiltInParameter.VIEWPORT_DETAIL_NUMBER)?.AsString();
+
                 items.Add(item);
             }
 
             return items;
+        }
+
+        /// <summary>
+        /// V032.2: reads the view's crop box and projects it onto the sheet, relative to
+        /// the viewport box's lower-left corner. Works even when the crop region is not visible.
+        /// </summary>
+        private static void MeasureCropRegion(Viewport viewport, View view, Outline vpBox, ViewOnSheetItem item)
+        {
+            try
+            {
+                var cropBox = view.CropBox;
+                if (cropBox == null || cropBox.Max.X <= cropBox.Min.X || cropBox.Max.Y <= cropBox.Min.Y)
+                    return;
+
+                // Crop box is in view coordinates. The viewport centre maps to the crop box centre,
+                // and the scale converts view units to sheet units.
+                int scale = 1;
+                try { scale = view.Scale; if (scale <= 0) scale = 1; } catch { }
+                double s = 1.0 / scale;
+
+                double cropCX = (cropBox.Min.X + cropBox.Max.X) * 0.5;
+                double cropCY = (cropBox.Min.Y + cropBox.Max.Y) * 0.5;
+                double cropW = (cropBox.Max.X - cropBox.Min.X) * s;
+                double cropH = (cropBox.Max.Y - cropBox.Min.Y) * s;
+
+                // Viewport box centre on sheet
+                double vpCX = (vpBox.MinimumPoint.X + vpBox.MaximumPoint.X) * 0.5;
+                double vpCY = (vpBox.MinimumPoint.Y + vpBox.MaximumPoint.Y) * 0.5;
+                double vpMinX = vpBox.MinimumPoint.X;
+                double vpMinY = vpBox.MinimumPoint.Y;
+
+                // Crop region centre on sheet = viewport centre (the viewport is centred on the crop)
+                double cropSheetMinX = vpCX - cropW / 2.0 - vpMinX;
+                double cropSheetMinY = vpCY - cropH / 2.0 - vpMinY;
+                double cropSheetMaxX = vpCX + cropW / 2.0 - vpMinX;
+                double cropSheetMaxY = vpCY + cropH / 2.0 - vpMinY;
+
+                item.SetCropRegion(cropSheetMinX, cropSheetMinY, cropSheetMaxX, cropSheetMaxY);
+            }
+            catch
+            {
+                // Some view types (schedules, legends) don't support CropBox.
+            }
         }
 
         /// <summary>

@@ -112,9 +112,30 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
             return i < 0 ? int.MaxValue : i;
         }
 
-        /// <summary>The ticked, listed views in the master order — what Run and the preview pack.</summary>
-        private List<ViewOnSheetItem> OrderedTicked() =>
-            Views.Where(v => TypeIsVisible(v.ViewType) && v.IsChecked).OrderBy(OrderIndex).ToList();
+        /// <summary>The ticked, listed views in the active order — what Run and the preview pack.</summary>
+        private List<ViewOnSheetItem> OrderedTicked()
+        {
+            var ticked = Views.Where(v => TypeIsVisible(v.ViewType) && v.IsChecked);
+            return ViewOrderMode switch
+            {
+                ViewOrderMode.BubbleNumber => ticked.OrderBy(BubbleNumberKey).ThenBy(OrderIndex).ToList(),
+                ViewOrderMode.ReadingOrder => ticked.OrderBy(ReadingOrderKey).ThenBy(OrderIndex).ToList(),
+                _ => ticked.OrderBy(OrderIndex).ToList()
+            };
+        }
+
+        /// <summary>Sort key: detail (bubble) number parsed as int, then as string.</summary>
+        private static (int Num, string Text) BubbleNumberKey(ViewOnSheetItem item)
+        {
+            var dn = item.DetailNumber;
+            if (string.IsNullOrWhiteSpace(dn))
+                return (int.MaxValue, string.Empty);
+            return int.TryParse(dn, out int n) ? (n, dn) : (int.MaxValue, dn);
+        }
+
+        /// <summary>Sort key: position on the sheet — top to bottom, left to right.</summary>
+        private static (double NegY, double X) ReadingOrderKey(ViewOnSheetItem item) =>
+            (-item.CurrentCenter.Y, item.CurrentCenter.X);
 
         /// <summary>
         /// Refills every group's view list and the rows the Order tab shows, then asks for a preview redraw.

@@ -9,6 +9,21 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.24.0] — 2026-12-17
+
+### Added
+- **Sheet Auto Rearrange (32.2.0)** — crop region alignment: "Align section bottoms by crop
+  region" aligns the bottom edges of section views within each row to their crop region, even when
+  it is not visible. "Title right edge to crop region right" positions each view title so its right
+  end aligns with the crop region's right edge. Both on the Titles tab under Crop Region Alignment.
+- **Sheet Auto Rearrange (32.2.0)** — two new view-order modes on the Order tab: "Bubble #" sorts
+  sections by their detail (bubble) number; "Reading" sorts all views by their position on the
+  sheet (top to bottom, left to right).
+
+### Removed
+- **Sheet Auto Rearrange V028, V029, V030** — removed from the ribbon and the codebase. Only V031
+  and V032 remain. Settings from the removed versions are still carried over on first open of V032.
+
 ## [8.23.0] — 2026-12-16
 
 ### Changed

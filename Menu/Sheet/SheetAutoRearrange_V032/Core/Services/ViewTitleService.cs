@@ -86,7 +86,7 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Services
         public static void ApplyToViewports(Document doc, IReadOnlyCollection<ViewOnSheetItem> items,
             ViewTitleSettings settings, ObservableCollection<LogEntry> log)
         {
-            if (!settings.StandardOffset && !settings.LineMatchesWidth && !settings.LineMatchesText)
+            if (!settings.StandardOffset && !settings.LineMatchesWidth && !settings.LineMatchesText && !settings.TitleToCropRight)
                 return;
 
             // Passes each followed by a regenerate and a fresh measurement: the line length
@@ -122,6 +122,18 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Services
                     XYZ shift = item.StandardTitleShift(settings.GapBelowMm * MmToFeet);
                     if (shift.GetLength() > 1e-6)
                         vp.LabelOffset = vp.LabelOffset + shift;
+                });
+
+            // V032.2: shift each title so its right end aligns with the crop region's right edge.
+            if (settings.TitleToCropRight)
+                ChangeTitles(doc, items, failed, log, (vp, item) =>
+                {
+                    if (!item.HasCropRegion) return;
+                    // After earlier passes, the title's current right edge is TitleMaxX (relative to box left).
+                    // Move it so TitleMaxX == CropMaxXFt.
+                    double dx = item.CropMaxXFt - item.TitleMaxX;
+                    if (Math.Abs(dx) > 1e-6)
+                        vp.LabelOffset = vp.LabelOffset + new XYZ(dx, 0, 0);
                 });
 
             int changed = items.Count(i => i.HasTitle && !failed.Contains(i.ViewportId));

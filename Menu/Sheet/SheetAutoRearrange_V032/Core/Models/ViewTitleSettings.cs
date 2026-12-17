@@ -32,8 +32,15 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Models
         /// </summary>
         public bool AlignRowBaselines { get; set; }
 
+        /// <summary>Align the bottom edges of section views by their crop region, even when it is not visible.</summary>
+        public bool CropAlignBottoms { get; set; }
+
+        /// <summary>Position each view title so its right end aligns with the crop region's right edge.</summary>
+        public bool TitleToCropRight { get; set; }
+
         /// <summary>True when at least one option changes the title or the footprint.</summary>
-        public bool AnyOn => IncludeInFootprint || StandardOffset || LineMatchesWidth || LineMatchesText || AlignRowBaselines;
+        public bool AnyOn => IncludeInFootprint || StandardOffset || LineMatchesWidth || LineMatchesText
+                             || AlignRowBaselines || CropAlignBottoms || TitleToCropRight;
 
         /// <summary>Baseline alignment only works on top of the standard offset.</summary>
         public bool BaselinesActive => AlignRowBaselines && StandardOffset;

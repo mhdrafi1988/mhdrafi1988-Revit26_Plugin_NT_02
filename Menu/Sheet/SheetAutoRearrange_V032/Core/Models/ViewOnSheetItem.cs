@@ -88,6 +88,26 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Models
         /// <summary>Title extension line length as measured (feet); 0 when unknown.</summary>
         public double LineLengthFt { get; private set; }
 
+        // ── V032.2: crop region geometry, feet, relative to the box's lower-left corner ──
+
+        /// <summary>True when the view has a crop region whose bounds could be read.</summary>
+        public bool HasCropRegion { get; private set; }
+
+        /// <summary>Crop region left edge relative to viewport box left edge, feet.</summary>
+        public double CropMinXFt { get; private set; }
+
+        /// <summary>Crop region bottom edge relative to viewport box bottom edge, feet.</summary>
+        public double CropMinYFt { get; private set; }
+
+        /// <summary>Crop region right edge relative to viewport box left edge, feet.</summary>
+        public double CropMaxXFt { get; private set; }
+
+        /// <summary>Crop region top edge relative to viewport box bottom edge, feet.</summary>
+        public double CropMaxYFt { get; private set; }
+
+        /// <summary>The detail number (bubble number) of the viewport, or null when not set.</summary>
+        public string? DetailNumber { get; set; }
+
         /// <summary>Title height (feet); 0 without a title.</summary>
         public double TitleHeightFt => HasTitle ? TitleMaxY - TitleMinY : 0;
 
@@ -149,6 +169,21 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Models
                 TitleMaxY = titleMax.Y - boxMin.Y;
             }
             LineLengthFt = lineLengthFt > 0 ? lineLengthFt : 0;
+        }
+
+        /// <summary>
+        /// V032.2: stores the crop region bounds projected to sheet space, relative to the viewport box lower-left.
+        /// </summary>
+        public void SetCropRegion(double minX, double minY, double maxX, double maxY)
+        {
+            HasCropRegion = maxX > minX && maxY > minY;
+            if (HasCropRegion)
+            {
+                CropMinXFt = minX;
+                CropMinYFt = minY;
+                CropMaxXFt = maxX;
+                CropMaxYFt = maxY;
+            }
         }
 
         /// <summary>

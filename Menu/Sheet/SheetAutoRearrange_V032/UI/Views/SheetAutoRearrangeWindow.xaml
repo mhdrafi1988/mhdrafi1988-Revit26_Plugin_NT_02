@@ -525,8 +525,14 @@ Changes vs V029 (V030):
                                             <RadioButton Content="Keep my order" Style="{StaticResource Segment}"
                                                          ToolTip="Views go exactly in your order: left to right, then the next row. The fill strategy is not used."
                                                          IsChecked="{Binding ViewOrderMode, Converter={StaticResource ValueEquals}, ConverterParameter=KeepMyOrder}"/>
+                                            <RadioButton Content="Bubble #" Style="{StaticResource Segment}"
+                                                         ToolTip="Sections sorted by their detail (bubble) number, left to right, wrapping to the next row."
+                                                         IsChecked="{Binding ViewOrderMode, Converter={StaticResource ValueEquals}, ConverterParameter=BubbleNumber}"/>
+                                            <RadioButton Content="Reading" Style="{StaticResource Segment}"
+                                                         ToolTip="Views sorted by position on the sheet: top to bottom, left to right."
+                                                         IsChecked="{Binding ViewOrderMode, Converter={StaticResource ValueEquals}, ConverterParameter=ReadingOrder}"/>
                                         </UniformGrid>
-                                        <TextBlock Text="Keep my order places views left to right in your order, wrapping to the next row."
+                                        <TextBlock Text="Bubble # sorts sections by detail number. Reading sorts by position (top-left first)."
                                                    Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
                                         <Grid Margin="0,0,0,4">
@@ -709,7 +715,17 @@ Changes vs V029 (V030):
                                                    Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,0,0,8"/>
 
                                         <TextBlock Text="Only the title's position and line length change. The text comes from Title on Sheet and the viewport type."
-                                                   Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                                   Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+
+                                        <!-- V032.2: Crop Region Alignment -->
+                                        <TextBlock Text="CROP REGION ALIGNMENT" Style="{StaticResource GroupCaption}"/>
+                                        <CheckBox Content="Align section bottoms by crop region" IsChecked="{Binding TitleCropAlignBottoms}" Margin="0,3"/>
+                                        <TextBlock Text="Aligns the bottom edges of section views within each row to their crop region, even when the crop region is not visible."
+                                                   Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,0,0,8"/>
+
+                                        <CheckBox Content="Title right edge to crop region right" IsChecked="{Binding TitleToCropRight}" Margin="0,3"/>
+                                        <TextBlock Text="Positions each view title so its right end aligns with the crop region's right edge."
+                                                   Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,0,0,0"/>
                                     </StackPanel>
                                 </ScrollViewer>
                             </TabItem>

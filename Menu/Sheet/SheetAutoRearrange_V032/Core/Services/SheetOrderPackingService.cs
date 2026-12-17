@@ -188,8 +188,9 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Services
             // ── 3: flowing groups, inside what is left ──
             var flowSpecs = specs.Where(s => !s.Rule.IsReserved()).ToList();
 
-            // Keep my order: a Continue group simply carries on the row flow of the group before it.
-            if (orderMode == ViewOrderMode.KeepMyOrder)
+            // Ordered modes: items go in a fixed order (user's, bubble number, or reading order).
+            // A Continue group carries on the row flow of the group before it.
+            if (orderMode == ViewOrderMode.KeepMyOrder || orderMode == ViewOrderMode.BubbleNumber || orderMode == ViewOrderMode.ReadingOrder)
             {
                 var merged = new List<PackGroupSpec>();
                 foreach (var s in flowSpecs)
@@ -608,9 +609,9 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Services
             double containerWidthFeet = largeRect.Width;
             double containerHeightMaxFeet = largeRect.Height;
 
-            // V031 NEW: Keep my order — views go in the given order, left to right, wrapping to new rows.
+            // V031 NEW: ordered modes — views go in a fixed order, left to right, wrapping to new rows.
             // Every view is placed; any past the bottom is flagged and moved below the sheet by Pack().
-            if (orderMode == ViewOrderMode.KeepMyOrder)
+            if (orderMode == ViewOrderMode.KeepMyOrder || orderMode == ViewOrderMode.BubbleNumber || orderMode == ViewOrderMode.ReadingOrder)
             {
                 var slots = OrderLayout.PackInOrder(items.Select(i => (WFeet(i), HFeet(i))).ToList(),
                     containerWidthFeet, hGapFeet, vGapFeet, rowAlignment, out _);

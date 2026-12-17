@@ -14,7 +14,13 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Models
         BestFit,
 
         /// <summary>Views are placed exactly in your order: left to right, wrapping to the next row.</summary>
-        KeepMyOrder
+        KeepMyOrder,
+
+        /// <summary>Sections are sorted by their detail (bubble) number; other views keep the master order.</summary>
+        BubbleNumber,
+
+        /// <summary>Views are sorted by their position on the parent view: left to right, top to bottom.</summary>
+        ReadingOrder
     }
 
     /// <summary>

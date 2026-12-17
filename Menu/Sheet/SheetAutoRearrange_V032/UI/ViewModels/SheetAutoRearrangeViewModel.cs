@@ -204,6 +204,12 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
         /// <summary>Line up the titles of a row on one baseline (needs the standard position).</summary>
         [ObservableProperty] private bool titleAlignBaselines;
 
+        /// <summary>V032.2: align section view bottoms to crop region bottom edge.</summary>
+        [ObservableProperty] private bool titleCropAlignBottoms;
+
+        /// <summary>V032.2: position each view title so its right end aligns with the crop region's right edge.</summary>
+        [ObservableProperty] private bool titleToCropRight;
+
         /// <summary>Header badge of the View titles section: Off, or how many options are on.</summary>
         public string TitleSummary
         {
@@ -211,7 +217,8 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
             {
                 int on = (TitlesInFootprint ? 1 : 0) + (TitleStandardOffset ? 1 : 0)
                          + (TitleLineMatchesWidth ? 1 : 0) + (TitleLineMatchesText ? 1 : 0)
-                         + (TitleAlignBaselines && TitleStandardOffset ? 1 : 0);
+                         + (TitleAlignBaselines && TitleStandardOffset ? 1 : 0)
+                         + (TitleCropAlignBottoms ? 1 : 0) + (TitleToCropRight ? 1 : 0);
                 return on == 0 ? "Off" : $"{on} on";
             }
         }
@@ -229,6 +236,8 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
             OnPropertyChanged(nameof(TitleSummary));
         }
         partial void OnTitleAlignBaselinesChanged(bool value) => OnPropertyChanged(nameof(TitleSummary));
+        partial void OnTitleCropAlignBottomsChanged(bool value) => OnPropertyChanged(nameof(TitleSummary));
+        partial void OnTitleToCropRightChanged(bool value) => OnPropertyChanged(nameof(TitleSummary));
 
         partial void OnTitleGapMmChanged(double value)
         {
@@ -252,7 +261,9 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
             LineMatchesWidth = TitleLineMatchesWidth,
             LineMatchesText = TitleLineMatchesText,
             LineTextOffsetMm = TitleLineTextOffsetMm,
-            AlignRowBaselines = TitleAlignBaselines
+            AlignRowBaselines = TitleAlignBaselines,
+            CropAlignBottoms = TitleCropAlignBottoms,
+            TitleToCropRight = TitleToCropRight
         };
 
         // ── V030 NEW: redesigned window state ─────────────────────────────
@@ -565,6 +576,8 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
             TitleLineMatchesText = titles.LineMatchesText;
             TitleLineTextOffsetMm = titles.LineTextOffsetMm;
             TitleAlignBaselines = titles.AlignRowBaselines;
+            TitleCropAlignBottoms = titles.CropAlignBottoms;
+            TitleToCropRight = titles.TitleToCropRight;
 
             EnablePriorityGroups = saved.EnablePriorityGroups;
             // Views hasn't loaded yet at this point (LoadActiveSheet/RaiseLoad
@@ -715,7 +728,8 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.UI.ViewModels
             nameof(RowAlignment), nameof(WithinColumnAlign), nameof(LeftoverGroupMode), nameof(EnablePriorityGroups),
             nameof(ViewOrderMode),
             nameof(TitlesInFootprint), nameof(TitleStandardOffset), nameof(TitleGapMm), nameof(TitleLineMatchesWidth),
-            nameof(TitleLineMatchesText), nameof(TitleLineTextOffsetMm), nameof(TitleAlignBaselines)
+            nameof(TitleLineMatchesText), nameof(TitleLineTextOffsetMm), nameof(TitleAlignBaselines),
+            nameof(TitleCropAlignBottoms), nameof(TitleToCropRight)
         };
 
         /// <inheritdoc/>

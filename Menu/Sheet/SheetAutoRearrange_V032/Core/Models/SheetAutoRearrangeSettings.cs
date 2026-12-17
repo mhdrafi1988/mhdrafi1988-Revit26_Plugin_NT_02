@@ -103,11 +103,12 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Models
     {
         /// <summary>Settings file format version. 1 = V028 and older (field absent), 2 = adds AlignDistribute (V029),
         /// 3 = adds ViewOrderMode, GroupRules and Presets (V031, settings_v031.json),
-        /// 4 = adds ViewTitles (V032, settings_v032.json).</summary>
+        /// 4 = adds ViewTitles (V032, settings_v032.json),
+        /// 5 = adds CropAlignBottoms, TitleToCropRight, BubbleNumber/ReadingOrder modes (V032.2).</summary>
         public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
         /// <summary>The format version this tool version writes.</summary>
-        public const int CurrentSchemaVersion = 4;
+        public const int CurrentSchemaVersion = 5;
 
         public GapSettings GapSettings { get; set; } = new();
 

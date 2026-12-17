@@ -93,9 +93,13 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Engine
 
             log.Add(new LogEntry(LogLevel.Info, $"Row fill strategy: {fillStrategy}."));
 
-            log.Add(new LogEntry(LogLevel.Info, viewOrderMode == ViewOrderMode.KeepMyOrder
-                ? "View order: keep my order (in-order rows)."
-                : "View order: best fit (your order breaks ties)."));
+            log.Add(new LogEntry(LogLevel.Info, viewOrderMode switch
+            {
+                ViewOrderMode.KeepMyOrder => "View order: keep my order (in-order rows).",
+                ViewOrderMode.BubbleNumber => "View order: bubble number (sections sorted by detail number).",
+                ViewOrderMode.ReadingOrder => "View order: reading order (position on parent view).",
+                _ => "View order: best fit (your order breaks ties)."
+            }));
             if (groups != null && groups.Count > 0)
                 log.Add(new LogEntry(LogLevel.Info, "Groups in placement order: " +
                     string.Join(" → ", groups.Select(g => g.Rule == GroupPlacementRule.NewRow ? g.Name : $"{g.Name} ({g.Rule})")) + "."));
@@ -195,6 +199,10 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Engine
                     }
                 }
 
+                // V032.2: post-pass — align section view bottoms by their crop region.
+                if (viewTitles != null && viewTitles.CropAlignBottoms)
+                    ApplyCropAlignBottoms(doc, placements.Where(p => p.Fits).ToList(), rowToleranceMm, log);
+
                 var commitStatus = tx.Commit();
                 if (commitStatus != TransactionStatus.Committed)
                 {
@@ -223,6 +231,70 @@ namespace Revit26_Plugin_Revised.SheetAutoRearrange.V032.Core.Engine
                 log.Add(new LogEntry(LogLevel.Error, $"Run failed, rolled back: {ex.Message}"));
                 return result;
             }
+        }
+        /// <summary>
+        /// V032.2: within each row of placed views, shifts every section view that has a crop region
+        /// so that their crop region bottom edges line up at the lowest crop bottom in that row.
+        /// </summary>
+        private static void ApplyCropAlignBottoms(Document doc, List<PackedViewPlacement> fitted,
+            double rowToleranceMm, ObservableCollection<LogEntry> log)
+        {
+            const double MmToFeet = 1.0 / 304.8;
+            double tol = Math.Max(0, rowToleranceMm) * MmToFeet;
+
+            // Group placed views into rows by Y proximity of their centres.
+            var sorted = fitted.OrderByDescending(p => p.NewCenter.Y).ToList();
+            var rows = new List<List<PackedViewPlacement>>();
+            foreach (var p in sorted)
+            {
+                bool added = false;
+                foreach (var row in rows)
+                {
+                    if (Math.Abs(row[0].NewCenter.Y - p.NewCenter.Y) <= tol)
+                    {
+                        row.Add(p);
+                        added = true;
+                        break;
+                    }
+                }
+                if (!added)
+                    rows.Add(new List<PackedViewPlacement> { p });
+            }
+
+            int alignedCount = 0;
+            foreach (var row in rows)
+            {
+                // Only section views with crop regions participate.
+                var sections = row.Where(p => p.Item.HasCropRegion
+                    && p.Item.ViewType == ViewType.Section).ToList();
+                if (sections.Count < 2) continue;
+
+                // The crop bottom in sheet space = viewport box bottom + CropMinYFt.
+                // After placement, the box centre is at NewCenter + BoxCenterOffsetFt,
+                // so box bottom = centreY - BoxHeightFt/2.
+                double LowestCropBottom(PackedViewPlacement p)
+                {
+                    double boxBottomY = p.NewCenter.Y + p.Item.BoxCenterOffsetFt.Y - p.Item.BoxHeightFt / 2.0;
+                    return boxBottomY + p.Item.CropMinYFt;
+                }
+
+                double targetBottom = sections.Min(LowestCropBottom);
+
+                foreach (var p in sections)
+                {
+                    double currentBottom = LowestCropBottom(p);
+                    double dy = targetBottom - currentBottom;
+                    if (Math.Abs(dy) < 1e-6) continue;
+                    if (doc.GetElement(p.Item.ViewportId) is Viewport vp)
+                    {
+                        ElementTransformUtils.MoveElement(doc, vp.Id, new XYZ(0, dy, 0));
+                        alignedCount++;
+                    }
+                }
+            }
+
+            if (alignedCount > 0)
+                log.Add(new LogEntry(LogLevel.Info, $"Crop region bottom alignment: {alignedCount} section view(s) adjusted."));
         }
     }
 }
