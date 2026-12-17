@@ -32,7 +32,7 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Models
         public const int Status_Failed  = 3;
 
         /// <summary>Fallback when ToolCatalog has no entry for this namespace yet.</summary>
-        public const string FallbackToolVersion = "34.1.0";
+        public const string FallbackToolVersion = "34.2.0";
 
         // ── Defaults ─────────────────────────────────────────────────────
         public const double DefaultSlopePercent            = 1.5;
@@ -67,6 +67,10 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Models
         public const double ProjectionToleranceMinMm = 0.1, ProjectionToleranceMaxMm = 50;
         /// <summary>Every link gets at least this many on-roof checks, whatever the spacing.</summary>
         public const int MinPathChecksPerLink = 10;
+        /// <summary>V034.2.0: how far outside the plan outline a path sample must be before it is rejected
+        /// without asking Revit. Inside this band the Revit face test still decides, so the faster outline
+        /// test cannot change which links are accepted. Added to the projection tolerance.</summary>
+        public const double PlanOutlineMarginMm = 25.0;
         public const double MarkerRadiusMinMm = 10, MarkerRadiusMaxMm = 5000;
         public const double OffsetThresholdMinMm = 0, OffsetThresholdMaxMm = 100000;
 

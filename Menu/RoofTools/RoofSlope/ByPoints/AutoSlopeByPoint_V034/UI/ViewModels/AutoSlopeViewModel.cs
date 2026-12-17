@@ -219,6 +219,8 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.UI.ViewModels
         [ObservableProperty] private string projectionToleranceText;
         [ObservableProperty] private string projectionToleranceError;
         [ObservableProperty] private bool exactSegmentTest;
+        /// <summary>V034.2.0: answer path checks from the roof's plan outline instead of the Revit face.</summary>
+        [ObservableProperty] private bool fastLinkTest;
 
         public ObservableCollection<CircleMarkerGroupViewModel> MarkerGroups { get; }
 
@@ -264,11 +266,13 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.UI.ViewModels
 
             bool autoEdge = string.IsNullOrWhiteSpace(MaxEdgeLengthText) || Same(MaxEdgeLengthText, 0);
             PathOptionsSummary = $"Max link: {(autoEdge ? "automatic" : MaxEdgeLengthText + " m")} · arc points {(InsertCurveIntersectionPoints ? "on" : "off")}"
-                + (ExactSegmentTest ? " · exact test on" : $" · check every {PathCheckSpacingText} mm · tol {ProjectionToleranceText} mm");
+                + (ExactSegmentTest ? " · exact test on" : $" · check every {PathCheckSpacingText} mm · tol {ProjectionToleranceText} mm")
+                + (FastLinkTest ? " · fast checks" : string.Empty);
             IsPathOptionsCustom = !autoEdge || !InsertCurveIntersectionPoints
                 || !Same(PathCheckSpacingText, AutoSlopeConstants.DefaultPathCheckSpacingMm)
                 || !Same(ProjectionToleranceText, AutoSlopeConstants.DefaultProjectionToleranceMm)
-                || ExactSegmentTest;
+                || ExactSegmentTest
+                || FastLinkTest;
 
             var on = MarkerGroups.Where(g => g.IsEnabled).Select(g => g.ChipText).ToList();
             MarkersSummary = (on.Count == 0 ? "Off" : string.Join(" · ", on)) + " · plan view only";
@@ -302,6 +306,7 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.UI.ViewModels
             PathCheckSpacingText = InputParsing.Format(AutoSlopeConstants.DefaultPathCheckSpacingMm);
             ProjectionToleranceText = InputParsing.Format(AutoSlopeConstants.DefaultProjectionToleranceMm);
             ExactSegmentTest = false;
+            FastLinkTest = false;
         }
 
         [RelayCommand]
@@ -348,6 +353,7 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.UI.ViewModels
         partial void OnPathCheckSpacingTextChanged(string value) => Revalidate();
         partial void OnProjectionToleranceTextChanged(string value) => Revalidate();
         partial void OnExactSegmentTestChanged(bool value) => Revalidate();
+        partial void OnFastLinkTestChanged(bool value) => Revalidate();
         partial void OnExportToExcelChanged(bool value) => Revalidate();
         partial void OnExportFolderPathChanged(string value) => Revalidate();
         partial void OnSelectedDrainModeChanged(DrainModeOption value) => Revalidate();
@@ -498,6 +504,7 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.UI.ViewModels
                 PathCheckSpacingMm = checkSpacing,
                 ProjectionToleranceMm = projTol,
                 ExactSegmentTest = ExactSegmentTest,
+                FastLinkTest = FastLinkTest,
                 ExportToExcel = ExportToExcel,
                 ExportFolder = ExportFolderPath,
                 Markers = MarkerGroups.Select(g => g.ToStyle()).ToList(),
@@ -911,6 +918,7 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.UI.ViewModels
             PathCheckSpacingText = InputParsing.Format(s.PathCheckSpacingMm > 0 ? s.PathCheckSpacingMm : AutoSlopeConstants.DefaultPathCheckSpacingMm);
             ProjectionToleranceText = InputParsing.Format(s.ProjectionToleranceMm > 0 ? s.ProjectionToleranceMm : AutoSlopeConstants.DefaultProjectionToleranceMm);
             ExactSegmentTest = s.ExactSegmentTest;
+            FastLinkTest = s.FastLinkTest;
 
             ExportFolderPath = string.IsNullOrWhiteSpace(s.ExportFolderPath)
                 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), AutoSlopeConstants.DefaultExportFolder)
@@ -959,6 +967,7 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.UI.ViewModels
                 PathCheckSpacingMm = checkSpacing > 0 ? checkSpacing : d.PathCheckSpacingMm,
                 ProjectionToleranceMm = projTol > 0 ? projTol : d.ProjectionToleranceMm,
                 ExactSegmentTest = ExactSegmentTest,
+                FastLinkTest = FastLinkTest,
                 ExportFolderPath = ExportFolderPath,
                 ExportToExcel = ExportToExcel,
                 AskToOpenAfterExport = AskToOpenAfterExport,

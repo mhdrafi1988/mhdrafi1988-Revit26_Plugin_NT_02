@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Unit tests for Auto Slope By Point V034's Revit-free geometry: the plan outline used by the
+    path checks (34.2.0). The tool's files are linked, not copied.
+    Run:  dotnet test Tests/AutoSlopeByPointV034.Tests
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <ToolDir>..\..\Menu\RoofTools\RoofSlope\ByPoints\AutoSlopeByPoint_V034\</ToolDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(ToolDir)Core\Models\Point3.cs" Link="Tool\Models\Point3.cs" />
+    <Compile Include="$(ToolDir)Core\Services\PlanPolygon.cs" Link="Tool\Services\PlanPolygon.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>

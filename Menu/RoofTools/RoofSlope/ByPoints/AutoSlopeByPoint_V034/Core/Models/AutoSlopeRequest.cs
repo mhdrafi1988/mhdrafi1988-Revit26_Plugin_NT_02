@@ -58,6 +58,11 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Models
         /// <summary>V034: also test every link exactly against the roof outline and opening edges (any gap width). Off = V033 behaviour.</summary>
         public bool ExactSegmentTest { get; init; }
 
+        /// <summary>V034.2.0: answer the on-roof path checks from the roof's plan outline instead of the
+        /// Revit face, which removes almost all of the graph build time. Can change which links are
+        /// accepted on sloped or curved roofs, so off = V034.1.0 behaviour.</summary>
+        public bool FastLinkTest { get; init; }
+
         public bool ExportToExcel { get; init; }
         public string ExportFolder { get; init; }
 

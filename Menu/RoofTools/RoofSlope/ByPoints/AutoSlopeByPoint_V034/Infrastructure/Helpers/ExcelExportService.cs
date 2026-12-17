@@ -256,6 +256,7 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Infrastructure.Helpers
             Info(ws, ref row, "Path check spacing (mm)", q == null ? "" : $"{q.PathCheckSpacingMm}");
             Info(ws, ref row, "Projection tolerance (mm)", q == null ? "" : $"{q.ProjectionToleranceMm}");
             Info(ws, ref row, "Exact segment test", q == null ? "" : (q.ExactSegmentTest ? "On" : "Off"));
+            Info(ws, ref row, "Fast path checks", q == null ? "" : (q.FastLinkTest ? "On" : "Off"));
 
             if (ws.Dimension != null) ws.Cells[ws.Dimension.Address].AutoFitColumns();
         }

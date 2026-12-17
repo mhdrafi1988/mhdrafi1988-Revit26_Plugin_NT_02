@@ -263,8 +263,35 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Infrastructure.RoofOps
             }
         }
 
-        /// <summary>Reuses one red TextNoteType across runs instead of duplicating every time.</summary>
+        // Last resolved red text note type, per document. Only ever touched on Revit's API thread
+        // (this service runs inside the tool's external event handler), so no locking is needed.
+        private static Document _redTextTypeDoc;
+        private static ElementId _redTextTypeId;
+
+        /// <summary>
+        /// Reuses one red TextNoteType across runs instead of duplicating every time.
+        /// V034.2.0: the resolved type is remembered per document, because every label used to run a
+        /// FilteredElementCollector over every TextNoteType in the project — once per corner note.
+        /// The remembered id is re-checked against the document each time, so a deleted or renamed
+        /// type falls back to the full lookup.
+        /// </summary>
         private static ElementId GetOrCreateRedTextNoteType(Document doc, Action<LogLevel, string> log)
+        {
+            if (ReferenceEquals(_redTextTypeDoc, doc)
+                && _redTextTypeId != null && _redTextTypeId != ElementId.InvalidElementId
+                && doc.GetElement(_redTextTypeId) is TextNoteType cached
+                && cached.IsValidObject
+                && cached.Name == AutoSlopeConstants.RedHighestPointTextTypeName)
+                return _redTextTypeId;
+
+            ElementId resolved = ResolveRedTextNoteType(doc, log);
+            _redTextTypeDoc = doc;
+            _redTextTypeId = resolved;
+            return resolved;
+        }
+
+        /// <summary>Finds the red text note type, or duplicates the default one and makes it red.</summary>
+        private static ElementId ResolveRedTextNoteType(Document doc, Action<LogLevel, string> log)
         {
             var existing = new FilteredElementCollector(doc)
                 .OfClass(typeof(TextNoteType))

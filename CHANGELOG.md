@@ -9,6 +9,36 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.10.0] — 2026-12-17
+
+### Changed
+- **Auto Slope By Point 34.2.0 (V034)** — runs are much faster on roofs with many shape points. Building the
+  path graph was the slow part: every candidate link between two shape points was tested by sampling points
+  along it (one every 76.2 mm by default, at least ten per link) and asking Revit, for each sample, to project
+  it onto the roof's top face and say whether it landed inside. On a roof with a few hundred shape points that
+  is millions of geometry calls and the graph alone can take minutes.
+  - The roof's top face is now read once into a **plan outline** — its outer boundary and every opening, as
+    plain line segments. A sample that the outline puts off the roof by more than 25 mm plus the projection
+    tolerance is rejected by arithmetic alone, with no call to Revit. Inside that margin Revit's surface test
+    still decides, so **which links a run accepts does not change**: same graph, same paths, same elevations.
+  - **Fast path checks** (new option in *Path & curves*, **off by default**) goes further and answers every
+    check from the plan outline, so a run makes no per-sample geometry calls at all. On a flat roof the result
+    is the same; on a sloped or curved roof it can accept or reject a few links that the surface test decides
+    differently, which is why it is off by default. It is saved in `settings.v034.json`, named in the path
+    graph log line and written to the Excel Run Summary as a new last row, *Fast path checks*.
+  - **Corner offset notes** no longer search the whole project for their text note type once per note; the type
+    is found once and re-checked against the document, so a deleted or renamed type still falls back correctly.
+  - The path graph log line already reports how long the build took, so a before / after comparison on a real
+    roof is one run each.
+
+  *User note:* nothing to do. Existing settings files load unchanged and runs give the same result as 34.1.0
+  with the new option off, which is how it ships. Turn *Fast path checks* on only after comparing one of your
+  own roofs both ways — on a sloped or curved roof it can change a few links.
+
+### Fixed
+- **Auto Slope By Point 34.2.0 (V034)** — the *Path & curves* options grid declared seven rows but laid out
+  eight, so *Exact segment test* shared the last row with the projection-tolerance hint and the two overlapped.
+
 ## [8.9.0] — 2026-12-07
 
 ### Added
