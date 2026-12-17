@@ -5,6 +5,11 @@
         Width="640" Height="820" MinWidth="520" MinHeight="600"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResizeWithGrip">
     <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Revit26_Plugin_Revised;component/Shared/SharedStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style TargetType="RadioButton"><Setter Property="Margin" Value="0,2"/></Style>
         <Style TargetType="GroupBox"><Setter Property="Margin" Value="0,0,0,8"/><Setter Property="Padding" Value="8,4"/></Style>
@@ -42,6 +47,7 @@
                 </StackPanel>
             </GroupBox>
         </DataTemplate>
+        </ResourceDictionary>
     </Window.Resources>
     <Grid Margin="16">
         <Grid.RowDefinitions>
@@ -117,7 +123,7 @@
                             <RadioButton Content="Min (left / bottom)" IsChecked="{Binding IsMin}"/>
                             <RadioButton Content="Max (right / top)" IsChecked="{Binding IsMax}"/>
                             <RadioButton Content="Reference spot:" IsChecked="{Binding IsReference}"/>
-                            <ComboBox Margin="18,2,0,2" ItemsSource="{Binding Items}" DisplayMemberPath="Label"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Margin="18,2,0,2" ItemsSource="{Binding Items}" DisplayMemberPath="Label"
                                       SelectedItem="{Binding Reference}" IsEnabled="{Binding IsReference}"/>
                         </StackPanel>
                     </Grid>

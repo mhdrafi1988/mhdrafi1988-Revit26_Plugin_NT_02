@@ -233,7 +233,7 @@
 
                         <WrapPanel Margin="0,0,0,6" Visibility="{Binding IsPrintSetScope, Converter={StaticResource NativeBoolToVis}}">
                             <TextBlock Text="Print set" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <ComboBox ItemsSource="{Binding PrintSets}" SelectedItem="{Binding SelectedPrintSet}"
+                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding PrintSets}" SelectedItem="{Binding SelectedPrintSet}"
                                       MinWidth="240" FontSize="11.5" Margin="0,0,14,0"/>
                             <CheckBox Content="Include views placed on sheets" IsChecked="{Binding IncludePlacedViews}" Style="{StaticResource SmallCheck}"/>
                         </WrapPanel>

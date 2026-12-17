@@ -15,6 +15,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Pattern2DTheme.xaml" />
+                <ResourceDictionary Source="/Revit26_Plugin_Revised;component/Shared/SharedStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
@@ -49,7 +50,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <CheckBox Content="{Binding Name}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" />
-                    <ComboBox Grid.Column="1" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle}"
+                    <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle}"
                               DisplayMemberPath="Name" IsEnabled="{Binding IsEnabled}" ToolTip="Line style" />
                 </Grid>
             </DataTemplate>
@@ -154,7 +155,7 @@
                                     <ColumnDefinition Width="120" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Water falls to" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" Text="{Binding Board.WaterFallsTo, Mode=OneWay}" IsReadOnly="True"
+                                <TextBox Style="{StaticResource BoxedTextInput}" Grid.Column="1" Text="{Binding Board.WaterFallsTo, Mode=OneWay}" IsReadOnly="True"
                                          IsEnabled="False" ToolTip="Locked in this version" />
                             </Grid>
                         </StackPanel>
@@ -176,30 +177,30 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Grid.Row="0" Text="Grid direction" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.GridDirections}"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.GridDirections}"
                                       SelectedItem="{Binding Board.SelectedGridDirection}" DisplayMemberPath="Label" />
 
                             <TextBlock Grid.Row="1" Text="Align to edge" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.Edges}"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.Edges}"
                                       SelectedItem="{Binding Board.SelectedEdge}" DisplayMemberPath="Label"
                                       IsEnabled="{Binding Board.IsEdgePickerEnabled}"
                                       ToolTip="Single-grid mode: the grid runs parallel to this roof edge" />
 
                             <TextBlock Grid.Row="2" Text="Grid origin" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.GridOrigins}"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="2" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.GridOrigins}"
                                       SelectedItem="{Binding Board.SelectedGridOrigin}" DisplayMemberPath="Label" />
 
                             <TextBlock Grid.Row="3" Text="Row start" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.RowStarts}" DisplayMemberPath="Label"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="3" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.RowStarts}" DisplayMemberPath="Label"
                                       SelectedItem="{Binding Board.SelectedRowStart}" IsEnabled="{Binding Board.IsRowStartEnabled}"
                                       ToolTip="Where each row starts and where its leftover cut goes" />
 
                             <TextBlock Grid.Row="4" Text="Middle start" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="4" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.MiddleVariants}" DisplayMemberPath="Label"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="4" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.MiddleVariants}" DisplayMemberPath="Label"
                                       SelectedItem="{Binding Board.SelectedMiddleVariant}" IsEnabled="{Binding Board.IsMiddleVariantEnabled}" />
 
                             <TextBlock Grid.Row="5" Text="Joints per side" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="5" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.JointPatterns}" DisplayMemberPath="Label"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="5" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Board.JointPatterns}" DisplayMemberPath="Label"
                                       SelectedItem="{Binding Board.SelectedJointPattern}" IsEnabled="{Binding Board.IsRowStartEnabled}"
                                       ToolTip="As set out, aligned up the slope, or staggered — on every side of the roof" />
 
@@ -226,24 +227,24 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Grid.Row="0" Text="Colour by" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Hatching.Modes}" DisplayMemberPath="Label"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Hatching.Modes}" DisplayMemberPath="Label"
                                       SelectedItem="{Binding Hatching.SelectedMode}" />
 
                             <TextBlock Grid.Row="1" Text="Fill types" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Hatching.Sources}" DisplayMemberPath="Label"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" ItemsSource="{Binding Hatching.Sources}" DisplayMemberPath="Label"
                                       SelectedItem="{Binding Hatching.SelectedSource}" IsEnabled="{Binding Hatching.IsEnabled}" />
 
                             <TextBlock Grid.Row="2" Text="Slot 1" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,0,0,4" ItemsSource="{Binding Hatching.FillTypes}" DisplayMemberPath="Name"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="2" Grid.Column="1" Margin="0,0,0,4" ItemsSource="{Binding Hatching.FillTypes}" DisplayMemberPath="Name"
                                       SelectedItem="{Binding Hatching.Slot1}" IsEnabled="{Binding Hatching.IsSlotPickEnabled}" />
                             <TextBlock Grid.Row="3" Text="Slot 2" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="3" Grid.Column="1" Margin="0,0,0,4" ItemsSource="{Binding Hatching.FillTypes}" DisplayMemberPath="Name"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="3" Grid.Column="1" Margin="0,0,0,4" ItemsSource="{Binding Hatching.FillTypes}" DisplayMemberPath="Name"
                                       SelectedItem="{Binding Hatching.Slot2}" IsEnabled="{Binding Hatching.IsSlotPickEnabled}" />
                             <TextBlock Grid.Row="4" Text="Slot 3" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="4" Grid.Column="1" Margin="0,0,0,4" ItemsSource="{Binding Hatching.FillTypes}" DisplayMemberPath="Name"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="4" Grid.Column="1" Margin="0,0,0,4" ItemsSource="{Binding Hatching.FillTypes}" DisplayMemberPath="Name"
                                       SelectedItem="{Binding Hatching.Slot3}" IsEnabled="{Binding Hatching.IsSlotPickEnabled}" />
                             <TextBlock Grid.Row="5" Text="Slot 4" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                            <ComboBox Grid.Row="5" Grid.Column="1" Margin="0,0,0,4" ItemsSource="{Binding Hatching.FillTypes}" DisplayMemberPath="Name"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="5" Grid.Column="1" Margin="0,0,0,4" ItemsSource="{Binding Hatching.FillTypes}" DisplayMemberPath="Name"
                                       SelectedItem="{Binding Hatching.Slot4}" IsEnabled="{Binding Hatching.IsSlotPickEnabled}" />
 
                             <TextBlock Grid.Row="6" Grid.ColumnSpan="2" TextWrapping="Wrap" Margin="0,4,0,0" Style="{DynamicResource FieldLabel}"
@@ -271,7 +272,7 @@
                                     <ColumnDefinition Width="140" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <CheckBox Content="Board labels" IsChecked="{Binding Layers.LabelsEnabled}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Layers.LabelModes}" DisplayMemberPath="Label"
+                                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Layers.LabelModes}" DisplayMemberPath="Label"
                                           SelectedItem="{Binding Layers.SelectedLabelMode}" IsEnabled="{Binding Layers.LabelsEnabled}" />
                             </Grid>
                             <Grid>
@@ -279,7 +280,7 @@
                                     <ColumnDefinition Width="140" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Text type" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Layers.TextTypes}" DisplayMemberPath="Name"
+                                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Layers.TextTypes}" DisplayMemberPath="Name"
                                           SelectedItem="{Binding Layers.SelectedTextType}" IsEnabled="{Binding Layers.LabelsEnabled}" />
                             </Grid>
                         </StackPanel>
@@ -296,7 +297,7 @@
                                     <ColumnDefinition Width="120" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Grouping" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Layers.GroupingModes}" DisplayMemberPath="Label"
+                                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Layers.GroupingModes}" DisplayMemberPath="Label"
                                           SelectedItem="{Binding Layers.SelectedGrouping}"
                                           ToolTip="Group per side: move, rotate or align each side's boards on its own" />
                             </Grid>

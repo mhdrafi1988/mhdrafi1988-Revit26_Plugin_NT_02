@@ -386,7 +386,7 @@ File: DwgStatisticsWindow.xaml  (DWG Statistics V005 — ToolWindowShell)
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="14,0,0,0"
                                         Visibility="{Binding IsWorkshared, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <TextBlock Text="Workset" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <ComboBox Width="150" VerticalAlignment="Center"
+                                <ComboBox Style="{StaticResource StandardComboBox}" Width="150" VerticalAlignment="Center"
                                           ItemsSource="{Binding Worksets}" SelectedItem="{Binding SelectedWorkset, Mode=TwoWay}"
                                           DisplayMemberPath="Name"
                                           ToolTip="Target workset for Move"/>
@@ -673,7 +673,7 @@ File: DwgStatisticsWindow.xaml  (DWG Statistics V005 — ToolWindowShell)
                                         <!-- Row 2: open options (remembered) -->
                                         <WrapPanel Margin="0,6,0,0">
                                             <TextBlock Text="Open up to" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <ComboBox Width="56" VerticalAlignment="Center"
+                                            <ComboBox Style="{StaticResource StandardComboBox}" Width="56" VerticalAlignment="Center"
                                                       ItemsSource="{Binding DataContext.MaxOpenViewsOptions, RelativeSource={RelativeSource AncestorType=Window}}"
                                                       SelectedItem="{Binding DataContext.MaxOpenViews, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
                                                       ToolTip="Most views Open Ticked Views opens at once"/>

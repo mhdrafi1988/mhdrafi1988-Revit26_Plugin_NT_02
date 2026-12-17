@@ -236,9 +236,9 @@ converters declared here.
                         <TextBlock Text="{Binding Label}" Style="{StaticResource FieldValue}" FontWeight="SemiBold"
                                    Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="{Binding Description}"/>
                     </StackPanel>
-                    <ComboBox Grid.Row="0" Grid.Column="1" IsEnabled="{Binding IsEnabled}" VerticalContentAlignment="Center" Padding="3,1"
+                    <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="0" Grid.Column="1" IsEnabled="{Binding IsEnabled}" VerticalContentAlignment="Center" Padding="3,1"
                               ItemsSource="{Binding LineStyleOptions}" SelectedItem="{Binding SelectedLineStyle}" DisplayMemberPath="Name"/>
-                    <ComboBox Grid.Row="0" Grid.Column="3" IsEnabled="{Binding IsEnabled}" VerticalContentAlignment="Center" Padding="3,1"
+                    <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="0" Grid.Column="3" IsEnabled="{Binding IsEnabled}" VerticalContentAlignment="Center" Padding="3,1"
                               ItemsSource="{Binding ColorPalette}" SelectedItem="{Binding ColorName}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
@@ -497,7 +497,7 @@ converters declared here.
                                                 Command="{Binding RepickDrainsCommand}"
                                                 ToolTip="Pick new drain points in the Revit view without closing this window."/>
                                     </Grid>
-                                    <ComboBox Grid.Row="1" Grid.Column="2" VerticalContentAlignment="Center"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="1" Grid.Column="2" VerticalContentAlignment="Center"
                                               ItemsSource="{Binding SlopeOptions}" IsEditable="True" IsTextSearchEnabled="False"
                                               Text="{Binding SlopeText, UpdateSourceTrigger=PropertyChanged}"
                                               ToolTip="Pick a preset or type any value between 0.1 and 10 %."/>

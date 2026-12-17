@@ -54,7 +54,7 @@
                     <RadioButton Content="Ratio 1 :" IsChecked="{Binding UseSlopeRatio}"
                                  VerticalContentAlignment="Center" Margin="0,0,8,0"
                                  Foreground="{DynamicResource TextFg}"/>
-                    <TextBox Text="{Binding SlopeRatioText, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding SlopeRatioText, UpdateSourceTrigger=PropertyChanged}"
                              Width="70" VerticalContentAlignment="Center"
                              IsEnabled="{Binding UseSlopeRatio}"/>
                 </StackPanel>
@@ -63,7 +63,7 @@
                                  VerticalContentAlignment="Center" Margin="0,0,8,0"
                                  Foreground="{DynamicResource TextFg}"
                                  Tag="pct"/>
-                    <TextBox Text="{Binding SlopePercentText, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding SlopePercentText, UpdateSourceTrigger=PropertyChanged}"
                              Width="70" VerticalContentAlignment="Center"
                              IsEnabled="{Binding UseSlopeRatio, Converter={StaticResource InvertBool}}"/>
                     <TextBlock Text=" %" VerticalAlignment="Center" Foreground="{DynamicResource LabelFg}"/>
@@ -76,7 +76,7 @@
                    Foreground="{DynamicResource HeaderFg}" Margin="0,0,0,4"/>
         <Border Background="{DynamicResource CardBg}" CornerRadius="4" Padding="10" Margin="0,0,0,12">
             <StackPanel>
-                <ComboBox ItemsSource="{Binding EdgeOptions}"
+                <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding EdgeOptions}"
                           SelectedValue="{Binding SelectedEdgeIndex}"
                           SelectedValuePath="Index"
                           DisplayMemberPath="DisplayName" Margin="0,0,0,8"/>
@@ -89,11 +89,11 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Offset (mm):" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0"
                                Foreground="{DynamicResource LabelFg}"/>
-                    <TextBox Text="{Binding GridOffsetText, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding GridOffsetText, UpdateSourceTrigger=PropertyChanged}"
                              Grid.Column="1" Width="70" VerticalContentAlignment="Center"/>
                     <TextBlock Text="Min cut (mm):" Grid.Column="2" VerticalAlignment="Center" Margin="12,0,8,0"
                                Foreground="{DynamicResource LabelFg}"/>
-                    <TextBox Text="{Binding MinCutSizeText, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding MinCutSizeText, UpdateSourceTrigger=PropertyChanged}"
                              Grid.Column="3" Width="70" VerticalContentAlignment="Center"/>
                 </Grid>
             </StackPanel>
@@ -114,13 +114,13 @@
                 </Grid.RowDefinitions>
                 <TextBlock Text="Base (100 mm):" Grid.Row="0" Grid.Column="0" Margin="0,0,8,6"
                            VerticalAlignment="Center" Foreground="{DynamicResource LabelFg}"/>
-                <ComboBox Grid.Row="0" Grid.Column="1" Margin="0,0,0,6"
+                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="0" Grid.Column="1" Margin="0,0,0,6"
                           ItemsSource="{Binding AllRoofTypes}"
                           SelectedItem="{Binding SelectedBaseType}"
                           DisplayMemberPath="DisplayName"/>
                 <TextBlock Text="Step (35 mm):" Grid.Row="1" Grid.Column="0" Margin="0,0,8,0"
                            VerticalAlignment="Center" Foreground="{DynamicResource LabelFg}"/>
-                <ComboBox Grid.Row="1" Grid.Column="1"
+                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Row="1" Grid.Column="1"
                           ItemsSource="{Binding AllRoofTypes}"
                           SelectedItem="{Binding SelectedStepType}"
                           DisplayMemberPath="DisplayName"/>

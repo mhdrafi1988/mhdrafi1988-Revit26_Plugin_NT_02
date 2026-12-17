@@ -115,7 +115,7 @@ Changes vs V025 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                         <TextBlock Text="Sheet" Style="{StaticResource FieldLabel}"
                                    VerticalAlignment="Center" Margin="0,0,5,0"/>
-                        <ComboBox Width="140" Margin="0,0,12,0" FontSize="12"
+                        <ComboBox Style="{StaticResource StandardComboBox}" Width="140" Margin="0,0,12,0" FontSize="12"
                                   ItemsSource="{Binding SheetFilters}"
                                   SelectedItem="{Binding SelectedSheetFilter}"/>
 
@@ -133,7 +133,7 @@ Changes vs V025 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                         <TextBlock Text="Dup. fix" Style="{StaticResource FieldLabel}"
                                    VerticalAlignment="Center" Margin="0,0,5,0"/>
-                        <ComboBox Width="155" Margin="0,0,12,0" FontSize="12"
+                        <ComboBox Style="{StaticResource StandardComboBox}" Width="155" Margin="0,0,12,0" FontSize="12"
                                   ItemsSource="{Binding DuplicateFixStrategies}"
                                   SelectedItem="{Binding DuplicateStrategy}"/>
 
@@ -199,7 +199,7 @@ Changes vs V025 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Separator" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Column="1" FontSize="12"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" FontSize="12"
                                               ItemsSource="{x:Static viewModels:SectionsListViewModel.SeparatorOptions}"
                                               SelectedItem="{Binding Separator}"
                                               ToolTip="Character inserted between prefix/postfix and the name"/>
@@ -279,7 +279,7 @@ Changes vs V025 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Case" Style="{StaticResource FieldLabel}"
                                                VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                    <ComboBox Width="130" Margin="0,0,16,0" FontSize="12"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" Width="130" Margin="0,0,16,0" FontSize="12"
                                               ItemsSource="{Binding StandardizeCaseOptions}"
                                               SelectedItem="{Binding StandardizeCase}"/>
                                     <CheckBox Content="Clean whitespace/punctuation"

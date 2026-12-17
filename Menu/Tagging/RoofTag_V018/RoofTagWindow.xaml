@@ -148,14 +148,14 @@ Changes vs V017 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                             <TextBlock Grid.Column="0" Text="Bend" FontSize="10" Foreground="{StaticResource BrushTextSecondary}"
                                        VerticalAlignment="Center" Margin="0,0,4,0"/>
-                            <ComboBox Grid.Column="1" IsEditable="True" FontSize="10" Height="24" Padding="4,2"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" IsEditable="True" FontSize="10" Height="24" Padding="4,2"
                                       Background="{StaticResource BrushSurfaceCard}" Foreground="{StaticResource BrushTextPrimary}"
                                       ItemsSource="{Binding PresetOffsetValues}"
                                       Text="{Binding BendOffset, UpdateSourceTrigger=PropertyChanged}"/>
 
                             <TextBlock Grid.Column="3" Text="End" FontSize="10" Foreground="{StaticResource BrushTextSecondary}"
                                        VerticalAlignment="Center" Margin="0,0,4,0"/>
-                            <ComboBox Grid.Column="4" IsEditable="True" FontSize="10" Height="24" Padding="4,2"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="4" IsEditable="True" FontSize="10" Height="24" Padding="4,2"
                                       Background="{StaticResource BrushSurfaceCard}" Foreground="{StaticResource BrushTextPrimary}"
                                       ItemsSource="{Binding PresetOffsetValues}"
                                       Text="{Binding EndOffset, UpdateSourceTrigger=PropertyChanged}"/>
@@ -178,7 +178,7 @@ Changes vs V017 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Spot Tag Type" FontSize="10.5" FontWeight="SemiBold"
                                    Foreground="{StaticResource BrushNavyPrimary}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <ComboBox Grid.Column="1" FontSize="10" Height="24"
+                        <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" FontSize="10" Height="24"
                                   Background="{StaticResource BrushSurfaceCard}" Foreground="{StaticResource BrushTextPrimary}"
                                   ItemsSource="{Binding SpotTagTypes}"
                                   SelectedItem="{Binding SelectedSpotTagType}"
@@ -199,7 +199,7 @@ Changes vs V017 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                   VerticalAlignment="Center" IsChecked="{Binding ClusterFilterEnabled}"/>
                         <TextBlock Grid.Column="1" Text="Radius" FontSize="10" Foreground="{StaticResource BrushTextSecondary}"
                                    VerticalAlignment="Center" Margin="8,0,6,0"/>
-                        <TextBox Grid.Column="2" FontSize="10" Height="24" MaxLength="10"
+                        <TextBox Style="{StaticResource BoxedTextInput}" Grid.Column="2" FontSize="10" Height="24" MaxLength="10"
                                  Background="{StaticResource BrushSurfaceCard}" Foreground="{StaticResource BrushTextPrimary}"
                                  BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1"
                                  VerticalContentAlignment="Center" Padding="6,0"
@@ -228,7 +228,7 @@ Changes vs V017 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Spacing" FontSize="10" Foreground="{StaticResource BrushTextSecondary}"
                                        VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBox Grid.Column="1" FontSize="10" Height="24" MaxLength="10"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Grid.Column="1" FontSize="10" Height="24" MaxLength="10"
                                      Background="{StaticResource BrushSurfaceCard}" Foreground="{StaticResource BrushTextPrimary}"
                                      BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1"
                                      VerticalContentAlignment="Center" Padding="6,0"
@@ -238,7 +238,7 @@ Changes vs V017 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                             <TextBlock Grid.Column="4" Text="Boundary tol." FontSize="10" Foreground="{StaticResource BrushTextSecondary}"
                                        VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBox Grid.Column="5" FontSize="10" Height="24" MaxLength="10"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Grid.Column="5" FontSize="10" Height="24" MaxLength="10"
                                      Background="{StaticResource BrushSurfaceCard}" Foreground="{StaticResource BrushTextPrimary}"
                                      BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1"
                                      VerticalContentAlignment="Center" Padding="6,0"
@@ -269,7 +269,7 @@ Changes vs V017 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Spacing" FontSize="10" Foreground="{StaticResource BrushTextSecondary}"
                                        VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBox Grid.Column="1" FontSize="10" Height="24" MaxLength="10"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Grid.Column="1" FontSize="10" Height="24" MaxLength="10"
                                      Background="{StaticResource BrushSurfaceCard}" Foreground="{StaticResource BrushTextPrimary}"
                                      BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1"
                                      VerticalContentAlignment="Center" Padding="6,0"
@@ -279,7 +279,7 @@ Changes vs V017 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                             <TextBlock Grid.Column="4" Text="Boundary tol." FontSize="10" Foreground="{StaticResource BrushTextSecondary}"
                                        VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBox Grid.Column="5" FontSize="10" Height="24" MaxLength="10"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Grid.Column="5" FontSize="10" Height="24" MaxLength="10"
                                      Background="{StaticResource BrushSurfaceCard}" Foreground="{StaticResource BrushTextPrimary}"
                                      BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1"
                                      VerticalContentAlignment="Center" Padding="6,0"

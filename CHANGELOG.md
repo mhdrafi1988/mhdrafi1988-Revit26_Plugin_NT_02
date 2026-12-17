@@ -9,6 +9,33 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.24.0] — 2026-12-17
+
+### Changed
+- **Tool window inputs — shared styling across the suite.** Every `TextBox` and `ComboBox` in a tool
+  window that still carried no style now uses the matching shared style from `Shared/SharedStyles.xaml`:
+  `BoxedTextInput` for form-row inputs, `StyledTextInput` for toolbar / filter / search boxes,
+  `BorderlessTextInput` for read-only log and path displays and for multi-line boxes, and
+  `StandardComboBox` for every combo box. 287 controls across 74 tool windows.
+  *User note:* affected inputs pick up the standard font size, 1px input border, 4px corner radius and
+  blue focus ring. Inline `Margin`, `Width`, `Height` and `Padding` already on a control are unchanged,
+  so layout stays as it was. Read-only log boxes keep their own background and border.
+- **Roof Slope Builder (V001, V002)** — the window-level implicit `TextBox` / `ComboBox` styles are now
+  `BasedOn` the shared `BoxedTextInput` / `StandardComboBox`, so those windows pick up the shared look
+  while keeping their local width, margin and alignment setters.
+- Twelve self-contained tool windows that did not merge `SharedStyles.xaml` now do, so the shared
+  style keys resolve there: Link Version Checker V003 / V005 / V006 / V007, Roof Slope Builder V001 / V002,
+  Tapered EPS Pattern 2D V001 / V002 / V004 / V005, Batch DWG Family Linker (working copy) and
+  Align Spot Elevations V001.
+
+### Fixed
+- **Build** — the branch did not compile. Four `$”…”` smart-quote string delimiters in
+  `RefSectionHeadPlacerViewModel.cs`, an undefined `BoundingBox` type (now `BoundingBoxXYZ`) and a
+  non-public `ShaftOpening` type check (now the `OST_ShaftOpening` category check the same file already
+  uses) in `ElementCollectorService.cs`, and `Autodesk.Revit.DB.Architecture.RoofBase`
+  (now `Autodesk.Revit.DB.RoofBase`) in `RoofSSLNoteCommand.cs`. All pre-existing, none related to the
+  styling change.
+
 ## [8.23.0] — 2026-12-16
 
 ### Changed
