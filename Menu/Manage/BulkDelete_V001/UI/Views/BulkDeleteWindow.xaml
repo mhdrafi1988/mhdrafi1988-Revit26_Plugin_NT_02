@@ -195,7 +195,7 @@ File: BulkDeleteWindow.xaml  (Bulk Delete V001 - ToolWindowShell)
                                 <DataGridTemplateColumn Header="☑" Width="36" CanUserSort="False">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                       IsEnabled="{Binding IsLocked, Converter={StaticResource InverseBoolConverter}}"
                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       PreviewMouseLeftButtonDown="CheckBoxCell_PreviewMouseLeftButtonDown"/>

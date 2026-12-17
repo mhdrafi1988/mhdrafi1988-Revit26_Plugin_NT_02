@@ -210,7 +210,7 @@ Changes vs V005 (layout only, per Revit_Plugin_UI_Standard.md):
 
                                 <!-- Proximity Merge, folded into the parameters grid as its own field -->
                                 <StackPanel Grid.Column="6">
-                                    <CheckBox Content="Merge nearby (mm)" VerticalAlignment="Center" Margin="0,0,0,4"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Merge nearby (mm)" VerticalAlignment="Center" Margin="0,0,0,4"
                                               IsChecked="{Binding MergeEnabled, UpdateSourceTrigger=PropertyChanged}"
                                               ToolTip="When on, planned sections whose roof edges are close together are combined into one — only the first-found section is kept, the rest are marked Merged."/>
                                     <TextBox Style="{StaticResource BoxedTextInput}" MaxLength="10"
@@ -378,7 +378,7 @@ Changes vs V005 (layout only, per Revit_Plugin_UI_Standard.md):
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   IsChecked="{Binding IsIncluded, UpdateSourceTrigger=PropertyChanged}"
                                                   IsEnabled="{Binding Status, Converter={StaticResource StatusToEnabledConverter}}"
                                                   PreviewMouseLeftButtonDown="CheckBox_PreviewMouseLeftButtonDown"

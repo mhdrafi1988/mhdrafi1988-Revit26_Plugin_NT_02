@@ -296,7 +296,7 @@ own ScrollViewer(s) removed, grids and the log cap their height
 
                             <!-- Group 1: Drain -->
                             <StackPanel Orientation="Horizontal" Margin="10,0,10,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding DrainMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding DrainMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Place Circles on Drains" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11"/>
                             </StackPanel>
@@ -334,7 +334,7 @@ own ScrollViewer(s) removed, grids and the log cap their height
 
                             <!-- Group 2: Highest Point -->
                             <StackPanel Orientation="Horizontal" Margin="10,4,10,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding HighestPointMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding HighestPointMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Highest Point" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11"/>
                             </StackPanel>
@@ -465,7 +465,7 @@ own ScrollViewer(s) removed, grids and the log cap their height
                         <DataGridTemplateColumn Header="✓" Width="28" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"
                                               PreviewMouseLeftButtonDown="DrainCheckBox_PreviewMouseLeftButtonDown"/>
                                 </DataTemplate>

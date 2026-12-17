@@ -165,7 +165,7 @@ Changes vs V013 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                         <Border Height="1" Background="{StaticResource BrushSeparatorThin}" Margin="12,0"/>
 
-                        <CheckBox Content="Include Line × Line Intersections"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Include Line × Line Intersections"
                                   IsChecked="{Binding IncludeLineToLineIntersections}"
                                   IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}"
                                   Margin="12,10,12,4"

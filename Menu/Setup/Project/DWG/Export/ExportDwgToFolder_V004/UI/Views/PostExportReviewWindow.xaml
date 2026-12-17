@@ -223,7 +223,7 @@ Layout: shell header (metric tiles) / body (grid) / footer (Apply, Open).
                                                         HeaderStyle="{StaticResource CenterHeader}">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox HorizontalAlignment="Center"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center"
                                                       IsChecked="{Binding IsOpenSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                       ToolTip="Open this DWG after applying (up to 5 files)"/>
                                         </DataTemplate>

@@ -76,13 +76,13 @@ Changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                     <Border Style="{StaticResource ContentCard}" Padding="12,10">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <CheckBox Content="Midpoint (1/2)" VerticalAlignment="Center"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Midpoint (1/2)" VerticalAlignment="Center"
                                           IsChecked="{Binding Settings.AddMidpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                <CheckBox Content="Quarter points (1/4, 3/4)" Margin="24,0,0,0" VerticalAlignment="Center"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Quarter points (1/4, 3/4)" Margin="24,0,0,0" VerticalAlignment="Center"
                                           IsChecked="{Binding Settings.AddQuarterPoints, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <CheckBox Content="Add extra points on edges longer than:" VerticalAlignment="Center"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Add extra points on edges longer than:" VerticalAlignment="Center"
                                           IsChecked="{Binding Settings.AddExtraOnLongEdges, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                 <TextBox Style="{StaticResource BoxedTextInput}" Height="26" Padding="6,2" Width="62" Margin="8,0,0,0"
                                           IsEnabled="{Binding Settings.AddExtraOnLongEdges}"
@@ -92,7 +92,7 @@ Changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                            Style="{StaticResource HintText}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <CheckBox Content="Limit to floor slope under:" VerticalAlignment="Center"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Limit to floor slope under:" VerticalAlignment="Center"
                                           IsChecked="{Binding Settings.LimitMaxSlope, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                 <TextBox Style="{StaticResource BoxedTextInput}" Height="26" Padding="6,2" Width="62" Margin="8,0,0,0"
                                           IsEnabled="{Binding Settings.LimitMaxSlope}"
@@ -135,7 +135,7 @@ Changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                         <DataGridTemplateColumn Header="✓" Width="40">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>

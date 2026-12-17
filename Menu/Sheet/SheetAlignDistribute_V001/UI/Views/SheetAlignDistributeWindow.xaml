@@ -522,7 +522,7 @@ UI preview: Claude/Previews/SheetAlignDistribute_V001_Window.html
                                     <DataGridTemplateColumn Width="30" CanUserSort="False">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox IsChecked="{Binding IsTicked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsTicked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                           IsEnabled="{Binding CanTick}"
                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
                                                           ToolTip="Take this element out of the run."/>

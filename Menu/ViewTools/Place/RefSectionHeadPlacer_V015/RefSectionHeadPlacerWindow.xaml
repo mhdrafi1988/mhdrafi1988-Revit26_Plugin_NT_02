@@ -351,7 +351,7 @@ Changes vs V014 (layout only):
                                                 <ItemsControl ItemsSource="{Binding RoofTypeOptions}" MaxHeight="140">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <CheckBox Content="{Binding DisplayName}"
+                                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding DisplayName}"
                                                                       IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                                                       FontSize="11" Margin="2,3"/>
                                                         </DataTemplate>
@@ -425,7 +425,7 @@ Changes vs V014 (layout only):
                                                 <ItemsControl ItemsSource="{Binding PlanTypeOptions}" MaxHeight="140">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <CheckBox Content="{Binding DisplayName}"
+                                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding DisplayName}"
                                                                       IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                                                       FontSize="11" Margin="2,3"/>
                                                         </DataTemplate>

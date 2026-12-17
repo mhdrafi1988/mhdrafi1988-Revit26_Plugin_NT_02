@@ -102,7 +102,7 @@ Changes in V007 (7.0.0):
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" Margin="0,2">
-                                        <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding TypeName}" Margin="6,0,4,0" VerticalAlignment="Center" />
                                         <TextBlock Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center">
                                             <Run Text="(" /><Run Text="{Binding Count, Mode=OneWay}" /><Run Text=" items)" />
@@ -111,7 +111,7 @@ Changes in V007 (7.0.0):
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-                        <CheckBox Content="Also check overlaps between different types (e.g. a door tag over a text note)"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Also check overlaps between different types (e.g. a door tag over a text note)"
                                   IsChecked="{Binding AcrossTypes}" IsEnabled="{Binding IsIdle}" Margin="0,8,0,0" />
                     </StackPanel>
                 </Border>
@@ -202,7 +202,7 @@ Changes in V007 (7.0.0):
                                        Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="10,0,0,0" />
                         </StackPanel>
                         <!-- V007: keep clear of the other annotations in the view -->
-                        <CheckBox Content="Keep clear of other annotations in the view" FontWeight="SemiBold"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Keep clear of other annotations in the view" FontWeight="SemiBold"
                                   IsChecked="{Binding AvoidOthers}" IsEnabled="{Binding IsIdle}" Margin="0,10,0,0" />
                         <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,2,0,0"
                                    Text="A moved annotation is pushed on past any annotation in its way, and the pairs are checked again until none changes. Before saving, a move that still lands on another annotation is undone." />
@@ -260,7 +260,7 @@ Changes in V007 (7.0.0):
                                         <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="2" Text="{Binding Reason}" Style="{StaticResource HintText}"
                                                    TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <CheckBox Grid.Column="3" Content="Never move" IsChecked="{Binding NeverMove}"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="3" Content="Never move" IsChecked="{Binding NeverMove}"
                                                   VerticalAlignment="Center" Margin="0,0,10,0" />
                                         <StackPanel Grid.Column="4" Orientation="Horizontal">
                                             <Button Content="▲" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,4,0"

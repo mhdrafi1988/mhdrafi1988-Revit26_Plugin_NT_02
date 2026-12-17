@@ -48,7 +48,7 @@
                     <ColumnDefinition Width="160" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" />
+                <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding Name}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" />
                 <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle}"
                           DisplayMemberPath="Name" IsEnabled="{Binding IsEnabled}" ToolTip="Line style" />
             </Grid>
@@ -206,7 +206,7 @@
                             <ContentControl Content="{Binding Layers.Grid}" ContentTemplate="{StaticResource LayerRowTemplate}" />
                             <ContentControl Content="{Binding Layers.HipRidge}" ContentTemplate="{StaticResource LayerRowTemplate}" />
                             <ContentControl Content="{Binding Layers.Contours}" ContentTemplate="{StaticResource LayerRowTemplate}" />
-                            <CheckBox Content="Contours follow board rows (contour rows mode)" IsChecked="{Binding Layers.ContoursFollowRows}"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Contours follow board rows (contour rows mode)" IsChecked="{Binding Layers.ContoursFollowRows}"
                                       IsEnabled="{Binding Layers.Contours.IsEnabled}" Margin="0,0,0,4"
                                       ToolTip="Interval = board width × slope, so every row line is a contour" />
                             <TextBlock Text="{Binding Layers.LockedIntervalText}" Margin="20,0,0,6" Style="{DynamicResource FieldLabel}" />
@@ -216,7 +216,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="160" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <CheckBox Content="Board labels" IsChecked="{Binding Layers.LabelsEnabled}" VerticalAlignment="Center" />
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Board labels" IsChecked="{Binding Layers.LabelsEnabled}" VerticalAlignment="Center" />
                                 <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Layers.LabelModes}" DisplayMemberPath="Label"
                                           SelectedItem="{Binding Layers.SelectedLabelMode}" IsEnabled="{Binding Layers.LabelsEnabled}" />
                             </Grid>
@@ -238,7 +238,7 @@
                                           SelectedItem="{Binding Layers.SelectedGrouping}"
                                           ToolTip="Per-layer groups or loose lines can be moved, rotated and aligned separately in Revit" />
                             </Grid>
-                            <CheckBox Content="Replace previous pattern for this roof in this view"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Replace previous pattern for this roof in this view"
                                       IsChecked="{Binding Layers.ReplacePrevious}" IsEnabled="{Binding Layers.CanReplace}" />
                         </StackPanel>
                     </Border>

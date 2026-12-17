@@ -358,7 +358,7 @@ Changes vs V004 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="Auto"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}" VerticalAlignment="Center"/>
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsChecked}" VerticalAlignment="Center"/>
                                                         <TextBlock Grid.Column="1" Text="{Binding GroupName}" FontWeight="SemiBold"
                                                                    FontSize="11.5" Foreground="{StaticResource BrushNavyPrimary}"
                                                                    VerticalAlignment="Center" Margin="6,0,0,0"/>
@@ -371,7 +371,7 @@ Changes vs V004 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate DataType="{x:Type models:ParameterLeafNode}">
                                                             <StackPanel Orientation="Horizontal" Margin="26,4,12,4">
-                                                                <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center"/>
+                                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked}" VerticalAlignment="Center"/>
                                                                 <TextBlock Text="{Binding Parameter.Name}" Style="{StaticResource BodyText}"
                                                                            Margin="6,0,0,0" VerticalAlignment="Center"/>
                                                             </StackPanel>
@@ -440,7 +440,7 @@ Changes vs V004 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                         <DataGridTemplateColumn Header="" Width="40" CanUserSort="False">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                               IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                               PreviewMouseLeftButtonDown="RowCheckBox_PreviewMouseLeftButtonDown"/>
                                                 </DataTemplate>

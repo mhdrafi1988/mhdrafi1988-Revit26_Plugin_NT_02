@@ -74,7 +74,7 @@
                 <ListBox x:Name="LstRoofs" BorderThickness="0" HorizontalContentAlignment="Stretch">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <CheckBox IsChecked="{Binding Use, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding Use, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{Binding Info}" Foreground="Gray" FontSize="11"/>
@@ -96,8 +96,8 @@
                     <StackPanel>
                         <GroupBox Header="Boundary loops">
                             <StackPanel>
-                                <CheckBox Content="Outer loop (always)" IsChecked="True" IsEnabled="False"/>
-                                <CheckBox x:Name="ChkInner" Content="Inner loops / openings" IsChecked="True" FontWeight="SemiBold"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Outer loop (always)" IsChecked="True" IsEnabled="False"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="ChkInner" Content="Inner loops / openings" IsChecked="True" FontWeight="SemiBold"/>
                                 <StackPanel Style="{StaticResource Row}">
                                     <TextBlock Style="{StaticResource Lbl}" Text="Min opening area"/>
                                     <TextBox Style="{StaticResource BoxedTextInput}" x:Name="TxtInnerArea" Text="0.05"/>
@@ -108,17 +108,17 @@
 
                         <GroupBox Header="Perpendicular points">
                             <StackPanel>
-                                <CheckBox x:Name="ChkPerp" Content="Add perpendicular points from each drain" IsChecked="True" FontWeight="SemiBold"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="ChkPerp" Content="Add perpendicular points from each drain" IsChecked="True" FontWeight="SemiBold"/>
                                 <StackPanel Margin="20,0,0,0">
-                                    <CheckBox x:Name="ChkPerpEdge" Content="onto boundary edges" IsChecked="True"/>
-                                    <CheckBox x:Name="ChkPerpRidge" Content="onto ridges between drains" IsChecked="True"/>
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="ChkPerpEdge" Content="onto boundary edges" IsChecked="True"/>
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="ChkPerpRidge" Content="onto ridges between drains" IsChecked="True"/>
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
 
                         <GroupBox Header="Ridges between drains (roofs with 2 or more drains)">
                             <StackPanel>
-                                <CheckBox x:Name="ChkRidge" Content="Add ridge points between selected drains" IsChecked="True" FontWeight="SemiBold"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="ChkRidge" Content="Add ridge points between selected drains" IsChecked="True" FontWeight="SemiBold"/>
                                 <StackPanel Style="{StaticResource Row}">
                                     <TextBlock Style="{StaticResource Lbl}" Text="Ridge type"/>
                                     <ComboBox Style="{StaticResource StandardComboBox}" x:Name="CmbRidgeMode" SelectedIndex="0" Width="330" SelectionChanged="RidgeMode_Changed">
@@ -151,7 +151,7 @@
                                         <TextBlock Style="{StaticResource Unit}" Text="mm - drains farther apart get no saddle"/>
                                     </StackPanel>
                                 </StackPanel>
-                                <CheckBox x:Name="ChkSplit" Content="Add split lines along ridges" IsChecked="True" Margin="20,4,0,4"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="ChkSplit" Content="Add split lines along ridges" IsChecked="True" Margin="20,4,0,4"/>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>
@@ -163,7 +163,7 @@
                 <StackPanel Margin="8">
                     <GroupBox Header="Points on curved edges">
                         <StackPanel>
-                            <CheckBox x:Name="ChkCurve" Content="Add points along arcs / splines" IsChecked="True" FontWeight="SemiBold"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="ChkCurve" Content="Add points along arcs / splines" IsChecked="True" FontWeight="SemiBold"/>
                             <StackPanel Style="{StaticResource Row}">
                                 <TextBlock Style="{StaticResource Lbl}" Text="Points per large curve"/>
                                 <TextBox Style="{StaticResource BoxedTextInput}" x:Name="TxtCurveCount" Text="4"/>
@@ -173,7 +173,7 @@
                                 <TextBox Style="{StaticResource BoxedTextInput}" x:Name="TxtCurveBig" Text="2000"/>
                                 <TextBlock Style="{StaticResource Unit}" Text="mm"/>
                             </StackPanel>
-                            <CheckBox x:Name="ChkCurveMid" Content="Small curves get a midpoint" IsChecked="True" Margin="20,4,0,4"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="ChkCurveMid" Content="Small curves get a midpoint" IsChecked="True" Margin="20,4,0,4"/>
                             <StackPanel Style="{StaticResource Row}">
                                 <TextBlock Style="{StaticResource Lbl}" Text="Minimum gap" FontWeight="SemiBold"/>
                                 <TextBox Style="{StaticResource BoxedTextInput}" x:Name="TxtCurveGap" Text="300"/>
@@ -223,7 +223,7 @@
                     <GroupBox Header="Drains (openings in the roof)">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Top">
-                                <CheckBox x:Name="ChkLowest" Content="Select lowest-size openings by default" IsChecked="True" FontWeight="SemiBold"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="ChkLowest" Content="Select lowest-size openings by default" IsChecked="True" FontWeight="SemiBold"/>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Style="{StaticResource Lbl}" Text="Max drain opening size"/>
                                     <TextBox Style="{StaticResource BoxedTextInput}" x:Name="TxtDrainMax" Text="0.25"/>
@@ -238,7 +238,7 @@
                                     <DataGridTemplateColumn Header="Drain" Width="50">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox HorizontalAlignment="Center" Margin="0"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" Margin="0"
                                                           IsChecked="{Binding Use, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -259,7 +259,7 @@
                 <StackPanel Margin="8">
                     <GroupBox Header="Before running">
                         <StackPanel>
-                            <CheckBox x:Name="ChkReset" Content="Reset existing shape-edit points on each roof first" IsChecked="True"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="ChkReset" Content="Reset existing shape-edit points on each roof first" IsChecked="True"/>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Lbl}" Text="Never place points closer than"/>
                                 <TextBox Style="{StaticResource BoxedTextInput}" x:Name="TxtMerge" Text="100"/>

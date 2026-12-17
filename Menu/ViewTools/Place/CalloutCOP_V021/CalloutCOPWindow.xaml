@@ -434,13 +434,13 @@ V22.0.0 changes:
                                              VerticalAlignment="Center" Margin="0,0,16,0"
                                              ToolTip="Vertical — portrait callout rectangle"/>
 
-                                <CheckBox Content="Show placed" IsChecked="{Binding ShowPlaced}"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Show placed" IsChecked="{Binding ShowPlaced}"
                                           FontSize="10" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                                <CheckBox Content="Show unplaced" IsChecked="{Binding ShowUnplaced}"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Show unplaced" IsChecked="{Binding ShowUnplaced}"
                                           FontSize="10" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                                <CheckBox Content="Show sections" IsChecked="{Binding ShowSections}"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Show sections" IsChecked="{Binding ShowSections}"
                                           FontSize="10" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                                <CheckBox Content="Show elevations" IsChecked="{Binding ShowElevations}"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Show elevations" IsChecked="{Binding ShowElevations}"
                                           FontSize="10" VerticalAlignment="Center"/>
                             </StackPanel>
 

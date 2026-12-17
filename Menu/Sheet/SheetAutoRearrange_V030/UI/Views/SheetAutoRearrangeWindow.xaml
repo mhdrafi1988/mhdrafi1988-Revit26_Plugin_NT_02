@@ -212,13 +212,13 @@ Changes vs V029:
                                             <DropShadowEffect ShadowDepth="2" BlurRadius="10" Opacity="0.2"/>
                                         </Border.Effect>
                                         <StackPanel>
-                                            <CheckBox Content="Floor Plan" IsChecked="{Binding ShowFloorPlan}" Margin="4,3"/>
-                                            <CheckBox Content="Section" IsChecked="{Binding ShowSection}" Margin="4,3"/>
-                                            <CheckBox Content="Elevation" IsChecked="{Binding ShowElevation}" Margin="4,3"/>
-                                            <CheckBox Content="3D View" IsChecked="{Binding Show3D}" Margin="4,3"/>
-                                            <CheckBox Content="Legend" IsChecked="{Binding ShowLegend}" Margin="4,3"/>
-                                            <CheckBox Content="Schedule" IsChecked="{Binding ShowSchedule}" Margin="4,3"/>
-                                            <CheckBox Content="Drafting View" IsChecked="{Binding ShowDrafting}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Floor Plan" IsChecked="{Binding ShowFloorPlan}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Section" IsChecked="{Binding ShowSection}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Elevation" IsChecked="{Binding ShowElevation}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="3D View" IsChecked="{Binding Show3D}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Legend" IsChecked="{Binding ShowLegend}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Schedule" IsChecked="{Binding ShowSchedule}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Drafting View" IsChecked="{Binding ShowDrafting}" Margin="4,3"/>
                                         </StackPanel>
                                     </Border>
                                 </Popup>
@@ -238,7 +238,7 @@ Changes vs V029:
                                     <DataGridTemplateColumn Width="26" CanUserSort="False">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                           IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
                                                           PreviewMouseLeftButtonDown="RowCheckBox_PreviewMouseLeftButtonDown"/>
                                             </DataTemplate>
@@ -526,7 +526,7 @@ Changes vs V029:
                                         </Grid>
 
                                         <TextBlock Text="PRIORITY GROUPS" Style="{StaticResource GroupCaption}"/>
-                                        <CheckBox Content="Place view types in this order" IsChecked="{Binding EnablePriorityGroups}" Margin="0,0,0,6"/>
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Place view types in this order" IsChecked="{Binding EnablePriorityGroups}" Margin="0,0,0,6"/>
                                         <ListBox ItemsSource="{Binding PriorityGroups}" MaxHeight="130"
                                                  AlternationCount="{Binding PriorityGroups.Count}"
                                                  IsEnabled="{Binding EnablePriorityGroups}"

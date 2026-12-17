@@ -108,7 +108,7 @@ Changes vs FX04 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
             </Style>
 
             <DataTemplate x:Key="SelectCellTemplate">
-                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                           IsEnabled="{Binding IsActionable}"
                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </DataTemplate>
@@ -240,7 +240,7 @@ Changes vs FX04 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                     <!-- ══ Create-new-for-unmatched option ═════════════════════ -->
                     <Border Style="{StaticResource ContentCard}" Margin="0,0,0,8">
                         <StackPanel Orientation="Horizontal" Margin="10,6">
-                            <CheckBox IsChecked="{Binding CreateNewForUnmatched, Mode=TwoWay}" VerticalAlignment="Center"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding CreateNewForUnmatched, Mode=TwoWay}" VerticalAlignment="Center"/>
                             <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="11.5" TextWrapping="Wrap">
                                 <Run Text="Create new worksets" FontWeight="SemiBold"/>
                                 <Run Text=" for Excel rows whose Old Name has no match in the model"/>

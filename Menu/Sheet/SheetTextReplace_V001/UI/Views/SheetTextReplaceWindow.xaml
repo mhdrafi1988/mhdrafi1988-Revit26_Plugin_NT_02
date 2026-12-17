@@ -476,7 +476,7 @@ ToolWindowShell layout:
                                                                             BorderBrush="{StaticResource BrushSeparator}" BorderThickness="0,0,0,1">
                                                                         <StackPanel Orientation="Horizontal">
                                                                             <ToggleButton Style="{StaticResource GroupArrowToggle}" IsChecked="{Binding IsExpanded}"/>
-                                                                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsThreeState="False" IsEnabled="{Binding CanCheck}"
+                                                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked, Mode=TwoWay}" IsThreeState="False" IsEnabled="{Binding CanCheck}"
                                                                                       VerticalAlignment="Center" Margin="4,0,0,0"
                                                                                       ToolTip="Select or clear every view of this type.">
                                                                                 <StackPanel Orientation="Horizontal">
@@ -510,7 +510,7 @@ ToolWindowShell layout:
                                                                                             <ColumnDefinition Width="56"/>
                                                                                             <ColumnDefinition Width="40"/>
                                                                                         </Grid.ColumnDefinitions>
-                                                                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}" IsEnabled="{Binding HasNotes}" VerticalAlignment="Center">
+                                                                                        <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsChecked}" IsEnabled="{Binding HasNotes}" VerticalAlignment="Center">
                                                                                             <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
                                                                                         </CheckBox>
                                                                                         <TextBlock Grid.Column="1" Text="{Binding ScaleText}" FontSize="11.5" VerticalAlignment="Center"
@@ -629,12 +629,12 @@ ToolWindowShell layout:
                                          ToolTip="Added at the end of each note that changes."/>
                             </Grid>
                             <WrapPanel Margin="12,0,12,0">
-                                <CheckBox Content="Match case" IsChecked="{Binding MatchCase}" Margin="0,0,14,4"/>
-                                <CheckBox Content="Whole word" IsChecked="{Binding WholeWord}" Margin="0,0,14,4"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Match case" IsChecked="{Binding MatchCase}" Margin="0,0,14,4"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Whole word" IsChecked="{Binding WholeWord}" Margin="0,0,14,4"
                                           ToolTip="Match only where the text is not part of a longer word."/>
-                                <CheckBox Content="Regex" IsChecked="{Binding UseRegex}" Margin="0,0,14,4"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Regex" IsChecked="{Binding UseRegex}" Margin="0,0,14,4"
                                           ToolTip=".NET regular expression in Find; $1, $2… in Replace with."/>
-                                <CheckBox Content="Trim spaces" IsChecked="{Binding TrimSpaces}" Margin="0,0,14,4"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Trim spaces" IsChecked="{Binding TrimSpaces}" Margin="0,0,14,4"
                                           ToolTip="Removes spaces at the start and end of each line and turns double spaces into one. Line breaks are kept."/>
                             </WrapPanel>
                             <TextBlock Margin="12,2,12,0" Text="{Binding RegexError}" Foreground="{StaticResource BrushStatusError}" FontSize="11.5"
@@ -674,9 +674,9 @@ ToolWindowShell layout:
                         <!-- Grid toolbar: filter box, status chips, grouping, columns, exports. -->
                         <DockPanel Margin="12,0,12,6" IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <CheckBox Content="Group by view" IsChecked="{Binding GroupByView}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Group by view" IsChecked="{Binding GroupByView}" VerticalAlignment="Center" Margin="0,0,6,0"
                                           ToolTip="Put the rows under a header per view. Each header ticks or unticks that view's rows."/>
-                                <CheckBox Content="Compact" IsChecked="{Binding CompactRows}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Compact" IsChecked="{Binding CompactRows}" VerticalAlignment="Center" Margin="0,0,6,0"
                                           ToolTip="One line per row, so many matches fit on screen. The whole text stays in the Found text box below and on the row tooltip."/>
                                 <Button x:Name="ColumnsButton" Content="{Binding ColumnsButtonText}" Style="{StaticResource SmallSecondaryButton}"
                                         Click="ColumnsButton_Click" ToolTip="Show or hide the Matches, Size and Note id columns."/>
@@ -685,11 +685,11 @@ ToolWindowShell layout:
                                         <StackPanel>
                                             <TextBlock Text="Extra columns" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,6"
                                                        Foreground="{StaticResource BrushTextSecondary}"/>
-                                            <CheckBox Content="Matches" IsChecked="{Binding ShowMatchesColumn}" Margin="0,0,0,4"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Matches" IsChecked="{Binding ShowMatchesColumn}" Margin="0,0,0,4"
                                                       ToolTip="How many times the found text occurs in the note."/>
-                                            <CheckBox Content="Size (lines · characters)" IsChecked="{Binding ShowSizeColumn}" Margin="0,0,0,4"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Size (lines · characters)" IsChecked="{Binding ShowSizeColumn}" Margin="0,0,0,4"
                                                       ToolTip="Lines and characters in the note's current text."/>
-                                            <CheckBox Content="Note id" IsChecked="{Binding ShowIdColumn}" Margin="0,0,0,4"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Note id" IsChecked="{Binding ShowIdColumn}" Margin="0,0,0,4"
                                                       ToolTip="Element id of the text note, for Select by ID in Revit."/>
                                             <Border Height="1" Background="{StaticResource BrushSeparatorThin}" Margin="0,4,0,6"/>
                                             <TextBlock Text="Click a column heading to sort: A→Z, Z→A, then back to the order they were read."
@@ -824,14 +824,14 @@ ToolWindowShell layout:
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn Width="34" CanUserResize="False" CanUserReorder="False" CanUserSort="False">
                                     <DataGridTemplateColumn.Header>
-                                        <CheckBox IsThreeState="False" HorizontalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsThreeState="False" HorizontalAlignment="Center"
                                                   IsChecked="{Binding DataContext.AllRowsIncluded, RelativeSource={RelativeSource AncestorType=DataGrid}, Mode=TwoWay}"
                                                   IsEnabled="{Binding DataContext.CanToggleAllRows, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                   ToolTip="Tick or untick every row that can change and is shown. With a filter on, the hidden rows keep their ticks."/>
                                     </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       IsChecked="{Binding IsIncluded, UpdateSourceTrigger=PropertyChanged}"
                                                       IsEnabled="{Binding IsEditable}"
                                                       ToolTip="Only ticked rows are applied."/>

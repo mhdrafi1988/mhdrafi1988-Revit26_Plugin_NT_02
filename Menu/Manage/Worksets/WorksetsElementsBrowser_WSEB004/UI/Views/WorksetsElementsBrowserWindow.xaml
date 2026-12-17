@@ -54,7 +54,7 @@ Changes vs WSEB003 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                         </ContextMenu>
                     </Border.ContextMenu>
                     <StackPanel Orientation="Horizontal">
-                        <CheckBox IsThreeState="True"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" IsThreeState="True"
                                   IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                   VerticalAlignment="Center"
                                   Margin="0,0,6,0"/>
@@ -205,7 +205,7 @@ Changes vs WSEB003 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                         <Button Content="Check Filtered" Margin="6,0,0,0" ToolTip="Check every row currently matching the filter box" Style="{StaticResource SmallSecondaryButton}" Command="{Binding CheckFilteredCommand}"/>
                         <Button Content="Clear Checks" Margin="6,0,0,0" Style="{StaticResource SmallSecondaryButton}" Command="{Binding ClearChecksCommand}"/>
                         <Border Width="1" Margin="10,2" Background="{StaticResource BrushSeparator}"/>
-                        <CheckBox Content="Hide Empty Worksets"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Hide Empty Worksets"
                                   Margin="10,0,0,0"
                                   VerticalAlignment="Center"
                                   IsChecked="{Binding HideEmptyWorksets, Mode=TwoWay}"/>

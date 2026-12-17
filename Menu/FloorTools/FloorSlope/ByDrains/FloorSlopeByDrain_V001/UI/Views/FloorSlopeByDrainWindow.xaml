@@ -588,7 +588,7 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                                Text="Placed in the active view when it is a plan view; skipped with a warning otherwise."/>
 
                                     <!-- Drains -->
-                                    <CheckBox IsChecked="{Binding DrainMarkerGroup.IsEnabled}">
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding DrainMarkerGroup.IsEnabled}">
                                         <TextBlock Text="Drains" Style="{StaticResource FieldValue}" FontWeight="SemiBold" FontSize="12.5"/>
                                     </CheckBox>
                                     <TextBlock Text="A circle on each selected drain opening." Style="{StaticResource HintText}" Margin="22,1,0,4"/>
@@ -620,7 +620,7 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                     <Border Style="{StaticResource SeparatorLine}" Margin="0,0,0,8"/>
 
                                     <!-- Highest point -->
-                                    <CheckBox IsChecked="{Binding HighestPointMarkerGroup.IsEnabled}">
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding HighestPointMarkerGroup.IsEnabled}">
                                         <TextBlock Text="Highest point" Style="{StaticResource FieldValue}" FontWeight="SemiBold" FontSize="12.5"/>
                                     </CheckBox>
                                     <TextBlock Text="A circle on every point tied at the highest calculated elevation." Style="{StaticResource HintText}" Margin="22,1,0,4"/>
@@ -648,7 +648,7 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                                      Text="{Binding HighestPointMarkerGroup.RadiusMm, UpdateSourceTrigger=PropertyChanged}"/>
                                         </StackPanel>
                                     </Grid>
-                                    <CheckBox Margin="22,2,0,8" IsEnabled="{Binding HighestPointMarkerGroup.IsEnabled}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Margin="22,2,0,8" IsEnabled="{Binding HighestPointMarkerGroup.IsEnabled}"
                                               IsChecked="{Binding HighestPointMarkerGroup.ShowOffsetText}">
                                         <TextBlock Text="Add an “Offset: X mm” text note with a leader" Style="{StaticResource FieldValue}" FontSize="12"/>
                                     </CheckBox>
@@ -656,7 +656,7 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                     <Border Style="{StaticResource SeparatorLine}" Margin="0,0,0,8"/>
 
                                     <!-- Allowed offset -->
-                                    <CheckBox IsChecked="{Binding AllowedOffsetMarkerGroup.IsEnabled}">
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding AllowedOffsetMarkerGroup.IsEnabled}">
                                         <TextBlock Text="Allowed offset" Style="{StaticResource FieldValue}" FontWeight="SemiBold" FontSize="12.5"/>
                                     </CheckBox>
                                     <TextBlock Text="A circle on every point at or above the threshold, except points already marked highest."
@@ -741,7 +741,7 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                         <ToggleButton Grid.Column="1" Style="{StaticResource AppleToggleButton}" Margin="8,0,0,0"
                                                       IsChecked="{Binding WriteCombinedSummary}"/>
                                     </Grid>
-                                    <CheckBox Margin="0,8,0,0" IsChecked="{Binding AskToOpenAfterExport}">
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Margin="0,8,0,0" IsChecked="{Binding AskToOpenAfterExport}">
                                         <TextBlock Text="Ask to open the export folder after a run" Style="{StaticResource FieldValue}" FontSize="12"/>
                                     </CheckBox>
                                     <TextBlock Style="{StaticResource HintText}" Margin="0,8,0,0"
@@ -814,7 +814,7 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                             <DataGridTemplateColumn Header="✓" Width="28" CanUserSort="False">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                   PreviewMouseLeftButtonDown="DrainCheckBox_PreviewMouseLeftButtonDown"/>
                                                     </DataTemplate>

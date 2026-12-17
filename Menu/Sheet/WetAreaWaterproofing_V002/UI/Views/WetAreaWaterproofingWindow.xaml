@@ -265,15 +265,15 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                                    Foreground="{StaticResource BrushWarning}" FontSize="11"
                                                    Visibility="{Binding NeedsRefresh, Converter={StaticResource BoolToVis}}"/>
                                         <StackPanel Orientation="Horizontal">
-                                            <CheckBox Content="Host model" IsChecked="{Binding IncludeHost}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                                            <CheckBox Content="Links:" IsChecked="{Binding IncludeLinks}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Host model" IsChecked="{Binding IncludeHost}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Links:" IsChecked="{Binding IncludeLinks}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                             <ItemsControl ItemsSource="{Binding LinkItems}" IsEnabled="{Binding IncludeLinks}" VerticalAlignment="Center">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
                                                 </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox Content="{Binding Text}" IsChecked="{Binding IsChecked}" Margin="0,0,10,0"
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding Text}" IsChecked="{Binding IsChecked}" Margin="0,0,10,0"
                                                                   Click="LinkCheckBox_Click"/>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
@@ -370,7 +370,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                             <DataGridTemplateColumn Header="" Width="34" CanUserSort="False" CanUserReorder="False" CanUserResize="False">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}"
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}"
                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -500,7 +500,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                                     <TextBlock DockPanel.Dock="Right" Text="% of room area" Style="{StaticResource UnitLabel}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                                                     <TextBox Text="{Binding AreaToleranceText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MmBox}" HorizontalAlignment="Left"/>
                                                 </DockPanel>
-                                                <CheckBox Content="Allow approximate outline (last resort)" IsChecked="{Binding AllowApproximate}" Margin="0,2,0,4"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Allow approximate outline (last resort)" IsChecked="{Binding AllowApproximate}" Margin="0,2,0,4"
                                                           ToolTip="When no repair closes the outline, use a hull around the boundary. Off by default: it can cover the wrong area."/>
                                                 <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
                                                            Text="Tried in order: other boundary location → clean → merge → snap → bridge → remove overlaps → room 3D shape → skip hole → approximate. An outline outside the area check still gets a roof, with a warning. Curved walls are drawn as short straight edges."/>
@@ -567,7 +567,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                         <Border Style="{StaticResource SectionCard}" Padding="12,10" Margin="0,0,0,10">
                                             <StackPanel>
                                                 <TextBlock Text="WATERPROOFING ROOF" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
-                                                <CheckBox Content="Create roofs" IsChecked="{Binding CreateRoofs}" FontWeight="SemiBold" Margin="0,0,0,8"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Create roofs" IsChecked="{Binding CreateRoofs}" FontWeight="SemiBold" Margin="0,0,0,8"
                                                           ToolTip="Untick to make only plans and sections in this run"/>
                                                 <DockPanel Style="{StaticResource SettingRow}">
                                                     <TextBlock Text="Roof type" Style="{StaticResource RowLabel}"/>
@@ -587,7 +587,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                                     <TextBlock Text="No slab found" Style="{StaticResource RowLabel}"/>
                                                     <TextBlock Text="Use room level + offset" Style="{StaticResource FieldValue}" VerticalAlignment="Center"/>
                                                 </DockPanel>
-                                                <CheckBox Content="Add room No. + name to the roof's Comments" IsChecked="{Binding WriteComments}" Margin="0,2,0,4"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Add room No. + name to the roof's Comments" IsChecked="{Binding WriteComments}" Margin="0,2,0,4"
                                                           ToolTip="The run ID and room key are always written to Comments: re-runs and 'Remove a run' need them."/>
                                                 <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
                                                            Text="A room that already has a roof from an earlier run gets it replaced (same room, new outline)."/>
@@ -660,7 +660,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                         <Border Style="{StaticResource SectionCard}" Padding="12,10" Margin="0,0,0,10">
                                             <StackPanel>
                                                     <TextBlock Text="PLANS" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
-                                                    <CheckBox Content="Create plans" IsChecked="{Binding CreatePlans}" FontWeight="SemiBold" Margin="0,0,0,8"
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Create plans" IsChecked="{Binding CreatePlans}" FontWeight="SemiBold" Margin="0,0,0,8"
                                                               ToolTip="Sections sit on the room's plan: a plan is still made for a room that gets sections"/>
                                                     <DockPanel Style="{StaticResource SettingRow}">
                                                         <TextBlock Text="Plan type" Style="{StaticResource RowLabel}"/>
@@ -754,7 +754,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                                                                 <DataTemplate>
                                                                                     <DockPanel Margin="0,1">
                                                                                         <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Foreground="{StaticResource BrushTextSecondary}"/>
-                                                                                        <CheckBox Content="{Binding Category}" IsChecked="{Binding IsOn}"/>
+                                                                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding Category}" IsChecked="{Binding IsOn}"/>
                                                                                     </DockPanel>
                                                                                 </DataTemplate>
                                                                             </ItemsControl.ItemTemplate>
@@ -813,7 +813,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                                                  ToolTip="Targets that are on and miss rooms or lose sections to the six-per-room limit"/>
                                                 </StackPanel>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <CheckBox Content="Create sections" IsChecked="{Binding CreateSections}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Create sections" IsChecked="{Binding CreateSections}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                     <TextBlock Text="Drafting view" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="18,0,8,0"/>
                                                     <RadioButton Content="One for all" IsChecked="{Binding OneDraftingViewForAll}" VerticalAlignment="Center" Margin="0,0,10,0"
                                                                  ToolTip="Every Ref. Section and Ref. Callout points to the same drafting view"/>
@@ -864,12 +864,12 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                                 <DataGrid.Columns>
                                                     <DataGridTemplateColumn Width="30" CanUserResize="False">
                                                         <DataGridTemplateColumn.Header>
-                                                            <CheckBox IsThreeState="True" IsChecked="{Binding DataContext.AllTargetsTicked, ElementName=Root}"
+                                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsThreeState="True" IsChecked="{Binding DataContext.AllTargetsTicked, ElementName=Root}"
                                                                       ToolTip="Tick every target the filter shows, for &quot;Set for ticked&quot;"/>
                                                         </DataGridTemplateColumn.Header>
                                                         <DataGridTemplateColumn.CellTemplate>
                                                             <DataTemplate>
-                                                                <CheckBox IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                           ToolTip="Tick to change several targets at once"/>
                                                             </DataTemplate>
                                                         </DataGridTemplateColumn.CellTemplate>
@@ -896,7 +896,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                                     <DataGridTemplateColumn Header="On" Width="38" SortMemberPath="On">
                                                         <DataGridTemplateColumn.CellTemplate>
                                                             <DataTemplate>
-                                                                <CheckBox IsChecked="{Binding On, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding On, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             </DataTemplate>
                                                         </DataGridTemplateColumn.CellTemplate>
                                                     </DataGridTemplateColumn>
@@ -1026,7 +1026,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                                 </DockPanel>
                                                 <DockPanel Style="{StaticResource SettingRow}">
                                                     <TextBlock Text="On" Style="{StaticResource FieldLabel}" Width="72" VerticalAlignment="Center"/>
-                                                    <CheckBox IsChecked="{Binding On}" VerticalAlignment="Center"/>
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding On}" VerticalAlignment="Center"/>
                                                     <TextBlock Text="{Binding PriorityText}" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                                 </DockPanel>
                                                 <DockPanel Style="{StaticResource SettingRow}">
@@ -1176,7 +1176,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                             <DataGridTemplateColumn Header="" Width="34">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanTick}"
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanTick}"
                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -1285,7 +1285,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                                         <Border Style="{StaticResource SectionCard}" Padding="12,10">
                                             <StackPanel>
                                                 <TextBlock Text="EXCEL REPORT" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
-                                                <CheckBox Content="Save Excel report after run" IsChecked="{Binding AutoSaveReport}" Margin="0,0,0,6"/>
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Save Excel report after run" IsChecked="{Binding AutoSaveReport}" Margin="0,0,0,6"/>
                                                 <DockPanel Style="{StaticResource SettingRow}">
                                                     <Button DockPanel.Dock="Right" Content="…" Style="{StaticResource SmallSecondaryButton}" Margin="6,0,0,0" Width="28"
                                                             Click="BrowseFolder_Click" ToolTip="Pick the report folder"/>
@@ -1412,7 +1412,7 @@ Overlay cards: result of a run, "Remove a run", "Assign drafting views". Column 
                             <ItemsControl ItemsSource="{Binding Items}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <CheckBox Content="{Binding Text}" IsChecked="{Binding IsChecked}" Margin="0,2"/>
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding Text}" IsChecked="{Binding IsChecked}" Margin="0,2"/>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>

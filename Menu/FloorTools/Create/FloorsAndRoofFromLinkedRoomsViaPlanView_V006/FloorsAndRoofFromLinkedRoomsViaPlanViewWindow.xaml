@@ -154,7 +154,7 @@ Changes vs V005 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Style="{StaticResource FieldValue}"
                                                        FontSize="11.5" Margin="6,0" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="2" Style="{StaticResource HintText}" Margin="0" VerticalAlignment="Center">

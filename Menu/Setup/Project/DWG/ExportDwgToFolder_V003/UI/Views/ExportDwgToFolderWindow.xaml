@@ -457,7 +457,7 @@ V003: version bump of V002 (new folder + namespace); no behaviour change.
                                 <DataGridTemplateColumn Width="36" CanUserSort="False" CanUserResize="False"
                                                         HeaderStyle="{StaticResource CenterHeader}">
                                     <DataGridTemplateColumn.Header>
-                                        <CheckBox IsThreeState="True" Focusable="False" HorizontalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsThreeState="True" Focusable="False" HorizontalAlignment="Center"
                                                   IsChecked="{Binding DataContext.ShownTickState, Mode=OneWay, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                   IsEnabled="{Binding DataContext.IsBusy, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource InverseBoolConverter}}"
                                                   Click="HeaderTick_Click"
@@ -465,7 +465,7 @@ V003: version bump of V002 (new folder + namespace); no behaviour change.
                                     </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" Focusable="False"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center" Focusable="False"
                                                       IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                       IsEnabled="{Binding DataContext.IsBusy, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource InverseBoolConverter}}"
                                                       PreviewMouseLeftButtonDown="RowTick_PreviewMouseLeftButtonDown"

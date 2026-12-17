@@ -119,7 +119,7 @@ Title / version read ToolCatalog.AnnotationOverlapReport.
                                     </ListBox.GroupStyle>
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <CheckBox IsChecked="{Binding IsSelected}" Margin="0,1">
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected}" Margin="0,1">
                                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
                                             </CheckBox>
                                         </DataTemplate>
@@ -158,14 +158,14 @@ Title / version read ToolCatalog.AnnotationOverlapReport.
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" Content="{Binding Name}"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsSelected}" Content="{Binding Name}"/>
                                             <TextBlock Grid.Column="1" Text="{Binding CountText}" Foreground="{StaticResource BrushTextSecondary}"
                                                        Margin="8,0,4,0" VerticalAlignment="Center"/>
                                         </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <CheckBox IsChecked="{Binding AcrossTypes}" IsEnabled="{Binding IsIdle}" Margin="0,8,0,0">
+                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding AcrossTypes}" IsEnabled="{Binding IsIdle}" Margin="0,8,0,0">
                                 <TextBlock Text="Also check overlaps between different types" TextWrapping="Wrap"/>
                             </CheckBox>
                             <TextBlock Text="On by default, so a door tag over a text note is found."

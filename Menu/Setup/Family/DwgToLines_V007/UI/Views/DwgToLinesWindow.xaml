@@ -101,7 +101,7 @@ Changes vs V006 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                     </StackPanel>
                 </Border>
                 <!-- ── Extrusion-ready mode ── -->
-                <CheckBox Margin="0,10,0,0"
+                <CheckBox Style="{StaticResource StandardCheckBox}" Margin="0,10,0,0"
                           Content="Extrusion-ready mode (snap endpoints, detect loops)"
                           IsChecked="{Binding ExtrusionReadyMode}"/>
 

@@ -79,7 +79,7 @@
                     Style="{StaticResource SectionTitle}"
                     Margin="0,0,0,4"/>
 
-                <CheckBox
+                <CheckBox Style="{StaticResource StandardCheckBox}"
                     Content="Include boundary lines"
                     IsChecked="{Binding IncludeBoundaryLines}"
                     Foreground="{StaticResource BrushTextPrimary}"
@@ -92,7 +92,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <CheckBox
+                    <CheckBox Style="{StaticResource StandardCheckBox}"
                         Grid.Column="0"
                         Content="Drop lines less than minimum"
                         IsChecked="{Binding EnableMinimumLength}"
@@ -118,7 +118,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <CheckBox
+                    <CheckBox Style="{StaticResource StandardCheckBox}"
                         Grid.Column="0"
                         Content="Drain grouping radius"
                         IsChecked="{Binding EnableDrainGrouping}"
@@ -138,7 +138,7 @@
                         Style="{StaticResource UnitLabel}"/>
                 </Grid>
 
-                <CheckBox
+                <CheckBox Style="{StaticResource StandardCheckBox}"
                     Content="Filter by Dijkstra path validity"
                     IsChecked="{Binding EnableDijkstraPathFilter}"
                     Foreground="{StaticResource BrushTextPrimary}"
@@ -171,7 +171,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <CheckBox
+                    <CheckBox Style="{StaticResource StandardCheckBox}"
                         Grid.Column="0"
                         Content="Enforce minimum slope"
                         IsChecked="{Binding EnableMinimumSlope}"
@@ -351,7 +351,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <CheckBox
+                    <CheckBox Style="{StaticResource StandardCheckBox}"
                         Grid.Column="0"
                         Content="Show detail"
                         IsChecked="{Binding ShowDetailLog}"

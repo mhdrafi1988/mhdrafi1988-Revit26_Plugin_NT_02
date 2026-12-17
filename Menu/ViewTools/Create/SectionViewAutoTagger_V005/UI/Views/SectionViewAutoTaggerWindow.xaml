@@ -207,7 +207,7 @@ Changes vs V004 (layout only, per Revit_Plugin_UI_Standard.md):
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
                                                                 <StackPanel Orientation="Horizontal" Margin="4,6">
-                                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
                                                                     <TextBlock Text="{Binding ViewName}" Style="{StaticResource BodyText}" Margin="8,0,0,0"/>
                                                                 </StackPanel>
                                                             </DataTemplate>
@@ -243,7 +243,7 @@ Changes vs V004 (layout only, per Revit_Plugin_UI_Standard.md):
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <CheckBox Grid.Column="0"
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0"
                                                               IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                               IsEnabled="{Binding IsTaggable}"
                                                               VerticalAlignment="Center"/>

@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 =======================================================
 File: DwgToDetailLinesWindow.xaml
 Location: UI/Views/
@@ -236,7 +236,7 @@ Changes vs V012 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 <DataGridTemplateColumn Header="" Width="36">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       PreviewMouseLeftButtonDown="LayerCheckBox_PreviewMouseLeftButtonDown"/>
                                         </DataTemplate>

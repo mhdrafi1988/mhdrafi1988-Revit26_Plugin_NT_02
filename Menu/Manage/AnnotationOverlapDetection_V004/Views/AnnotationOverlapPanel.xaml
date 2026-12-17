@@ -99,7 +99,7 @@ Changes vs V003 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" Margin="0,2">
-                                        <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding TypeName}" Margin="6,0,4,0" VerticalAlignment="Center" />
                                         <TextBlock Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center">
                                             <Run Text="(" /><Run Text="{Binding Count, Mode=OneWay}" /><Run Text=" items)" />

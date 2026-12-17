@@ -256,7 +256,7 @@ ToolWindowShell layout:
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
 
-                                <CheckBox VerticalAlignment="Center" Margin="0,0,14,0"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" VerticalAlignment="Center" Margin="0,0,14,0"
                                           Content="Include sections already placed on a sheet"
                                           IsChecked="{Binding IncludePlacedSections}"
                                           IsEnabled="{Binding CanChoosePlacedSections}"
@@ -347,13 +347,13 @@ ToolWindowShell layout:
                                     <DataGridTemplateColumn Width="30" CanUserSort="False" CanUserReorder="False"
                                                             HeaderStyle="{StaticResource CenterHeader}">
                                         <DataGridTemplateColumn.Header>
-                                            <CheckBox IsThreeState="True" HorizontalAlignment="Center"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsThreeState="True" HorizontalAlignment="Center"
                                                       IsChecked="{Binding DataContext.AllTicked, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
                                                       ToolTip="Ticks or unticks every row the grid is showing."/>
                                         </DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                           IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}"
                                                           IsEnabled="{Binding CanDraw}"
                                                           ToolTip="Tick to draw the lines in this section."/>
@@ -443,7 +443,7 @@ ToolWindowShell layout:
                                 </Grid>
                             </DockPanel>
 
-                            <CheckBox Content="Show every category, not only roofs, walls and structural" Margin="0,0,0,6"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Show every category, not only roofs, walls and structural" Margin="0,0,0,6"
                                       IsChecked="{Binding ShowAllCategories}"
                                       ToolTip="The tool draws lines from roofs, walls, structural columns and framing. Every other category is listed so you can read what the section shows."/>
 
@@ -471,7 +471,7 @@ ToolWindowShell layout:
                                                 <TextBlock Text="{Binding Role, Converter={StaticResource RoleChip}}" FontSize="10"
                                                            Foreground="{Binding Role, Converter={StaticResource RoleBrush}, ConverterParameter=Foreground}"/>
                                             </Border>
-                                            <CheckBox IsThreeState="True" VerticalAlignment="Center" Margin="0,0,6,0"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsThreeState="True" VerticalAlignment="Center" Margin="0,0,6,0"
                                                       IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                                       IsEnabled="{Binding IsSelectable}"/>
                                             <TextBlock Text="{Binding CategoryName}" FontSize="12.5" FontWeight="SemiBold"
@@ -482,7 +482,7 @@ ToolWindowShell layout:
                                         <HierarchicalDataTemplate.ItemTemplate>
                                             <DataTemplate>
                                                 <DockPanel Margin="0,1" ToolTip="{Binding Hint}">
-                                                    <CheckBox VerticalAlignment="Center" Margin="0,0,6,0"
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" VerticalAlignment="Center" Margin="0,0,6,0"
                                                               IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                                               IsEnabled="{Binding IsSelectable}"/>
                                                     <TextBlock Text="{Binding Label}" FontSize="12" VerticalAlignment="Center"
@@ -498,7 +498,7 @@ ToolWindowShell layout:
                                     <HierarchicalDataTemplate ItemsSource="{Binding Categories}"
                                                               ItemTemplate="{StaticResource CategoryTemplate}">
                                         <DockPanel Margin="0,2">
-                                            <CheckBox IsThreeState="True" VerticalAlignment="Center" Margin="0,0,6,0"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsThreeState="True" VerticalAlignment="Center" Margin="0,0,6,0"
                                                       IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                                       ToolTip="Tick every roof and wall type of this source."/>
                                             <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="SemiBold"
@@ -521,19 +521,19 @@ ToolWindowShell layout:
                     <StackPanel>
                         <TextBlock Text="Lines To Draw" Style="{StaticResource SectionTitle}" Margin="0,0,12,0"/>
                         <StackPanel Style="{StaticResource CardBody}">
-                            <CheckBox Content="Roofs — trace the cut profile" Margin="0,0,0,2"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Roofs — trace the cut profile" Margin="0,0,0,2"
                                       IsChecked="{Binding DrawRoofProfile}"
                                       ToolTip="The profile the section cuts through the roof. Pick the sides below: all four is the whole profile, top, bottom, ends and any opening it passes through."/>
                             <StackPanel Margin="20,2,0,8" IsEnabled="{Binding DrawRoofProfile}">
                                 <TextBlock Text="Sides to draw" Style="{StaticResource FieldLabel}"/>
                                 <WrapPanel Margin="0,2,0,0">
-                                    <CheckBox Content="Top" Margin="0,0,12,2" IsChecked="{Binding RoofTop}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Top" Margin="0,0,12,2" IsChecked="{Binding RoofTop}"
                                               ToolTip="The edges that face up — the roof's top surface."/>
-                                    <CheckBox Content="Bottom" Margin="0,0,12,2" IsChecked="{Binding RoofBottom}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Bottom" Margin="0,0,12,2" IsChecked="{Binding RoofBottom}"
                                               ToolTip="The edges that face down — the underside, and the soffit over an opening the section passes through."/>
-                                    <CheckBox Content="Left" Margin="0,0,12,2" IsChecked="{Binding RoofLeft}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Left" Margin="0,0,12,2" IsChecked="{Binding RoofLeft}"
                                               ToolTip="The edges that face left across the view — usually the cut end on that side."/>
-                                    <CheckBox Content="Right" Margin="0,0,0,2" IsChecked="{Binding RoofRight}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Right" Margin="0,0,0,2" IsChecked="{Binding RoofRight}"
                                               ToolTip="The edges that face right across the view — usually the cut end on that side."/>
                                 </WrapPanel>
                                 <TextBlock Text="{Binding RoofSidesNote}" Style="{StaticResource HintText}" Margin="0,2,0,0" TextWrapping="Wrap"/>
@@ -546,7 +546,7 @@ ToolWindowShell layout:
                                       ItemsSource="{Binding RoofLineStyleView}"
                                       SelectedItem="{Binding RoofLineStylePick}"/>
 
-                            <CheckBox Content="Walls — line over the visible height" Margin="0,4,0,2"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Walls — line over the visible height" Margin="0,4,0,2"
                                       IsChecked="{Binding DrawWallLines}"
                                       ToolTip="A vertical line on the wall face next to a ticked roof, over the wall's whole height in the section."/>
                             <TextBlock Style="{StaticResource HintText}" Margin="20,0,0,8" TextWrapping="Wrap"
@@ -587,23 +587,23 @@ ToolWindowShell layout:
                                              ToolTip="Only the rightmost face across the view, whichever side the roof is on."/>
                             </WrapPanel>
 
-                            <CheckBox Content="Leave out lines the view already has" Margin="0,0,0,8"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Leave out lines the view already has" Margin="0,0,0,8"
                                       IsChecked="{Binding SkipExistingLines}"
                                       ToolTip="A line whose ends match one already in that view, in the same style, is not created again — so running the tool twice does not stack duplicates."/>
 
                             <!-- ── Structural Lines ─────────────── -->
                             <Separator Margin="0,4,0,8"/>
-                            <CheckBox Content="Structural columns &amp; framing — trace cut profile" Margin="0,0,0,2"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Structural columns &amp; framing — trace cut profile" Margin="0,0,0,2"
                                       IsChecked="{Binding DrawStructuralLines}"
                                       ToolTip="Draw the cut profile of structural columns and structural framing from both the host model and linked files."/>
                             <StackPanel Margin="20,2,0,8" IsEnabled="{Binding DrawStructuralLines}">
                                 <TextBlock Text="Sides to draw" Style="{StaticResource FieldLabel}"/>
                                 <WrapPanel Margin="0,2,0,0">
-                                    <CheckBox Content="Top" Margin="0,0,12,2" IsChecked="{Binding StructuralTop}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Top" Margin="0,0,12,2" IsChecked="{Binding StructuralTop}"
                                               ToolTip="The edges that face up."/>
-                                    <CheckBox Content="Left" Margin="0,0,12,2" IsChecked="{Binding StructuralLeft}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Left" Margin="0,0,12,2" IsChecked="{Binding StructuralLeft}"
                                               ToolTip="The edges that face left across the view."/>
-                                    <CheckBox Content="Right" Margin="0,0,0,2" IsChecked="{Binding StructuralRight}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Right" Margin="0,0,0,2" IsChecked="{Binding StructuralRight}"
                                               ToolTip="The edges that face right across the view."/>
                                 </WrapPanel>
                                 <TextBlock Text="{Binding StructuralSidesNote}" Style="{StaticResource HintText}" Margin="0,2,0,4" TextWrapping="Wrap"/>
@@ -627,7 +627,7 @@ ToolWindowShell layout:
                             <Separator Margin="0,4,0,8"/>
                             <TextBlock Text="Annotations" Style="{StaticResource FieldLabel}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,6"/>
 
-                            <CheckBox Content="Place text notes" Margin="0,0,0,4"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Place text notes" Margin="0,0,0,4"
                                       IsChecked="{Binding PlaceTextNotes}"
                                       ToolTip="Place up to 3 text notes near the top-left of each section view. The text is remembered across sessions."/>
                             <StackPanel Margin="20,0,0,8" IsEnabled="{Binding PlaceTextNotes}">
@@ -645,7 +645,7 @@ ToolWindowShell layout:
                                          ToolTip="Third text note. Leave empty to skip."/>
                             </StackPanel>
 
-                            <CheckBox Content="Place filled regions (hatches)" Margin="0,0,0,4"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Place filled regions (hatches)" Margin="0,0,0,4"
                                       IsChecked="{Binding PlaceFilledRegions}"
                                       ToolTip="Place two 100×100 mm filled regions side by side at the centre of each section view."/>
                             <StackPanel Margin="20,0,0,8" IsEnabled="{Binding PlaceFilledRegions}">
@@ -752,7 +752,7 @@ ToolWindowShell layout:
                         <ItemsControl ItemsSource="{Binding Items}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <CheckBox Content="{Binding Value}" IsChecked="{Binding IsTicked}" Margin="0,2"/>
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding Value}" IsChecked="{Binding IsTicked}" Margin="0,2"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

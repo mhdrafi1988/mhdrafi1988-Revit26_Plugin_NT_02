@@ -144,7 +144,7 @@ own ScrollViewer(s) removed, grids and the log cap their height
                     <DataGridTemplateColumn Header="✓" Width="40">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -157,7 +157,7 @@ own ScrollViewer(s) removed, grids and the log cap their height
                     <DataGridTemplateColumn Header="Override" Width="78">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <CheckBox IsChecked="{Binding HasOverride, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding HasOverride, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

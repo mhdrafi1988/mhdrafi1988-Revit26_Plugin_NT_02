@@ -178,7 +178,7 @@ Changes vs V002 (layout only, per Revit_Plugin_UI_Standard.md):
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" IsEnabled="{Binding IsLoaded}"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsSelected}" IsEnabled="{Binding IsLoaded}"
                                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
                                                 <StackPanel Grid.Column="1">
                                                     <TextBlock Text="{Binding DocumentTitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource BrushTextPrimary}"/>
@@ -271,7 +271,7 @@ Changes vs V002 (layout only, per Revit_Plugin_UI_Standard.md):
                                                             <ItemsControl ItemsSource="{Binding CategoryFilterOptionsView}">
                                                                 <ItemsControl.ItemTemplate>
                                                                     <DataTemplate DataType="{x:Type local:CategoryFilterOption}">
-                                                                        <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding CategoryName}"
+                                                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked}" Content="{Binding CategoryName}"
                                                                                   FontSize="12.5" Padding="4,3" Margin="0,1,0,0"/>
                                                                     </DataTemplate>
                                                                 </ItemsControl.ItemTemplate>
@@ -315,7 +315,7 @@ Changes vs V002 (layout only, per Revit_Plugin_UI_Standard.md):
                                                 </DataGridTemplateColumn.Header>
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                   IsChecked="{Binding Source.IsChecked, UpdateSourceTrigger=PropertyChanged}"
                                                                   PreviewMouseLeftButtonDown="CheckBox_PreviewMouseLeftButtonDown"
                                                                   ToolTip="Include this type's instances as candidates for edge matching."/>
@@ -628,7 +628,7 @@ Changes vs V002 (layout only, per Revit_Plugin_UI_Standard.md):
                                     </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       IsChecked="{Binding IsIncluded, UpdateSourceTrigger=PropertyChanged}"
                                                       IsEnabled="{Binding Status, Converter={StaticResource StatusToEnabledConverter}}"
                                                       PreviewMouseLeftButtonDown="CheckBox_PreviewMouseLeftButtonDown"

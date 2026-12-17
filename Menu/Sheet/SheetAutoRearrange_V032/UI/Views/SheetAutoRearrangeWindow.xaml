@@ -255,13 +255,13 @@ Changes vs V029 (V030):
                                             <DropShadowEffect ShadowDepth="2" BlurRadius="10" Opacity="0.2"/>
                                         </Border.Effect>
                                         <StackPanel>
-                                            <CheckBox Content="Floor Plan" IsChecked="{Binding ShowFloorPlan}" Margin="4,3"/>
-                                            <CheckBox Content="Section" IsChecked="{Binding ShowSection}" Margin="4,3"/>
-                                            <CheckBox Content="Elevation" IsChecked="{Binding ShowElevation}" Margin="4,3"/>
-                                            <CheckBox Content="3D View" IsChecked="{Binding Show3D}" Margin="4,3"/>
-                                            <CheckBox Content="Legend" IsChecked="{Binding ShowLegend}" Margin="4,3"/>
-                                            <CheckBox Content="Schedule" IsChecked="{Binding ShowSchedule}" Margin="4,3"/>
-                                            <CheckBox Content="Drafting View" IsChecked="{Binding ShowDrafting}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Floor Plan" IsChecked="{Binding ShowFloorPlan}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Section" IsChecked="{Binding ShowSection}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Elevation" IsChecked="{Binding ShowElevation}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="3D View" IsChecked="{Binding Show3D}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Legend" IsChecked="{Binding ShowLegend}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Schedule" IsChecked="{Binding ShowSchedule}" Margin="4,3"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Drafting View" IsChecked="{Binding ShowDrafting}" Margin="4,3"/>
                                         </StackPanel>
                                     </Border>
                                 </Popup>
@@ -281,7 +281,7 @@ Changes vs V029 (V030):
                                     <DataGridTemplateColumn Width="26" CanUserSort="False">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                           IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
                                                           PreviewMouseLeftButtonDown="RowCheckBox_PreviewMouseLeftButtonDown"/>
                                             </DataTemplate>
@@ -534,7 +534,7 @@ Changes vs V029 (V030):
                                             <Button Content="Reset to sheet order" HorizontalAlignment="Right" Style="{StaticResource SmallSecondaryButton}" Height="22"
                                                     Command="{Binding ResetViewOrderCommand}" ToolTip="Put the views back in the sheet's reading order (top row first, left to right)"/>
                                         </Grid>
-                                        <CheckBox Content="Group by view type" IsChecked="{Binding EnablePriorityGroups}" Margin="0,0,0,6"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Group by view type" IsChecked="{Binding EnablePriorityGroups}" Margin="0,0,0,6"
                                                   ToolTip="Place one view type after another, each group with its own placement rule"/>
 
                                         <ItemsControl x:Name="OrderGroupList" ItemsSource="{Binding OrderGroups}"
@@ -677,11 +677,11 @@ Changes vs V029 (V030):
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <StackPanel Margin="12,10,12,10">
                                         <TextBlock Text="VIEW TITLES" Style="{StaticResource GroupCaption}"/>
-                                        <CheckBox Content="Pack each view with its title" IsChecked="{Binding TitlesInFootprint}" Margin="0,3"/>
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Pack each view with its title" IsChecked="{Binding TitlesInFootprint}" Margin="0,3"/>
                                         <TextBlock Text="A title never overlaps the view below it or leaves the usable area."
                                                    Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,0,0,8"/>
 
-                                        <CheckBox Content="Same title position for every view" IsChecked="{Binding TitleStandardOffset}" Margin="0,3"/>
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Same title position for every view" IsChecked="{Binding TitleStandardOffset}" Margin="0,3"/>
                                         <Grid Margin="20,2,0,0" IsEnabled="{Binding TitleStandardOffset}">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="70"/></Grid.ColumnDefinitions>
                                             <TextBlock Text="Gap below view (mm)" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/>
@@ -690,11 +690,11 @@ Changes vs V029 (V030):
                                         <TextBlock Text="Left edge on the view's left edge, top this far below the view."
                                                    Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,2,0,8"/>
 
-                                        <CheckBox Content="Title line as wide as the view" IsChecked="{Binding TitleLineMatchesWidth}" Margin="0,3"/>
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Title line as wide as the view" IsChecked="{Binding TitleLineMatchesWidth}" Margin="0,3"/>
                                         <TextBlock Text="Sets each title's extension line to its view's width."
                                                    Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,0,0,8"/>
 
-                                        <CheckBox Content="Title line as wide as the text" IsChecked="{Binding TitleLineMatchesText}" Margin="0,3"/>
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Title line as wide as the text" IsChecked="{Binding TitleLineMatchesText}" Margin="0,3"/>
                                         <Grid Margin="20,2,0,0" IsEnabled="{Binding TitleLineMatchesText}">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="70"/></Grid.ColumnDefinitions>
                                             <TextBlock Text="Offset (mm)" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/>
@@ -703,7 +703,7 @@ Changes vs V029 (V030):
                                         <TextBlock Text="Sets each title's extension line to its text length, plus the offset."
                                                    Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,2,0,8"/>
 
-                                        <CheckBox Content="Line up titles in each row" IsChecked="{Binding TitleAlignBaselines}"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Line up titles in each row" IsChecked="{Binding TitleAlignBaselines}"
                                                   IsEnabled="{Binding TitleStandardOffset}" Margin="0,3"/>
                                         <TextBlock Text="Needs the same title position. Bottom-aligns the views of each row (sets Align rows to Bottom), so their titles share one line."
                                                    Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="20,0,0,8"/>

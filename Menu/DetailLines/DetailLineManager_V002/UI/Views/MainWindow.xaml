@@ -96,7 +96,7 @@ Layout (ToolWindowShell):
                             <TextBox Style="{StaticResource StyledTextInput}" Margin="12,0,12,4"
                                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}"
                                      ToolTip="Line style, view name, element ID or comment"/>
-                            <CheckBox Content="Regular expression" Margin="12,2,12,2" IsChecked="{Binding UseRegex}"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Regular expression" Margin="12,2,12,2" IsChecked="{Binding UseRegex}"/>
                             <TextBlock Text="{Binding RegexError}" Foreground="{StaticResource BrushStatusWarn}" FontSize="11"
                                        Margin="12,0,12,4" TextWrapping="Wrap"/>
 
@@ -115,7 +115,7 @@ Layout (ToolWindowShell):
                                         <DataTemplate>
                                             <DockPanel>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{StaticResource HintText}" Margin="8,0,0,0"/>
-                                                <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}">
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}">
                                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
                                                 </CheckBox>
                                             </DockPanel>
@@ -155,10 +155,10 @@ Layout (ToolWindowShell):
                             <DockPanel Style="{StaticResource RailRow}">
                                 <TextBlock Text="Curve" Style="{StaticResource RailLabel}" VerticalAlignment="Top" Margin="0,2,0,0"/>
                                 <UniformGrid Columns="2">
-                                    <CheckBox Content="Line" IsChecked="{Binding IncludeLines}" Margin="0,2"/>
-                                    <CheckBox Content="Arc" IsChecked="{Binding IncludeArcs}" Margin="0,2"/>
-                                    <CheckBox Content="Spline" IsChecked="{Binding IncludeSplines}" Margin="0,2"/>
-                                    <CheckBox Content="Ellipse" IsChecked="{Binding IncludeEllipses}" Margin="0,2"/>
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Line" IsChecked="{Binding IncludeLines}" Margin="0,2"/>
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Arc" IsChecked="{Binding IncludeArcs}" Margin="0,2"/>
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Spline" IsChecked="{Binding IncludeSplines}" Margin="0,2"/>
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Ellipse" IsChecked="{Binding IncludeEllipses}" Margin="0,2"/>
                                 </UniformGrid>
                             </DockPanel>
                             <DockPanel Style="{StaticResource RailRow}" Margin="12,0,12,10">
@@ -201,7 +201,7 @@ Layout (ToolWindowShell):
                         <Button Content="Find lines" Style="{StaticResource PrimaryButton}" Command="{Binding FindLinesCommand}" Margin="0,0,8,0"/>
                         <Button Content="Reset filters" Style="{StaticResource SecondaryButton}" Command="{Binding ResetFiltersCommand}"/>
                     </StackPanel>
-                    <CheckBox Content="Search when the window opens" IsChecked="{Binding SearchOnOpen}" Margin="2,0,0,8"
+                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Search when the window opens" IsChecked="{Binding SearchOnOpen}" Margin="2,0,0,8"
                               ToolTip="Turn off for busy views or sheets; then click Find lines when you are ready."/>
                 </StackPanel>
 
@@ -247,12 +247,12 @@ Layout (ToolWindowShell):
                                 <DataGrid.Columns>
                                     <DataGridTemplateColumn Width="30" SortMemberPath="IsChecked">
                                         <DataGridTemplateColumn.Header>
-                                            <CheckBox HorizontalAlignment="Center" IsThreeState="False" ToolTip="Check / uncheck every found line"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" IsThreeState="False" ToolTip="Check / uncheck every found line"
                                                       IsChecked="{Binding DataContext.AllFoundChecked, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"/>
                                         </DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                           IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"/>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -325,7 +325,7 @@ Layout (ToolWindowShell):
                                         </Grid.ColumnDefinitions>
 
                                         <StackPanel Grid.Column="0">
-                                            <CheckBox Content="Unused line styles" FontWeight="SemiBold" IsChecked="{Binding DeleteUnusedStyles}"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Unused line styles" FontWeight="SemiBold" IsChecked="{Binding DeleteUnusedStyles}"/>
                                             <TextBlock Style="{StaticResource HintText}" Margin="20,2,0,4" TextWrapping="Wrap"
                                                        Text="Styles no curve in the project uses (model, detail and sketch lines). Built-in styles are never listed."/>
                                             <Border BorderBrush="{StaticResource BrushBorderInput}" BorderThickness="1" CornerRadius="4" Margin="20,0,0,0"
@@ -335,7 +335,7 @@ Layout (ToolWindowShell):
                                                              shell:ShellBehaviors.ForwardMouseWheel="True">
                                                         <ListBox.ItemTemplate>
                                                             <DataTemplate>
-                                                                <CheckBox Content="{Binding DisplayName}" IsEnabled="{Binding CanSelect}"
+                                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding DisplayName}" IsEnabled="{Binding CanSelect}"
                                                                           IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"/>
                                                             </DataTemplate>
                                                         </ListBox.ItemTemplate>
@@ -367,7 +367,7 @@ Layout (ToolWindowShell):
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="2">
-                                            <CheckBox Content="Duplicate / overlapping lines" FontWeight="SemiBold" IsChecked="{Binding DeleteDuplicates}"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Duplicate / overlapping lines" FontWeight="SemiBold" IsChecked="{Binding DeleteDuplicates}"/>
                                             <TextBlock Style="{StaticResource HintText}" Margin="20,2,0,4" TextWrapping="Wrap"
                                                        Text="Same view and the same geometry within the tolerance. One line of each set is kept."/>
                                             <StackPanel Orientation="Horizontal" Margin="20,0,0,10" IsEnabled="{Binding DeleteDuplicates}">
@@ -377,7 +377,7 @@ Layout (ToolWindowShell):
                                                 <RadioButton GroupName="Keep" Content="Heaviest weight" IsChecked="{Binding KeepHeaviest}"/>
                                             </StackPanel>
 
-                                            <CheckBox Content="Overlapping straight lines (same style)" FontWeight="SemiBold" IsChecked="{Binding DeleteOverlaps}"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Overlapping straight lines (same style)" FontWeight="SemiBold" IsChecked="{Binding DeleteOverlaps}"/>
                                             <TextBlock Style="{StaticResource HintText}" Margin="20,2,0,4" TextWrapping="Wrap"
                                                        Text="Straight lines of the same style in the same view that lie on top of each other but are not exact copies. Lines in groups are never joined."/>
                                             <StackPanel Orientation="Horizontal" Margin="20,0,0,10" IsEnabled="{Binding DeleteOverlaps}">
@@ -387,11 +387,11 @@ Layout (ToolWindowShell):
                                                              ToolTip="Extend the longest line of each overlapping set over the others, then delete the others"/>
                                             </StackPanel>
 
-                                            <CheckBox Content="Short lines" FontWeight="SemiBold" IsChecked="{Binding DeleteShort}"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Short lines" FontWeight="SemiBold" IsChecked="{Binding DeleteShort}"/>
                                             <TextBlock Style="{StaticResource HintText}" Margin="20,2,0,10" TextWrapping="Wrap"
                                                        Text="{Binding ToleranceMm, StringFormat='Shorter than the tolerance ({0:0.##} mm).'}"/>
 
-                                            <CheckBox IsChecked="{Binding SkipBlocked}">
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding SkipBlocked}">
                                                 <TextBlock TextWrapping="Wrap" Text="Skip lines in groups and lines owned by other users (log them)"/>
                                             </CheckBox>
                                             <TextBlock Style="{StaticResource HintText}" Margin="20,2,0,0" TextWrapping="Wrap"
@@ -494,7 +494,7 @@ Layout (ToolWindowShell):
                                         </ListBox>
                                     </StackPanel>
 
-                                    <CheckBox Content="Clear existing overrides instead" Margin="0,8,0,0" IsChecked="{Binding ClearOverrides}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Clear existing overrides instead" Margin="0,8,0,0" IsChecked="{Binding ClearOverrides}"
                                               Visibility="{Binding ModeViewOverride, Converter={StaticResource BoolToVisibility}}"/>
 
                                     <Border Margin="0,10,0,0" Padding="10,8" CornerRadius="5" BorderThickness="1"
@@ -554,8 +554,8 @@ Layout (ToolWindowShell):
                                                          ToolTip="With Regular expression on, $1, $2 … insert the groups"
                                                          Text="{Binding RenameReplace, UpdateSourceTrigger=PropertyChanged, Delay=300}"/>
                                                 <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,0,0,6">
-                                                    <CheckBox Content="Regular expression" IsChecked="{Binding RenameUseRegex}" Margin="0,0,14,0"/>
-                                                    <CheckBox Content="Match case" IsChecked="{Binding RenameMatchCase}"/>
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Regular expression" IsChecked="{Binding RenameUseRegex}" Margin="0,0,14,0"/>
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Match case" IsChecked="{Binding RenameMatchCase}"/>
                                                 </StackPanel>
                                                 <TextBlock Grid.Row="2" Text="Prefix" Style="{StaticResource FieldLabel}" VerticalAlignment="Center"/>
                                                 <TextBox Grid.Row="2" Grid.Column="1" Style="{StaticResource StyledTextInput}" Margin="0,0,0,4"
@@ -567,7 +567,7 @@ Layout (ToolWindowShell):
                                                 <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
                                                     <ComboBox Style="{StaticResource StandardComboBox}" Width="120"
                                                               ItemsSource="{Binding NameCaseOptions}" SelectedItem="{Binding RenameCase}"/>
-                                                    <CheckBox Content="Trim and collapse spaces" IsChecked="{Binding RenameTrim}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Trim and collapse spaces" IsChecked="{Binding RenameTrim}" Margin="14,0,0,0" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Grid>
                                             <TextBlock Text="{Binding RenameRuleError}" Foreground="{StaticResource BrushStatusWarn}" FontSize="11" TextWrapping="Wrap"/>
@@ -603,7 +603,7 @@ Layout (ToolWindowShell):
                                             <DataGridTemplateColumn Width="30" SortMemberPath="IsChecked">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsEnabled="{Binding CanRename}"
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center" IsEnabled="{Binding CanRename}"
                                                                   IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>

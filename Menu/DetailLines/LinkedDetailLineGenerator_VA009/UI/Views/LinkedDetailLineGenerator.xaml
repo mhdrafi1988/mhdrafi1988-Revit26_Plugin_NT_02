@@ -92,7 +92,7 @@ Changes vs VA008 (layout only):
                     <ItemsControl ItemsSource="{Binding Members}" Margin="20,2,0,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type models:TypeTreeItem}">
-                                <CheckBox IsChecked="{Binding IsChecked}"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked}"
                                           Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibilityConverter}}"
                                           FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,1,0,0">
                                     <TextBlock>
@@ -255,7 +255,7 @@ Changes vs VA008 (layout only):
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsSelected}"
                                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
                                                 <TextBlock Grid.Column="1" Text="{Binding DocumentTitle}" FontSize="12.5" FontWeight="SemiBold"
                                                            Foreground="{StaticResource BrushTextPrimary}" VerticalAlignment="Center"/>
@@ -387,11 +387,11 @@ Changes vs VA008 (layout only):
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate DataType="{x:Type models:FamilyTreeItem}">
                                                                             <StackPanel Margin="0,1,0,0" Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibilityConverter}}">
-                                                                                <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding FamilyName}" FontSize="12.5"/>
+                                                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked}" Content="{Binding FamilyName}" FontSize="12.5"/>
                                                                                 <ItemsControl ItemsSource="{Binding Types}" Margin="20,1,0,0">
                                                                                     <ItemsControl.ItemTemplate>
                                                                                         <DataTemplate DataType="{x:Type models:TypeTreeItem}">
-                                                                                            <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding TypeName}"
+                                                                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked}" Content="{Binding TypeName}"
                                                                                                       Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibilityConverter}}"
                                                                                                       FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,1,0,0"/>
                                                                                         </DataTemplate>
@@ -446,11 +446,11 @@ Changes vs VA008 (layout only):
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate DataType="{x:Type models:FamilyTreeItem}">
                                                                             <StackPanel Margin="0,1,0,0" Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibilityConverter}}">
-                                                                                <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding FamilyName}" FontSize="12.5"/>
+                                                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked}" Content="{Binding FamilyName}" FontSize="12.5"/>
                                                                                 <ItemsControl ItemsSource="{Binding Types}" Margin="20,1,0,0">
                                                                                     <ItemsControl.ItemTemplate>
                                                                                         <DataTemplate DataType="{x:Type models:TypeTreeItem}">
-                                                                                            <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding TypeName}"
+                                                                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked}" Content="{Binding TypeName}"
                                                                                                       Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibilityConverter}}"
                                                                                                       FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,1,0,0"/>
                                                                                         </DataTemplate>
@@ -504,11 +504,11 @@ Changes vs VA008 (layout only):
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate DataType="{x:Type models:FamilyTreeItem}">
                                                                             <StackPanel Margin="0,1,0,0" Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibilityConverter}}">
-                                                                                <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding FamilyName}" FontSize="12.5"/>
+                                                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked}" Content="{Binding FamilyName}" FontSize="12.5"/>
                                                                                 <ItemsControl ItemsSource="{Binding Types}" Margin="20,1,0,0">
                                                                                     <ItemsControl.ItemTemplate>
                                                                                         <DataTemplate DataType="{x:Type models:TypeTreeItem}">
-                                                                                            <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding TypeName}"
+                                                                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked}" Content="{Binding TypeName}"
                                                                                                       Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibilityConverter}}"
                                                                                                       FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,1,0,0"/>
                                                                                         </DataTemplate>
@@ -668,7 +668,7 @@ Changes vs VA008 (layout only):
                                                       ItemsSource="{Binding DataContext.AvailableColorNames, RelativeSource={RelativeSource AncestorType=Window}}"
                                                       SelectedItem="{Binding ColorName}"
                                                       ToolTip="Color override applied to this Type's generated lines (disabled while Global Override is on)"/>
-                                            <CheckBox Grid.Column="8" IsChecked="{Binding IsEnabled}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="8" IsChecked="{Binding IsEnabled}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

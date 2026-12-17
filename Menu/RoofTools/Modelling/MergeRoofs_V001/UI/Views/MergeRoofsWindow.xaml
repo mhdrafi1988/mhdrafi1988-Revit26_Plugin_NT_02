@@ -30,7 +30,7 @@
                 <TextBlock Text="Gap tolerance (mm)" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <TextBox Style="{StaticResource BoxedTextInput}" Width="70" Text="{Binding ToleranceMm, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
             </StackPanel>
-            <CheckBox Content="Place connecting lines across gaps" IsChecked="{Binding PlaceGapLinks}" Margin="0,8,0,0"/>
+            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Place connecting lines across gaps" IsChecked="{Binding PlaceGapLinks}" Margin="0,8,0,0"/>
             <ItemsControl ItemsSource="{Binding Notes}" Margin="0,8,0,0">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource BrushTextSecondary}"/></DataTemplate>

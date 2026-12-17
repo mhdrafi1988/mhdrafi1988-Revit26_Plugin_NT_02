@@ -142,8 +142,8 @@ Changes vs V068 (layout only, per Revit_Plugin_UI_Standard.md):
                                 <TextBox Grid.Column="1" Style="{StaticResource BoxedTextInput}" Text="{Binding ValidationToleranceMm, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" HorizontalContentAlignment="Right" FontSize="11" Padding="8,3"/>
                             </Grid>
 
-                            <CheckBox Content="Add Detail Lines" IsChecked="{Binding AddDetailLines}" FontSize="12" Margin="0,10,0,6"/>
-                            <CheckBox Content="Add Shape Points" IsChecked="{Binding AddShapePoints}" FontSize="12" Margin="0,0,0,0"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Add Detail Lines" IsChecked="{Binding AddDetailLines}" FontSize="12" Margin="0,10,0,6"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Add Shape Points" IsChecked="{Binding AddShapePoints}" FontSize="12" Margin="0,0,0,0"/>
 
                             <TextBlock Text="Detail Line Style" Style="{StaticResource FieldLabel}" Margin="0,12,0,3"/>
                             <TextBox Text="{Binding LineStyleSearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -224,7 +224,7 @@ Changes vs V068 (layout only, per Revit_Plugin_UI_Standard.md):
                                                                 <ColumnDefinition Width="*"/>
                                                                 <ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
-                                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="2,0,8,0"/>
+                                                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="2,0,8,0"/>
                                                             <TextBlock Grid.Column="1" Text="{Binding DisplayDimensions}" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource BrushTextPrimary}"/>
                                                             <TextBlock Grid.Column="2" Text="{Binding DisplayBBoxWidth}" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource BrushTextSecondary}"/>
                                                         </Grid>
@@ -270,7 +270,7 @@ Changes vs V068 (layout only, per Revit_Plugin_UI_Standard.md):
                                                                 <ColumnDefinition Width="*"/>
                                                                 <ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
-                                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="2,0,8,0"/>
+                                                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="2,0,8,0"/>
                                                             <TextBlock Grid.Column="1" Text="{Binding DisplayDimensions}" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource BrushTextPrimary}"/>
                                                             <TextBlock Grid.Column="2" Text="{Binding DisplayBBoxWidth}" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource BrushTextSecondary}"/>
                                                         </Grid>
@@ -316,7 +316,7 @@ Changes vs V068 (layout only, per Revit_Plugin_UI_Standard.md):
                                                                 <ColumnDefinition Width="*"/>
                                                                 <ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
-                                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="2,0,8,0"/>
+                                                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="2,0,8,0"/>
                                                             <TextBlock Grid.Column="1" Text="{Binding DisplayDimensions}" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource BrushTextPrimary}"/>
                                                             <TextBlock Grid.Column="2" Text="{Binding DisplayBBoxWidth}" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource BrushTextSecondary}"/>
                                                         </Grid>

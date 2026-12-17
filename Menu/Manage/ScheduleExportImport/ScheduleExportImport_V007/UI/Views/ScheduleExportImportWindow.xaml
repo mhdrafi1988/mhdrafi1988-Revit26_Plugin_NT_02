@@ -174,7 +174,7 @@ Changes vs V006 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                                 <Button Content="Open Exported File" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,8,0"
                                         Command="{Binding OpenExportedFileCommand}" ToolTip="Open the last exported workbook in Excel"/>
-                                <CheckBox Content="Include hidden fields" IsChecked="{Binding IncludeHiddenFields, Mode=TwoWay}" VerticalAlignment="Center"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Include hidden fields" IsChecked="{Binding IncludeHiddenFields, Mode=TwoWay}" VerticalAlignment="Center"
                                           FontSize="11" Margin="0,0,10,0" Foreground="{StaticResource BrushTextPrimary}"
                                           ToolTip="Also export the schedule's hidden fields, after the visible columns. Remembered for next time."/>
                                 <TextBlock Text="{Binding LastExportedFile, Mode=OneWay}" FontSize="10" VerticalAlignment="Center"
@@ -241,7 +241,7 @@ Changes vs V006 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                         <DataTemplate>
                                             <!-- Not hit-testable: the click selects the row (which ticks this box);
                                                  letting the box also toggle undid the selection on the same click -->
-                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" Focusable="False"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center" Focusable="False"
                                                       IsHitTestVisible="False"
                                                       ToolTip="Tick to select this schedule for export / import"
                                                       IsChecked="{Binding IsSelected, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=DataGridRow}}"/>

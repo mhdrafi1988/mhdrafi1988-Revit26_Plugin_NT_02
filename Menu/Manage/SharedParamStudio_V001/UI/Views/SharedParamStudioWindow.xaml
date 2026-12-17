@@ -94,8 +94,8 @@
                                     <ComboBox ItemsSource="{Binding PaletteGroups}" SelectedItem="{Binding SelectedPaletteGroup}"
                                               DisplayMemberPath="Name" Style="{StaticResource StandardComboBox}" Margin="0,2,0,10"/>
 
-                                    <CheckBox Content="Users can edit the value" IsChecked="{Binding UserModifiable}" Margin="0,0,0,4"/>
-                                    <CheckBox Content="Show in the Properties palette" IsChecked="{Binding ShowInProperties}"/>
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Users can edit the value" IsChecked="{Binding UserModifiable}" Margin="0,0,0,4"/>
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Show in the Properties palette" IsChecked="{Binding ShowInProperties}"/>
                                 </StackPanel>
 
                                 <DockPanel Grid.Column="2">
@@ -112,7 +112,7 @@
                                     <ListBox ItemsSource="{Binding CategoriesView}" MinHeight="260" Margin="0">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
-                                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                           Click="CategoryCheckBox_Click"/>
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>

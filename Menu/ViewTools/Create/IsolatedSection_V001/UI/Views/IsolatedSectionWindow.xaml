@@ -266,7 +266,7 @@ File: IsolatedSectionWindow.xaml  (Isolated Section V001 — ToolWindowShell)
                                          Text="{Binding NamePattern, UpdateSourceTrigger=PropertyChanged}"
                                          ToolTip="Tokens: {Category} {Id} {Count} {Side} {Date}"/>
 
-                                <CheckBox Grid.Row="7" Grid.Column="1" Margin="0,6,0,0" Content="Open the new view and zoom to fit"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Row="7" Grid.Column="1" Margin="0,6,0,0" Content="Open the new view and zoom to fit"
                                           IsChecked="{Binding OpenView}" Foreground="{StaticResource BrushTextPrimary}"/>
                             </Grid>
                             <TextBlock Style="{StaticResource HintText}" Margin="12,2,12,2" TextWrapping="Wrap"
