@@ -117,7 +117,7 @@
                             <RadioButton Content="Min (left / bottom)" IsChecked="{Binding IsMin}"/>
                             <RadioButton Content="Max (right / top)" IsChecked="{Binding IsMax}"/>
                             <RadioButton Content="Reference spot:" IsChecked="{Binding IsReference}"/>
-                            <ComboBox Margin="18,2,0,2" ItemsSource="{Binding Items}" DisplayMemberPath="Label"
+                            <ComboBox Style="{StaticResource StandardComboBox}" Margin="18,2,0,2" ItemsSource="{Binding Items}" DisplayMemberPath="Label"
                                       SelectedItem="{Binding Reference}" IsEnabled="{Binding IsReference}"/>
                         </StackPanel>
                     </Grid>

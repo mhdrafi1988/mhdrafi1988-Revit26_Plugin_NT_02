@@ -144,11 +144,11 @@
                                 ToolTip="Ask ACC whether each cloud link is the current version. In-Model only — Pre-Open and Folder Audit have no Revit session to ask with. Cancellable; rows not reached stay &quot;Not checked&quot;."/>
                         <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Browse…" Command="{Binding BrowseCommand}"/>
                         <Grid Margin="0,0,8,0">
-                            <ComboBox IsEditable="True" ItemsSource="{Binding RecentHosts}"
+                            <ComboBox Style="{StaticResource StandardComboBox}" IsEditable="True" ItemsSource="{Binding RecentHosts}"
                                       Text="{Binding HostPath, UpdateSourceTrigger=PropertyChanged}"
                                       Visibility="{Binding IsPreOpen, Converter={StaticResource BoolToVis}}"
                                       ToolTip="Host model (.rvt) — recent files in the list" VerticalContentAlignment="Center"/>
-                            <TextBox Text="{Binding FolderPath, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding FolderPath, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"
                                      Visibility="{Binding IsFolder, Converter={StaticResource BoolToVis}}"
                                      ToolTip="Project folder to audit" VerticalContentAlignment="Center"/>
                             <TextBlock Text="{Binding ActiveDocTitle}" VerticalAlignment="Center" FontWeight="SemiBold"
@@ -236,22 +236,22 @@
                     <CheckBox Content="Problems only" IsChecked="{Binding FilterProblems}" VerticalAlignment="Center" Margin="0,0,14,0"/>
                     <CheckBox Content="Upgrade needed only" IsChecked="{Binding FilterUpgrade}" VerticalAlignment="Center" Margin="0,0,14,0"/>
                     <TextBlock Text="Source" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <ComboBox ItemsSource="{Binding SourceOptions}" SelectedItem="{Binding SourceFilter, Mode=TwoWay}"
+                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding SourceOptions}" SelectedItem="{Binding SourceFilter, Mode=TwoWay}"
                               IsEditable="True" IsTextSearchEnabled="True" StaysOpenOnEdit="True"
                               Width="200" Margin="0,0,14,0"
                               ToolTip="Where the link lives. Pick a group (ACC, On disk, Server, No file) or one value. Type to search."/>
                     <TextBlock Text="Type" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <ComboBox ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding TypeFilter, Mode=TwoWay}"
+                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding TypeFilter, Mode=TwoWay}"
                               IsEditable="True" IsTextSearchEnabled="True" StaysOpenOnEdit="True"
                               Width="140" Margin="0,0,14,0"/>
                     <CheckBox Content="Available only" IsChecked="{Binding AvailableOnly}" VerticalAlignment="Center" Margin="0,0,14,0"
                               ToolTip="Ticked: the Source and Type lists show only the values found in this scan. Unticked: every possible value, zero counts included."/>
                     <StackPanel Orientation="Horizontal" Visibility="{Binding IsFolder, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="Host" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <ComboBox ItemsSource="{Binding HostOptions}" SelectedItem="{Binding HostFilter}" Width="180" Margin="0,0,14,0"/>
+                        <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding HostOptions}" SelectedItem="{Binding HostFilter}" Width="180" Margin="0,0,14,0"/>
                     </StackPanel>
                     <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="200" Padding="4,3"/>
+                    <TextBox Style="{StaticResource StyledTextInput}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="200" Padding="4,3"/>
                   </StackPanel>
                 </StackPanel>
             </DockPanel>
@@ -395,7 +395,7 @@
                                             <TextBlock Text="{Binding MeasuredText}" FontWeight="SemiBold"/>
                                         </StackPanel>
                                         <TextBlock Grid.Row="11" Style="{StaticResource K}" Text="Full path"/>
-                                        <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding FullPath, Mode=OneWay}" IsReadOnly="True"
+                                        <TextBox Style="{StaticResource BorderlessTextInput}" Grid.Row="11" Grid.Column="1" Text="{Binding FullPath, Mode=OneWay}" IsReadOnly="True"
                                                  TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Margin="0,2"/>
                                         <TextBlock Grid.Row="12" Style="{StaticResource K}" Text="Source"/>
                                         <TextBlock Grid.Row="12" Grid.Column="1" Style="{StaticResource V}" Text="{Binding SourceText}"

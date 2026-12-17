@@ -114,7 +114,7 @@ Previous: three-zone layout on SharedStyles (vs the "_WOrking" build).
                                 <Button Content="Copy Selected" Style="{StaticResource DarkGhostButton}" Click="CopySelectedLog_Click" Margin="6,0,0,0"/>
                             </StackPanel>
                         </Grid>
-                        <TextBox Visibility="{Binding IsChecked, ElementName=LogToggle, Converter={StaticResource LogToggleVisibility}}" Grid.Row="1" x:Name="LiveLogBox" Text="{Binding LiveLog}" Height="120"
+                        <TextBox Style="{StaticResource BorderlessTextInput}" Visibility="{Binding IsChecked, ElementName=LogToggle, Converter={StaticResource LogToggleVisibility}}" Grid.Row="1" x:Name="LiveLogBox" Text="{Binding LiveLog}" Height="120"
                                  shell:ShellBehaviors.ForwardMouseWheel="True"
                                  IsReadOnly="True" AcceptsReturn="True"
                                  Background="Transparent" BorderThickness="0"

@@ -579,7 +579,7 @@ Changes vs V029 (V030):
                                                                         <Run Text="{Binding DisplayName, Mode=OneWay}" FontWeight="SemiBold"/>
                                                                         <Run Text="{Binding Views.Count, Mode=OneWay, StringFormat=' ({0})'}" Foreground="{StaticResource BrushTextSecondary}"/>
                                                                     </TextBlock>
-                                                                    <ComboBox Grid.Column="3" Width="104" Height="22" FontSize="11" Margin="4,0,0,0"
+                                                                    <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="3" Width="104" Height="22" FontSize="11" Margin="4,0,0,0"
                                                                               ItemsSource="{Binding DataContext.RuleOptions, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                               SelectedValuePath="Value" SelectedValue="{Binding Rule}" DisplayMemberPath="Name"
                                                                               ToolTip="Where this group goes on the sheet"
@@ -824,7 +824,7 @@ Changes vs V029 (V030):
                 <!-- Copiable log file path, shown once a log has been saved (after Run or Export log) -->
                 <StackPanel Margin="0,4,0,0" Visibility="{Binding LastLogFilePath, Converter={StaticResource StringToVisibilityConverter}}">
                     <TextBlock Text="Log saved to:" Style="{StaticResource HintText}" Margin="0,0,0,2"/>
-                    <TextBox Text="{Binding LastLogFilePath, Mode=OneWay}" IsReadOnly="True"
+                    <TextBox Style="{StaticResource BorderlessTextInput}" Text="{Binding LastLogFilePath, Mode=OneWay}" IsReadOnly="True"
                              FontSize="10.5" Background="{StaticResource BrushSystemSecondaryBackground}"
                              BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1"
                              Padding="6,4" TextWrapping="Wrap"/>

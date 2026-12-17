@@ -44,7 +44,7 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <CheckBox Content="{Binding Name}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" />
-                <ComboBox Grid.Column="1" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle}"
+                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle}"
                           DisplayMemberPath="Name" IsEnabled="{Binding IsEnabled}" ToolTip="Line style" />
             </Grid>
         </DataTemplate>
@@ -142,7 +142,7 @@
                                     <ColumnDefinition Width="120" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Grid direction" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Board.GridDirections}"
+                                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Board.GridDirections}"
                                           SelectedItem="{Binding Board.SelectedGridDirection}" DisplayMemberPath="Label" />
                             </Grid>
                             <Grid Margin="0,0,0,6">
@@ -150,7 +150,7 @@
                                     <ColumnDefinition Width="120" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Align to edge" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Board.Edges}"
+                                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Board.Edges}"
                                           SelectedItem="{Binding Board.SelectedEdge}" DisplayMemberPath="Label"
                                           IsEnabled="{Binding Board.IsEdgePickerEnabled}"
                                           ToolTip="The board grid runs parallel to this roof edge (highlighted in the preview)" />
@@ -160,7 +160,7 @@
                                     <ColumnDefinition Width="120" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Grid origin" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Board.GridOrigins}"
+                                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Board.GridOrigins}"
                                           SelectedItem="{Binding Board.SelectedGridOrigin}" DisplayMemberPath="Label" />
                             </Grid>
                             <Grid>
@@ -168,7 +168,7 @@
                                     <ColumnDefinition Width="120" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Water falls to" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" Text="{Binding Board.WaterFallsTo, Mode=OneWay}" IsReadOnly="True"
+                                <TextBox Style="{StaticResource BorderlessTextInput}" Grid.Column="1" Text="{Binding Board.WaterFallsTo, Mode=OneWay}" IsReadOnly="True"
                                          IsEnabled="False" ToolTip="Locked in this version" />
                             </Grid>
                         </StackPanel>
@@ -188,7 +188,7 @@
                                     <ColumnDefinition Width="160" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <CheckBox Content="Board labels" IsChecked="{Binding Layers.LabelsEnabled}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Layers.LabelModes}" DisplayMemberPath="Label"
+                                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Layers.LabelModes}" DisplayMemberPath="Label"
                                           SelectedItem="{Binding Layers.SelectedLabelMode}" IsEnabled="{Binding Layers.LabelsEnabled}" />
                             </Grid>
                             <Grid Margin="0,0,0,10">
@@ -196,7 +196,7 @@
                                     <ColumnDefinition Width="160" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Text type" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Layers.TextTypes}" DisplayMemberPath="Name"
+                                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Layers.TextTypes}" DisplayMemberPath="Name"
                                           SelectedItem="{Binding Layers.SelectedTextType}" IsEnabled="{Binding Layers.LabelsEnabled}" />
                             </Grid>
 
@@ -205,7 +205,7 @@
                                     <ColumnDefinition Width="160" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Output" Style="{DynamicResource FieldLabel}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Layers.GroupingModes}" DisplayMemberPath="Label"
+                                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Layers.GroupingModes}" DisplayMemberPath="Label"
                                           SelectedItem="{Binding Layers.SelectedGrouping}"
                                           ToolTip="Per-layer groups or loose lines can be moved, rotated and aligned separately in Revit" />
                             </Grid>

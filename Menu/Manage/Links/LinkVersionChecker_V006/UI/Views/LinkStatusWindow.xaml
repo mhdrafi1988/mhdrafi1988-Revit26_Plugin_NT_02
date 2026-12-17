@@ -277,14 +277,14 @@
                 <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource Grey}" VerticalAlignment="Center" Text="{Binding ShowingText}"/>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <TextBox Width="220" Height="26" VerticalContentAlignment="Center" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filter by link name"/>
+                    <TextBox Style="{StaticResource StyledTextInput}" Width="220" Height="26" VerticalContentAlignment="Center" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filter by link name"/>
                     <CheckBox Content="Problems only" IsChecked="{Binding ProblemsOnly}" VerticalAlignment="Center" Margin="16,0,0,0"
                               ToolTip="Not loaded, not kept on this PC, sync pending, or reload needed"/>
                     <Border Margin="16,0,0,0" Padding="8,2" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="4" Background="White"
                             ToolTip="How the Folder in ACC column is shortened. Hover a folder, or right-click → Copy full path, for the full path.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Folder" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <ComboBox Width="130" Height="26" VerticalContentAlignment="Center" SelectedIndex="{Binding FolderModeIndex, Mode=TwoWay}">
+                            <ComboBox Style="{StaticResource StandardComboBox}" Width="130" Height="26" VerticalContentAlignment="Center" SelectedIndex="{Binding FolderModeIndex, Mode=TwoWay}">
                                 <ComboBoxItem Content="Last N folders"/>
                                 <ComboBoxItem Content="First N folders"/>
                                 <ComboBoxItem Content="Full folder"/>

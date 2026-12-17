@@ -46,7 +46,7 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                                <ComboBox ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
+                                <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
                                           DisplayMemberPath="DisplayName" MinHeight="26" VerticalContentAlignment="Center"
                                           ToolTip="The active model or one Revit link. One model at a time."/>
                             </DockPanel>

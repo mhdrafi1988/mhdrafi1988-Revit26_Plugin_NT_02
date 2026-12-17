@@ -410,7 +410,7 @@ V22.0.0 changes:
                                 <TextBlock Text="Callout size (mm)" FontSize="10"
                                            Foreground="{StaticResource BrushTextSecondary}"
                                            VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBox Text="{Binding CalloutSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding CalloutSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          MaxLength="10" FontSize="10" Width="60" Height="26"
                                          VerticalContentAlignment="Center" Padding="6,0" Margin="0,0,8,0"/>
                                 <TextBlock Text="suggested from view scale" FontSize="10"
@@ -493,7 +493,7 @@ V22.0.0 changes:
                                 <TextBlock Text="Filter by" FontSize="10"
                                            Foreground="{StaticResource BrushTextSecondary}"
                                            VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <ComboBox ItemsSource="{Binding FilterParameterOptions}"
+                                <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding FilterParameterOptions}"
                                           SelectedItem="{Binding SelectedFilterParameter}"
                                           FontSize="10" Height="24" Width="140" Margin="0,0,14,0"/>
 

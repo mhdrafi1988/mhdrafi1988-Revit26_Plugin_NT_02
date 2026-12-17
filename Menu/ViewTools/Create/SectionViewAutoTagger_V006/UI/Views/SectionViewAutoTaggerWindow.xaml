@@ -472,7 +472,7 @@ Changes vs V005 (layout only):
                         <Binding Path="HasSavedLogPath" Converter="{StaticResource BoolToVisibilityConverter}"/>
                     </TextBlock.Visibility>
                 </TextBlock>
-                <TextBox Text="{Binding SavedLogPath, Mode=OneWay}"
+                <TextBox Style="{StaticResource BorderlessTextInput}" Text="{Binding SavedLogPath, Mode=OneWay}"
                          IsReadOnly="True" FontSize="10.5"
                          Background="{StaticResource BrushSystemSecondaryBackground}"
                          BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1"

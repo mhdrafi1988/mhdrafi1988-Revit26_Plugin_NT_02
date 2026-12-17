@@ -128,7 +128,7 @@ Changes vs V010 (layout only, per Revit_Plugin_UI_Standard.md):
                             Text="Detail Item"
                             Style="{StaticResource FieldLabel}"
                             Margin="0,0,0,3"/>
-                        <ComboBox
+                        <ComboBox Style="{StaticResource StandardComboBox}"
                             Height="22"
                             FontSize="11"
                             ItemsSource="{Binding DetailSymbols}"

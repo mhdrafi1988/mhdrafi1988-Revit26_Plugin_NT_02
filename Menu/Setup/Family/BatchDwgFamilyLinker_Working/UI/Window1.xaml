@@ -53,7 +53,7 @@
                     <!-- FAMILY FOLDER -->
                     <GroupBox Header="Revit Family Folder" Margin="0,0,0,10">
                         <DockPanel>
-                            <TextBox Text="{Binding FamilyFolderPath, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding FamilyFolderPath, UpdateSourceTrigger=PropertyChanged}"
                                      ToolTip="Paste or type full folder path"
                                      VerticalContentAlignment="Center"
                                      Margin="0,0,6,0"/>
@@ -66,7 +66,7 @@
                     <!-- DWG FOLDER -->
                     <GroupBox Header="AutoCAD DWG Folder" Margin="0,0,0,10">
                         <DockPanel>
-                            <TextBox Text="{Binding DwgFolderPath, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding DwgFolderPath, UpdateSourceTrigger=PropertyChanged}"
                                      ToolTip="Paste or type full folder path"
                                      VerticalContentAlignment="Center"
                                      Margin="0,0,6,0"/>
@@ -166,7 +166,7 @@
                            FontWeight="SemiBold"
                            Margin="0,0,0,6"/>
 
-                <TextBox Text="{Binding LiveLog}"
+                <TextBox Style="{StaticResource BorderlessTextInput}" Text="{Binding LiveLog}"
                          IsReadOnly="True"
                          AcceptsReturn="True"
                          VerticalScrollBarVisibility="Auto"

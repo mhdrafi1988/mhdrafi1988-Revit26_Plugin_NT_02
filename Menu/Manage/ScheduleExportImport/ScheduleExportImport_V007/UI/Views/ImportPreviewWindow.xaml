@@ -227,7 +227,7 @@ File: ImportPreviewWindow.xaml  (V007, per CLAUDE.md v1.1 — ToolWindowShell)
                             <TextBlock><Run Text="Failed "/><Run Text="{Binding CountFailed, Mode=OneWay}"/></TextBlock>
                         </RadioButton>
                     </WrapPanel>
-                    <TextBox Grid.Column="1" Text="{Binding PreviewSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox Style="{StaticResource StyledTextInput}" Grid.Column="1" Text="{Binding PreviewSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                              FontSize="12" Padding="6,4" VerticalContentAlignment="Center"
                              ToolTip="Search Element ID, parameter, values or note"/>
                     <Button Grid.Column="2" Content="✕" Margin="6,0,0,0" Style="{StaticResource SmallSecondaryButton}"

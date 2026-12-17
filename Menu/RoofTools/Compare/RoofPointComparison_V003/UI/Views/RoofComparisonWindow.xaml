@@ -185,7 +185,7 @@ Changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                                <ComboBox ItemsSource="{Binding ColorPalette}"
+                                <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                           SelectedItem="{Binding MissingMarkerGroup.ColorName, Mode=TwoWay}"
                                           Padding="2"/>
                             </StackPanel>
@@ -207,7 +207,7 @@ Changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                                <ComboBox ItemsSource="{Binding ColorPalette}"
+                                <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                           SelectedItem="{Binding MismatchMarkerGroup.ColorName, Mode=TwoWay}"
                                           Padding="2"/>
                             </StackPanel>
