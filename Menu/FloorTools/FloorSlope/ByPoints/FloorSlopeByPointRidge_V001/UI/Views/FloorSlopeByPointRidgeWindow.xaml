@@ -411,7 +411,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
 
                             <!-- Group 1: Drain -->
                             <StackPanel Orientation="Horizontal" Margin="4,4,4,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding DrainMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding DrainMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Place Circles on Drains" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
                             </StackPanel>
@@ -449,7 +449,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
 
                             <!-- Group 2: Highest Point -->
                             <StackPanel Orientation="Horizontal" Margin="4,0,4,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding HighestPointMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding HighestPointMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Highest Point" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
                             </StackPanel>
@@ -484,7 +484,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="4,0,4,4" VerticalAlignment="Center"
                                         IsEnabled="{Binding HighestPointMarkerGroup.IsEnabled}">
-                                <CheckBox IsChecked="{Binding HighestPointMarkerGroup.ShowOffsetText}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding HighestPointMarkerGroup.ShowOffsetText}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Show offset text label" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center"
                                            ToolTip="Places a red &quot;Offset: X mm&quot; text note with a leader next to the Highest Point circle."/>
@@ -494,7 +494,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
 
                             <!-- Group 3: Allowed Offset -->
                             <StackPanel Orientation="Horizontal" Margin="4,0,4,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding AllowedOffsetMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding AllowedOffsetMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Allowed Offset (Visual Clamping Offset)" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"
                                            ToolTip="Circles processed vertices with offset ≥ threshold. Excludes vertices already marked Highest Point."/>
@@ -546,7 +546,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
 
                             <!-- Group 4: Ridge Points (V001) -->
                             <StackPanel Orientation="Horizontal" Margin="4,0,4,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding RidgeMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding RidgeMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Ridge Points" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"
                                            ToolTip="Circles every vertex the ridge rule applied to."/>
@@ -660,7 +660,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
                              enabled only when Export to Excel is on; when checked, a Yes/No prompt
                              appears after a successful export (Run-completion or manual Export). -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <CheckBox IsChecked="{Binding AskToOpenAfterExport}"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding AskToOpenAfterExport}"
                                       IsEnabled="{Binding CanAskToOpenAfterExport}"
                                       VerticalAlignment="Center"/>
                             <TextBlock Text="Ask to open file after export"

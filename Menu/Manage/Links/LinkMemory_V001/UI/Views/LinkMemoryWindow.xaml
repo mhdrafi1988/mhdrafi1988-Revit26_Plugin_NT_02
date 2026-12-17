@@ -240,11 +240,11 @@
                 </DataGrid>
 
                 <StackPanel Margin="0,10,0,0" IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}">
-                    <CheckBox IsChecked="{Binding UnloadUnloaded}" Margin="0,0,0,4">
+                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding UnloadUnloaded}" Margin="0,0,0,4">
                         <TextBlock Text="Unload links the set had unloaded" FontSize="11.5"
                                    Foreground="{StaticResource BrushTextPrimary}"/>
                     </CheckBox>
-                    <CheckBox IsChecked="{Binding ReloadLoaded}">
+                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding ReloadLoaded}">
                         <TextBlock Text="Also reload links that are already loaded (pick up the latest file)" FontSize="11.5"
                                    Foreground="{StaticResource BrushTextPrimary}"/>
                     </CheckBox>

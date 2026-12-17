@@ -65,7 +65,7 @@ Preview: Claude/Previews/BaseAndNearestLevel_V001_Window.html (section 4)
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
-            <CheckBox Margin="0,8,0,0" IsChecked="{Binding IncludeShapeEdited}"
+            <CheckBox Style="{StaticResource StandardCheckBox}" Margin="0,8,0,0" IsChecked="{Binding IncludeShapeEdited}"
                       Visibility="{Binding HasShapeEditedSkips, Converter={StaticResource BoolToVis}}"
                       Content="Include shape-edited floors and roofs (off by default)"
                       ToolTip="Changing a shape-edited floor's or roof's Level can reset its point edits. Tick only if you have checked those elements."/>

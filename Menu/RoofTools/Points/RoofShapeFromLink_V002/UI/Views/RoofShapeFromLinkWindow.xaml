@@ -106,7 +106,7 @@ File: RoofShapeFromLinkWindow.xaml  (V002, ToolWindowShell)
                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,2">
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,2">
                                         <TextBlock>
                                             <Run Text="{Binding Name, Mode=OneWay}"/>
                                             <Run Text="{Binding RoofCount, Mode=OneWay, StringFormat='  ({0} roof(s))'}" Foreground="Gray"/>
@@ -136,12 +136,12 @@ File: RoofShapeFromLinkWindow.xaml  (V002, ToolWindowShell)
                             <TextBlock Text="(New Z = linked Z − thickness − this number; editable per row)" Style="{StaticResource HintText}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <CheckBox Content="Subtract host roof thickness" VerticalAlignment="Center"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Subtract host roof thickness" VerticalAlignment="Center"
                                       IsChecked="{Binding SubtractThickness}"/>
                             <TextBlock Text="(New Z = linked Z − roof type thickness − Subtract; the point is then set from the roof base surface)" Style="{StaticResource HintText}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <CheckBox Content="Nearest point: corner and edge points only" VerticalAlignment="Center"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Nearest point: corner and edge points only" VerticalAlignment="Center"
                                       IsChecked="{Binding BoundaryPointsOnly}"/>
                             <Button Content="Read elevations" Style="{StaticResource PrimaryButton}" Width="150" Margin="24,0,0,0"
                                     Command="{Binding ReadElevationsCommand}"/>
@@ -175,9 +175,9 @@ File: RoofShapeFromLinkWindow.xaml  (V002, ToolWindowShell)
                         <TextBlock Text="Source" VerticalAlignment="Center" Margin="0,0,4,4"/>
                         <ComboBox Style="{StaticResource StandardComboBox}" Width="96" Margin="0,0,14,4"
                                   ItemsSource="{Binding SourceFilterChoices}" SelectedItem="{Binding SourceFilter}"/>
-                        <CheckBox Content="Group by roof" IsChecked="{Binding GroupByRoof}" VerticalAlignment="Center" Margin="0,0,12,4"/>
-                        <CheckBox Content="Ticked only" IsChecked="{Binding TickedOnly}" VerticalAlignment="Center" Margin="0,0,12,4"/>
-                        <CheckBox Content="Compact rows" IsChecked="{Binding CompactRows}" VerticalAlignment="Center" Margin="0,0,12,4"/>
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Group by roof" IsChecked="{Binding GroupByRoof}" VerticalAlignment="Center" Margin="0,0,12,4"/>
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Ticked only" IsChecked="{Binding TickedOnly}" VerticalAlignment="Center" Margin="0,0,12,4"/>
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Compact rows" IsChecked="{Binding CompactRows}" VerticalAlignment="Center" Margin="0,0,12,4"/>
                         <Button x:Name="ColumnsButton" Content="Columns ▾" Style="{StaticResource SmallSecondaryButton}" Width="86" Margin="0,0,6,4"
                                 Click="Columns_Click"/>
                         <Button Content="Reset view" Style="{StaticResource SmallSecondaryButton}" Width="86" Margin="0,0,0,4"
@@ -245,7 +245,7 @@ File: RoofShapeFromLinkWindow.xaml  (V002, ToolWindowShell)
                         <DataGridTemplateColumn Header="✓" Width="40" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <CheckBox IsChecked="{Binding Include, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding Include, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>

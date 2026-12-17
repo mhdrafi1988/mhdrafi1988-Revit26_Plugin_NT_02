@@ -66,7 +66,7 @@
                                   DisplayMemberPath="Name" Margin="0,0,0,12"/>
 
                         <!-- TOS -->
-                        <CheckBox IsChecked="{Binding ShowTos}" Margin="0,0,0,4"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding ShowTos}" Margin="0,0,0,4"
                                   Foreground="{StaticResource BrushTextPrimary}">
                             <TextBlock Text="Include TOS (Top of Slab)"/>
                         </CheckBox>
@@ -75,7 +75,7 @@
                                  Margin="20,0,0,12"/>
 
                         <!-- FFL -->
-                        <CheckBox IsChecked="{Binding ShowFfl}" Margin="0,0,0,4"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding ShowFfl}" Margin="0,0,0,4"
                                   Foreground="{StaticResource BrushTextPrimary}">
                             <TextBlock Text="Include FFL (Finished Floor Level)"/>
                         </CheckBox>
@@ -110,7 +110,7 @@
                                      GroupName="Placement"/>
 
                         <!-- Inside/Outside -->
-                        <CheckBox IsChecked="{Binding UseInsideOutside}" Margin="0,0,0,4"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding UseInsideOutside}" Margin="0,0,0,4"
                                   Foreground="{StaticResource BrushTextPrimary}">
                             <TextBlock Text="Inside/Outside by area"/>
                         </CheckBox>
@@ -134,7 +134,7 @@
 
                 <!-- Select all + count -->
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,4">
-                    <CheckBox IsChecked="{Binding SelectAll}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding SelectAll}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBlock Text="Select All" VerticalAlignment="Center"
                                Foreground="{StaticResource BrushTextSecondary}" FontSize="11"/>
                 </StackPanel>

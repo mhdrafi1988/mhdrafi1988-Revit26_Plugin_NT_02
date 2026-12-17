@@ -112,7 +112,7 @@ Changes vs V005 (layout only, per Revit_Plugin_UI_Standard.md):
                     </StackPanel>
                 </Border>
                 <!-- ── Extrusion-ready mode ── -->
-                <CheckBox Margin="0,10,0,0"
+                <CheckBox Style="{StaticResource StandardCheckBox}" Margin="0,10,0,0"
                           Content="Extrusion-ready mode (snap endpoints, detect loops)"
                           IsChecked="{Binding ExtrusionReadyMode}"/>
             </StackPanel>

@@ -245,7 +245,7 @@ File: DwgManagerWindow.xaml  (DWG Manager V003 — ToolWindowShell)
                             <Button Grid.Column="5" Content="Refresh" Style="{StaticResource SmallSecondaryButton}"
                                     Margin="6,0,0,0" Command="{Binding RefreshCommand}"
                                     ToolTip="Scan the model again. Ticks are kept."/>
-                            <CheckBox Grid.Column="6" Content="Purge on delete" Margin="14,0,0,0"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="6" Content="Purge on delete" Margin="14,0,0,0"
                                       VerticalAlignment="Center" FontSize="11"
                                       Foreground="{StaticResource BrushTextSecondary}"
                                       IsChecked="{Binding PurgeOnDelete}"
@@ -301,7 +301,7 @@ File: DwgManagerWindow.xaml  (DWG Manager V003 — ToolWindowShell)
                                                     HeaderStyle="{StaticResource CenterHeaderStyle}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -389,7 +389,7 @@ File: DwgManagerWindow.xaml  (DWG Manager V003 — ToolWindowShell)
                                                     <Run Text="{Binding ViewName, Mode=OneWay}" FontWeight="SemiBold"/>
                                                     <Run Text="?"/>
                                                 </TextBlock>
-                                                <CheckBox Content="Purge type if unused" Margin="14,0,0,0" FontSize="11"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Purge type if unused" Margin="14,0,0,0" FontSize="11"
                                                           VerticalAlignment="Center"
                                                           Foreground="{StaticResource BrushTextSecondary}"
                                                           IsChecked="{Binding PurgeOnConfirm}"

@@ -455,9 +455,9 @@
                             <ComboBox Style="{StaticResource FilterCombo}" Width="170" ItemsSource="{Binding LatestOptions}" SelectedValue="{Binding LatestFilter, Mode=TwoWay}"/>
                         </StackPanel>
                     </Border>
-                    <CheckBox Content="Problems only" IsChecked="{Binding ProblemsOnly}" VerticalAlignment="Center" Margin="0,0,12,6"
+                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Problems only" IsChecked="{Binding ProblemsOnly}" VerticalAlignment="Center" Margin="0,0,12,6"
                               ToolTip="Not loaded, not kept on this PC, sync pending, reload needed, or newer in ACC"/>
-                    <CheckBox Content="Show other links" IsChecked="{Binding ShowOtherLinks}" VerticalAlignment="Center" Margin="0,0,12,6"
+                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Show other links" IsChecked="{Binding ShowOtherLinks}" VerticalAlignment="Center" Margin="0,0,12,6"
                               ToolTip="Also list .rvt links on a network share or this PC (not in ACC). Remembered per user."/>
                     <Border Style="{StaticResource FilterBox}"
                             ToolTip="How the Folder in ACC column is shortened. Hover a folder, or right-click → Copy full path, for the full path.">

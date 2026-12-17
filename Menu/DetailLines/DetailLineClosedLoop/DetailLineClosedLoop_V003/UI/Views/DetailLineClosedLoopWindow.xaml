@@ -233,13 +233,13 @@ Changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn Width="28" CanUserSort="False">
                                     <DataGridTemplateColumn.Header>
-                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   IsChecked="{Binding AllCreatedLinesChecked, Mode=TwoWay}"
                                                   ToolTip="Check/uncheck all"/>
                                     </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
                                                       PreviewMouseLeftButtonDown="CreatedLinesRowCheckBox_PreviewMouseLeftButtonDown"/>
                                         </DataTemplate>

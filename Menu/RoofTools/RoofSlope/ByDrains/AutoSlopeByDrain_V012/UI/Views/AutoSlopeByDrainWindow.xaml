@@ -446,7 +446,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                         <StackPanel>
                             <!-- Group 1: Drain -->
                             <StackPanel Orientation="Horizontal" Margin="10,0,10,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding DrainMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding DrainMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Place Circles on Drains" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11"/>
                             </StackPanel>
@@ -484,7 +484,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                             <!-- Group 2: Highest Point -->
                             <StackPanel Orientation="Horizontal" Margin="10,4,10,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding HighestPointMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding HighestPointMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Highest Point" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11"/>
                             </StackPanel>
@@ -519,7 +519,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="10,0,10,4" VerticalAlignment="Center"
                                         IsEnabled="{Binding HighestPointMarkerGroup.IsEnabled}">
-                                <CheckBox IsChecked="{Binding HighestPointMarkerGroup.ShowOffsetText}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding HighestPointMarkerGroup.ShowOffsetText}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Show offset text label" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11"
                                            ToolTip="Places a red &quot;Offset: X mm&quot; text note with a leader next to the Highest Point circle."/>
@@ -529,7 +529,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                             <!-- Group 3: Allowed Offset -->
                             <StackPanel Orientation="Horizontal" Margin="10,4,10,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding AllowedOffsetMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding AllowedOffsetMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Allowed Offset (Visual Clamping Offset)" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11"
                                            ToolTip="Circles processed vertices with offset &#8805; threshold. Excludes vertices already marked Highest Point."/>
@@ -716,7 +716,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                         <DataGridTemplateColumn Header="✓" Width="28" CanUserSort="False">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                               HorizontalAlignment="Center" VerticalAlignment="Center"
                                                               PreviewMouseLeftButtonDown="DrainCheckBox_PreviewMouseLeftButtonDown"/>
                                                 </DataTemplate>

@@ -560,7 +560,7 @@
                                                     <ItemsControl ItemsSource="{Binding ViewTypeFilters}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
-                                                                <CheckBox Content="{Binding Label}"
+                                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding Label}"
                                                                           IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                                                           FontSize="12"
                                                                           Padding="6,0,0,0"
@@ -659,7 +659,7 @@
                                             <DataGridTemplateColumn Header="" Width="36">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -1519,7 +1519,7 @@
                                                                 Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibilityConverter}}">
                                                             <StackPanel>
                                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                                                    <CheckBox IsChecked="{Binding IsGroupSelectAllChecked, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsGroupSelectAllChecked, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                                     <TextBlock Text="Select all in this group" Style="{StaticResource HintText}" Margin="0" VerticalAlignment="Center"/>
                                                                 </StackPanel>
 
@@ -1539,7 +1539,7 @@
                                                                         <DataGridTemplateColumn Header="Open?" Width="70">
                                                                             <DataGridTemplateColumn.CellTemplate>
                                                                                 <DataTemplate>
-                                                                                    <CheckBox IsChecked="{Binding OpenAfterPlacement, UpdateSourceTrigger=PropertyChanged}"
+                                                                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding OpenAfterPlacement, UpdateSourceTrigger=PropertyChanged}"
                                                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                                 </DataTemplate>
                                                                             </DataGridTemplateColumn.CellTemplate>
@@ -1636,7 +1636,7 @@
                                 <TextBlock Text="Activity Log" Foreground="{StaticResource BrushLogText}" FontSize="11.5" FontWeight="SemiBold"/>
                             </ToggleButton>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
-                                    <CheckBox IsChecked="{Binding PromptForFolderOnAutoSave}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding PromptForFolderOnAutoSave}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                                                 <TextBlock Text="Prompt for folder on auto-save" FontSize="11" Foreground="{StaticResource BrushLogTextDim}" VerticalAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal">

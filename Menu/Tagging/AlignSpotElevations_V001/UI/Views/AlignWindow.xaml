@@ -73,9 +73,9 @@
 
         <GroupBox Grid.Row="2" Header="Move" Visibility="{Binding ShowsMoveParts, Converter={StaticResource BoolToVis}}">
             <StackPanel>
-                <CheckBox Content="Text" IsChecked="{Binding MoveText}" Margin="0,2"/>
-                <CheckBox Content="{Binding LeaderEndLabel}" IsChecked="{Binding MoveLeaderEnd}" Margin="0,2"/>
-                <CheckBox Content="{Binding LeaderShoulderLabel}" IsChecked="{Binding MoveLeaderShoulder}" Margin="0,2"/>
+                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Text" IsChecked="{Binding MoveText}" Margin="0,2"/>
+                <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding LeaderEndLabel}" IsChecked="{Binding MoveLeaderEnd}" Margin="0,2"/>
+                <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding LeaderShoulderLabel}" IsChecked="{Binding MoveLeaderShoulder}" Margin="0,2"/>
                 <TextBlock Text="{Binding FollowNote}" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"/>
             </StackPanel>
         </GroupBox>

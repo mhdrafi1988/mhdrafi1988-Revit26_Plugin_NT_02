@@ -205,7 +205,7 @@ Tool v7.2.0:
 
                                 <!-- Proximity Merge, folded into the parameters grid as its own field -->
                                 <StackPanel Grid.Column="6">
-                                    <CheckBox Content="Merge nearby (mm)" VerticalAlignment="Center" Margin="0,0,0,4"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Merge nearby (mm)" VerticalAlignment="Center" Margin="0,0,0,4"
                                               IsChecked="{Binding MergeEnabled, UpdateSourceTrigger=PropertyChanged}"
                                               ToolTip="When on, planned sections whose roof edges are close together are combined into one — only the first-found section is kept, the rest are marked Merged."/>
                                     <TextBox Style="{StaticResource BoxedTextInput}" MaxLength="10"
@@ -372,7 +372,7 @@ Tool v7.2.0:
                                     </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       IsChecked="{Binding IsIncluded, UpdateSourceTrigger=PropertyChanged}"
                                                       IsEnabled="{Binding Status, Converter={StaticResource StatusToEnabledConverter}}"
                                                       PreviewMouseLeftButtonDown="CheckBox_PreviewMouseLeftButtonDown"
@@ -544,7 +544,7 @@ Tool v7.2.0:
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="80"/>
                                                 </Grid.ColumnDefinitions>
-                                                <CheckBox Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                           IsChecked="{Binding IsKept, UpdateSourceTrigger=PropertyChanged}"
                                                           ToolTip="Keep this section — unticked sections will not be created."/>
                                                 <TextBlock Grid.Column="1" Text="{Binding GroupIndex}" VerticalAlignment="Center" FontSize="12"
@@ -666,7 +666,7 @@ Tool v7.2.0:
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="80"/>
                                                 </Grid.ColumnDefinitions>
-                                                <CheckBox Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                           IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
                                                           ToolTip="Open this section."/>
                                                 <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="12"

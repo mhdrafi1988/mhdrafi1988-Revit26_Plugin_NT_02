@@ -131,7 +131,7 @@ The preview canvas is drawn in code-behind from ViewModel.Plan.
 
             <!-- One tick box in a filter pop-up. -->
             <DataTemplate x:Key="FilterOptionTemplate">
-                <CheckBox IsChecked="{Binding IsChecked}" Margin="4,3" HorizontalAlignment="Stretch">
+                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked}" Margin="4,3" HorizontalAlignment="Stretch">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding Label}" MinWidth="110"/>
                         <TextBlock Text="{Binding Count}" Foreground="{StaticResource BrushTextSecondary}" FontSize="11.5" Margin="8,0,0,0"/>
@@ -500,7 +500,7 @@ The preview canvas is drawn in code-behind from ViewModel.Plan.
                                     Background="{StaticResource BrushSystemSecondaryBackground}"
                                     BorderBrush="{StaticResource BrushSeparator}" BorderThickness="1">
                                 <DockPanel LastChildFill="False">
-                                    <CheckBox x:Name="MasterTickBox" DockPanel.Dock="Left" VerticalAlignment="Center" IsThreeState="True"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" x:Name="MasterTickBox" DockPanel.Dock="Left" VerticalAlignment="Center" IsThreeState="True"
                                               IsChecked="{Binding ShownTickState, Mode=OneWay}"
                                               IsEnabled="{Binding HasTickableShown}"
                                               Click="MasterTick_Click"

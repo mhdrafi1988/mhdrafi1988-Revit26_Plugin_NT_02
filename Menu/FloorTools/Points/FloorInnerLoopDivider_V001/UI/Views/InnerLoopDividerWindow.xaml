@@ -188,7 +188,7 @@ Changes vs V011:
                                    Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="14,8,0,0"/>
 
                         <!-- Row 2: reset -->
-                        <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
                                   Content="Reset existing offsets to 0 first"
                                   IsChecked="{Binding ResetOffsetsFirst, Mode=TwoWay}"
                                   VerticalAlignment="Center" Margin="0,10,0,0"/>

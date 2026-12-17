@@ -139,7 +139,7 @@ Changes vs V005 (layout only):
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource BadgePill}" Margin="0,0,6,0">
-                        <CheckBox Content="Standardize Names"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Standardize Names"
                                   IsChecked="{Binding StandardizeEnabled}"
                                   Foreground="{StaticResource BrushNavyPrimary}" FontSize="11"
                                   VerticalAlignment="Center"/>
@@ -242,14 +242,14 @@ Changes vs V005 (layout only):
 
                                 <Border Width="0.5" Height="18" Background="{StaticResource BrushBorderDefault}" Margin="0,0,12,0"/>
 
-                                <CheckBox Content="Dry run"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Dry run"
                                           IsChecked="{Binding IsDryRun}"
                                           VerticalAlignment="Center"/>
 
                                 <Border Width="0.5" Height="18" Background="{StaticResource BrushBorderDefault}" Margin="12,0,12,0"/>
 
                                 <!-- 7.3.0: group the grid rows under a header per view type -->
-                                <CheckBox Content="Group by type"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Group by type"
                                           IsChecked="{Binding GroupByViewType}"
                                           VerticalAlignment="Center"
                                           ToolTip="Lists the views under a header per view type (Sections &amp; Callouts, Floor Plans, …)."/>
@@ -337,7 +337,7 @@ Changes vs V005 (layout only):
                                                                             </Style>
                                                                         </ToggleButton.Style>
                                                                     </ToggleButton>
-                                                                    <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                                    <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="1" IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                                     <TextBlock Grid.Column="2" Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                                     <TextBlock Grid.Column="3" Text="{Binding TotalCount}" FontSize="10.5"
                                                                                Foreground="{StaticResource BrushTextTertiary}" VerticalAlignment="Center"/>
@@ -354,7 +354,7 @@ Changes vs V005 (layout only):
                                                                                     <ColumnDefinition Width="*"/>
                                                                                     <ColumnDefinition Width="Auto"/>
                                                                                 </Grid.ColumnDefinitions>
-                                                                                <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                                                                <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,7,0"/>
                                                                                 <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="12" VerticalAlignment="Center"/>
                                                                                 <TextBlock Grid.Column="2" Text="{Binding Count}" FontSize="10.5"
                                                                                            Foreground="{StaticResource BrushTextTertiary}" VerticalAlignment="Center"/>
@@ -373,9 +373,9 @@ Changes vs V005 (layout only):
                                                 <TextBlock Text="SHEET" FontSize="11" FontWeight="Bold"
                                                            Foreground="{StaticResource BrushTextSecondary}"
                                                            Margin="14,4,14,4"/>
-                                                <CheckBox Content="Placed on sheet" IsChecked="{Binding ShowPlacedOnSheet}"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Placed on sheet" IsChecked="{Binding ShowPlacedOnSheet}"
                                                           Margin="14,3,14,3" FontSize="12"/>
-                                                <CheckBox Content="Not placed" IsChecked="{Binding ShowNotPlaced}"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Not placed" IsChecked="{Binding ShowNotPlaced}"
                                                           Margin="14,3,14,3" FontSize="12"/>
                                                 <TextBox Margin="14,6,14,2" Style="{StaticResource StyledTextInput}"
                                                          Text="{Binding SheetSearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -506,12 +506,12 @@ Changes vs V005 (layout only):
                                                Foreground="{StaticResource BrushTextSecondary}"
                                                Margin="0,0,0,5"/>
                                     <WrapPanel Orientation="Horizontal" Margin="0,0,0,5">
-                                        <CheckBox Content="Serial" Margin="0,0,8,0"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Serial" Margin="0,0,8,0"
                                                   IsChecked="{Binding AddSerial}" VerticalAlignment="Center"/>
                                         <TextBox Width="48" Style="{StaticResource StyledTextInput}" MaxLength="10"
                                                  Text="{Binding SerialFormat, UpdateSourceTrigger=PropertyChanged}"
                                                  IsEnabled="{Binding AddSerial}" Margin="0,0,8,0"/>
-                                        <CheckBox Content="Detail no."
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Detail no."
                                                   IsChecked="{Binding IncludeDetailNumber}" VerticalAlignment="Center"/>
                                     </WrapPanel>
                                     <Grid>
@@ -542,7 +542,7 @@ Changes vs V005 (layout only):
                                         <ComboBox Style="{StaticResource StandardComboBox}" Width="130" Margin="0,0,16,0" FontSize="12"
                                                   ItemsSource="{Binding StandardizeCaseOptions}"
                                                   SelectedItem="{Binding StandardizeCase}"/>
-                                        <CheckBox Content="Clean whitespace/punctuation"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Clean whitespace/punctuation"
                                                   IsChecked="{Binding CleanWhitespacePunctuation}"
                                                   VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -774,14 +774,14 @@ Changes vs V005 (layout only):
                             <DataGridTemplateColumn Width="34" CanUserSort="False">
                                 <DataGridTemplateColumn.HeaderTemplate>
                                     <DataTemplate>
-                                        <CheckBox HorizontalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center"
                                                   Checked="HeaderCheckBox_Checked"
                                                   Unchecked="HeaderCheckBox_Unchecked"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.HeaderTemplate>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>

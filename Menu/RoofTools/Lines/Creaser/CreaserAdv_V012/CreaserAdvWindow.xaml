@@ -143,7 +143,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             Style="{StaticResource SectionTitle}"
                             Margin="0,0,0,4"/>
 
-                        <CheckBox
+                        <CheckBox Style="{StaticResource StandardCheckBox}"
                             Content="Include boundary lines"
                             IsChecked="{Binding IncludeBoundaryLines}"
                             Foreground="{StaticResource BrushTextPrimary}"
@@ -156,7 +156,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <CheckBox
+                            <CheckBox Style="{StaticResource StandardCheckBox}"
                                 Grid.Column="0"
                                 Content="Drop lines less than minimum"
                                 IsChecked="{Binding EnableMinimumLength}"
@@ -182,7 +182,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <CheckBox
+                            <CheckBox Style="{StaticResource StandardCheckBox}"
                                 Grid.Column="0"
                                 Content="Drain grouping radius"
                                 IsChecked="{Binding EnableDrainGrouping}"
@@ -202,7 +202,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 Style="{StaticResource UnitLabel}"/>
                         </Grid>
 
-                        <CheckBox
+                        <CheckBox Style="{StaticResource StandardCheckBox}"
                             Content="Filter by Dijkstra path validity"
                             IsChecked="{Binding EnableDijkstraPathFilter}"
                             Foreground="{StaticResource BrushTextPrimary}"
@@ -234,7 +234,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <CheckBox
+                            <CheckBox Style="{StaticResource StandardCheckBox}"
                                 Grid.Column="0"
                                 Content="Enforce minimum slope"
                                 IsChecked="{Binding EnableMinimumSlope}"
@@ -276,7 +276,7 @@ Changes vs V011 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="Log" Foreground="{StaticResource BrushLogText}"
                                        FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <CheckBox Grid.Column="1" Content="Show Detail" IsChecked="{Binding ShowDetailLog}"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="1" Content="Show Detail" IsChecked="{Binding ShowDetailLog}"
                                       Foreground="{StaticResource BrushLogText}" VerticalContentAlignment="Center"/>
                             <StackPanel Grid.Column="2" Orientation="Horizontal">
                                 <Button Content="Open Log File" Style="{StaticResource DarkGhostButton}" Command="{Binding OpenLogFileCommand}" Margin="0,0,6,0"/>

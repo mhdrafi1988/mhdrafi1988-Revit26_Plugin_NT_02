@@ -243,7 +243,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <CheckBox Margin="0,10,0,0" IsChecked="{Binding RestoreActiveWorkset}">
+                <CheckBox Style="{StaticResource StandardCheckBox}" Margin="0,10,0,0" IsChecked="{Binding RestoreActiveWorkset}">
                     <TextBlock Text="Make the set's active workset current again after reload" FontSize="11.5"
                                Foreground="{StaticResource BrushTextPrimary}"/>
                 </CheckBox>

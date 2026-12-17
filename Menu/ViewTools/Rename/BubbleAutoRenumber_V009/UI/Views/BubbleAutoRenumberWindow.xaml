@@ -172,22 +172,22 @@ Changes vs V008:
 
                         <StackPanel Style="{StaticResource FieldRow}" Orientation="Horizontal"
                                     IsEnabled="{Binding AnyNumberedView, Converter={StaticResource InverseBoolConverter}}">
-                            <CheckBox Content="Sections" IsChecked="{Binding IncludeSections}"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Sections" IsChecked="{Binding IncludeSections}"
                                       Foreground="{StaticResource BrushTextPrimary}" FontSize="11.5"
                                       VerticalAlignment="Center" Margin="0,0,14,0"/>
-                            <CheckBox Content="Drafting views" IsChecked="{Binding IncludeDrafting}"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Drafting views" IsChecked="{Binding IncludeDrafting}"
                                       Foreground="{StaticResource BrushTextPrimary}" FontSize="11.5"
                                       VerticalAlignment="Center" Margin="0,0,14,0"/>
-                            <CheckBox Content="Detail views" IsChecked="{Binding IncludeDetail}"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Detail views" IsChecked="{Binding IncludeDetail}"
                                       Foreground="{StaticResource BrushTextPrimary}" FontSize="11.5"
                                       VerticalAlignment="Center" Margin="0,0,14,0"/>
-                            <CheckBox Content="Elevations" IsChecked="{Binding IncludeElevations}"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Elevations" IsChecked="{Binding IncludeElevations}"
                                       Foreground="{StaticResource BrushTextPrimary}" FontSize="11.5"
                                       VerticalAlignment="Center"/>
                         </StackPanel>
 
                         <StackPanel Style="{StaticResource FieldRow}" Orientation="Horizontal">
-                            <CheckBox Content="Any view with a detail number"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Any view with a detail number"
                                       IsChecked="{Binding AnyNumberedView}"
                                       Foreground="{StaticResource BrushTextSecondary}" FontSize="11.5"
                                       VerticalAlignment="Center"/>

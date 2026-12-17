@@ -89,7 +89,7 @@ Preview: Claude/Previews/BaseLevelToParameter_V001_Window.html (section 3)
 
                     <StackPanel Margin="20,6,0,0" Visibility="{Binding OnlySelectedCategories, Converter={StaticResource BoolToVis}}">
                         <DockPanel Margin="0,0,0,6">
-                            <CheckBox DockPanel.Dock="Right" Content="Ticked only" IsChecked="{Binding TickedCategoriesOnly}" VerticalAlignment="Center" Margin="8,0,0,0"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" DockPanel.Dock="Right" Content="Ticked only" IsChecked="{Binding TickedCategoriesOnly}" VerticalAlignment="Center" Margin="8,0,0,0"
                                       ToolTip="Show only categories that have ticked elements in the main window."/>
                             <TextBox Text="{Binding CategorySearch, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource BoxedTextInput}"
                                      ToolTip="Search categories by name."/>
@@ -105,7 +105,7 @@ Preview: Claude/Previews/BaseLevelToParameter_V001_Window.html (section 3)
                                 <DataGridTemplateColumn Header="" Width="34" SortMemberPath="IsSelected">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>

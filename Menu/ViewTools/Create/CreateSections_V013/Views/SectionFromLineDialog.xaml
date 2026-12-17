@@ -176,16 +176,16 @@ Changes vs V012 (layout only):
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
 
-                                    <CheckBox Grid.Row="0" Grid.Column="0" Content="Floor (Host)"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Row="0" Grid.Column="0" Content="Floor (Host)"
                                               IsChecked="{Binding SearchFloorHost}" Margin="0,0,0,4"
                                               ToolTip="Search for floors in the current (host) model as the section anchor."/>
-                                    <CheckBox Grid.Row="0" Grid.Column="1" Content="Roof (Host)"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Row="0" Grid.Column="1" Content="Roof (Host)"
                                               IsChecked="{Binding SearchRoofHost}" Margin="0,0,0,4"
                                               ToolTip="Search for roofs in the current (host) model as the section anchor."/>
-                                    <CheckBox Grid.Row="1" Grid.Column="0" Content="Floor (Linked)"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Row="1" Grid.Column="0" Content="Floor (Linked)"
                                               IsChecked="{Binding SearchFloorLinked}"
                                               ToolTip="Search for floors in linked models as the section anchor."/>
-                                    <CheckBox Grid.Row="1" Grid.Column="1" Content="Roof (Linked)"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Row="1" Grid.Column="1" Content="Roof (Linked)"
                                               IsChecked="{Binding SearchRoofLinked}"
                                               ToolTip="Search for roofs in linked models as the section anchor."/>
                                 </Grid>
@@ -252,7 +252,7 @@ Changes vs V012 (layout only):
 
                                 <Border Style="{StaticResource SeparatorLine}" Margin="10,7,10,7"/>
 
-                                <CheckBox Content="Use Search Threshold if no host found"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Use Search Threshold if no host found"
                                           IsChecked="{Binding UseThresholdFallback}"
                                           Margin="10,0,10,4"
                                           ToolTip="If no qualifying Floor/Roof is found, still create the section centered on the line's own elevation using Search Threshold (mm) as the height span, instead of skipping it."/>
@@ -308,14 +308,14 @@ Changes vs V012 (layout only):
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <CheckBox Grid.Column="0" Content="Crop Box Active"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" Content="Crop Box Active"
                                                   IsChecked="{Binding CropBoxActive}"
                                                   ToolTip="Enables the section view's crop box. When off, Crop Region Visible and Annotation Crop Active are ignored — Revit requires an active crop box for both."/>
-                                        <CheckBox Grid.Column="1" Content="Crop Region Visible"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="1" Content="Crop Region Visible"
                                                   IsChecked="{Binding CropRegionVisible}"
                                                   IsEnabled="{Binding CropBoxActive}"
                                                   ToolTip="Shows the crop region boundary/handles in the view. Does not affect what geometry is visible, only whether the crop outline is drawn."/>
-                                        <CheckBox Grid.Column="2" Content="Annotation Crop Active"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="2" Content="Annotation Crop Active"
                                                   IsChecked="{Binding AnnotationCropActive}"
                                                   IsEnabled="{Binding CropBoxActive}"
                                                   ToolTip="Enables a separate crop boundary for tags, dimensions, and other annotations, independent from the model geometry crop."/>
@@ -380,10 +380,10 @@ Changes vs V012 (layout only):
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <CheckBox Grid.Column="0" Content="Open sections after creation"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" Content="Open sections after creation"
                                               IsChecked="{Binding OpenAllAfterCreate}"
                                               ToolTip="Automatically open each newly created section view in Revit once the run completes."/>
-                                    <CheckBox Grid.Column="1" Content="Delete source detail lines"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="1" Content="Delete source detail lines"
                                               IsChecked="{Binding DeleteLinesAfterCreate}"
                                               ToolTip="Delete the original detail lines used to generate sections, after successful creation."/>
                                 </Grid>
@@ -477,7 +477,7 @@ Changes vs V012 (layout only):
                                     <DataGridTemplateColumn Width="34" CanUserSort="False">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox HorizontalAlignment="Center"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center"
                                                           IsChecked="{Binding IsIncluded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                           PreviewMouseLeftButtonDown="PreviewRowCheckBox_PreviewMouseLeftButtonDown"/>
                                             </DataTemplate>

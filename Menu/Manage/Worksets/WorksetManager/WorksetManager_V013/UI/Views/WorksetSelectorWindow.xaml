@@ -480,7 +480,7 @@ Changes vs V012 (layout only, per Revit_Plugin_UI_Standard.md):
                             <DataGridTemplateColumn Header="Create" Width="56">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
                                                   HorizontalAlignment="Center"
                                                   VerticalAlignment="Center"/>
                                     </DataTemplate>
@@ -640,7 +640,7 @@ Changes vs V012 (layout only, per Revit_Plugin_UI_Standard.md):
                             <DataGridTemplateColumn Header="Create" Width="56">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
                                                   HorizontalAlignment="Center"
                                                   VerticalAlignment="Center"/>
                                     </DataTemplate>

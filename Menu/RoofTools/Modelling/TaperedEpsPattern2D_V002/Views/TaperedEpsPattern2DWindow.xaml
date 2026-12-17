@@ -48,7 +48,7 @@
                     <ColumnDefinition Width="160" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" />
+                <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding Name}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" />
                 <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle}"
                           DisplayMemberPath="Name" IsEnabled="{Binding IsEnabled}" ToolTip="Line style" />
             </Grid>
@@ -193,7 +193,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="160" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <CheckBox Content="Board labels" IsChecked="{Binding Layers.LabelsEnabled}" VerticalAlignment="Center" />
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Board labels" IsChecked="{Binding Layers.LabelsEnabled}" VerticalAlignment="Center" />
                                 <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding Layers.LabelModes}" DisplayMemberPath="Label"
                                           SelectedItem="{Binding Layers.SelectedLabelMode}" IsEnabled="{Binding Layers.LabelsEnabled}" />
                             </Grid>
@@ -215,7 +215,7 @@
                                           SelectedItem="{Binding Layers.SelectedGrouping}"
                                           ToolTip="Per-layer groups or loose lines can be moved, rotated and aligned separately in Revit" />
                             </Grid>
-                            <CheckBox Content="Replace previous pattern for this roof in this view"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Replace previous pattern for this roof in this view"
                                       IsChecked="{Binding Layers.ReplacePrevious}" IsEnabled="{Binding Layers.CanReplace}" />
                         </StackPanel>
                     </Border>

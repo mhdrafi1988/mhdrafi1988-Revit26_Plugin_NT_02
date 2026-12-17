@@ -291,7 +291,7 @@ Changes vs V323 (layout only):
                                             <DataGridTemplateColumn Width="20">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                                   IsEnabled="{Binding IsPlaced, Converter={StaticResource InverseBoolConverter}}"
                                                                   HorizontalAlignment="Center"
                                                                   Click="SectionCheckBox_Click"/>
@@ -503,7 +503,7 @@ Changes vs V323 (layout only):
 
                             <!-- Multi-sheet toggle -->
                             <StackPanel Orientation="Horizontal" Margin="2,0,0,8">
-                                <CheckBox IsChecked="{Binding PlaceToMultipleSheets}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding PlaceToMultipleSheets}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Place to multiple sheets" FontSize="10" Margin="6,0,0,0"
                                            VerticalAlignment="Center" Foreground="{StaticResource BrushTextPrimary}"/>
                             </StackPanel>

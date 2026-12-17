@@ -309,7 +309,7 @@ Preview: Claude/Previews/SheetViewsCombine_V001_Window.html
                                     <DataGridTemplateColumn Header="" Width="34">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                           IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}"
                                                           IsEnabled="{Binding CanTick}"
                                                           ToolTip="Tick to combine this view onto the target sheet."/>
@@ -403,8 +403,8 @@ Preview: Claude/Previews/SheetViewsCombine_V001_Window.html
                                 <StackPanel>
                                     <TextBlock Text="Options" Style="{StaticResource GroupLabel}"/>
                                     <WrapPanel>
-                                        <CheckBox Content="Keep each view's viewport type (title style)" IsChecked="{Binding KeepViewportType}" Margin="0,0,18,4"/>
-                                        <CheckBox Content="Keep detail numbers when free on the target" IsChecked="{Binding KeepDetailNumbers}" Margin="0,0,18,4"/>
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Keep each view's viewport type (title style)" IsChecked="{Binding KeepViewportType}" Margin="0,0,18,4"/>
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Keep detail numbers when free on the target" IsChecked="{Binding KeepDetailNumbers}" Margin="0,0,18,4"/>
                                     </WrapPanel>
                                     <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap"
                                                Text="Ticked legends are copied, not moved: they stay on their sheet and a copy goes on the target at the exact same location, outside the packing. Ticked views from other sheets are removed from their sheet before they are placed. Unticked views stay where they are."/>
@@ -564,7 +564,7 @@ Preview: Claude/Previews/SheetViewsCombine_V001_Window.html
                                 <Button DockPanel.Dock="Left" Content="&lt; Back to Preview Placement" Style="{StaticResource OutlineButton}" Command="{Binding GoToStage3Command}"/>
                                 <Button DockPanel.Dock="Right" Content="Move Views" Style="{StaticResource PrimaryButton}" Command="{Binding MoveViewsCommand}"
                                         ToolTip="Move the views as planned. One Undo (Ctrl+Z) reverts the whole run."/>
-                                <CheckBox DockPanel.Dock="Right" Content="Open the target sheet when done" IsChecked="{Binding OpenSheetWhenDone}"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" DockPanel.Dock="Right" Content="Open the target sheet when done" IsChecked="{Binding OpenSheetWhenDone}"
                                           VerticalAlignment="Center" Margin="0,0,14,0"/>
                                 <TextBlock Text="{Binding FailureModeText}" Style="{StaticResource HintText}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </DockPanel>

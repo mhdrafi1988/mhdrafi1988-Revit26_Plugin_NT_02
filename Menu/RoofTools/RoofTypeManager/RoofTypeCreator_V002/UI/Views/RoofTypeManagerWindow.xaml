@@ -305,13 +305,13 @@ Changes vs V001 (layout only, per Revit_Plugin_UI_Standard.md):
                             <!-- Checkbox -->
                             <DataGridTemplateColumn Width="34" CanUserSort="False" CanUserResize="False">
                                 <DataGridTemplateColumn.Header>
-                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                               IsChecked="{Binding AllExportItemsSelected, Mode=TwoWay}"
                                               ToolTip="Select / deselect all visible"/>
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>

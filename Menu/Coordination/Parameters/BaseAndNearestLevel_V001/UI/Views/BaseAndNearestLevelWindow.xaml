@@ -281,7 +281,7 @@ Preview: Claude/Previews/BaseAndNearestLevel_V001_Window.html
 
                                 <Border Style="{StaticResource SeparatorLine}" Margin="0,8"/>
                                 <TextBlock Text="Candidate levels" Style="{StaticResource FieldLabel}" Margin="0,0,0,2"/>
-                                <CheckBox Content="Building-storey levels only" IsChecked="{Binding BuildingStoreysOnly}" Margin="0,2"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Building-storey levels only" IsChecked="{Binding BuildingStoreysOnly}" Margin="0,2"/>
                                 <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,2,0,0"
                                            Text="Leaves out reference and T.O.S. levels. Ignored when no level is marked as a building storey."/>
 

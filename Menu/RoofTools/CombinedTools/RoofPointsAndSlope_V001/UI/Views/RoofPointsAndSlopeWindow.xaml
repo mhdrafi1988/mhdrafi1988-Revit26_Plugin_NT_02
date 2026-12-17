@@ -464,7 +464,7 @@ model and the settings file are unchanged.
                                 <StackPanel Visibility="{Binding IsChecked, ElementName=NavStep1, Converter={StaticResource BoolToVisibility}}">
                                     <Grid>
                                         <TextBlock Text="1 · Points around openings" Style="{StaticResource DetailTitle}"/>
-                                        <CheckBox Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                   IsChecked="{Binding InnerPointsEnabled}"/>
                                     </Grid>
                                     <TextBlock Style="{StaticResource DetailIntro}"
@@ -506,7 +506,7 @@ model and the settings file are unchanged.
                                 <StackPanel Visibility="{Binding IsChecked, ElementName=NavStep2, Converter={StaticResource BoolToVisibility}}">
                                     <Grid>
                                         <TextBlock Text="2 · Perpendicular points to the boundary" Style="{StaticResource DetailTitle}"/>
-                                        <CheckBox Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                   IsChecked="{Binding PerpendicularEnabled}"/>
                                     </Grid>
                                     <TextBlock Style="{StaticResource DetailIntro}"
@@ -529,7 +529,7 @@ model and the settings file are unchanged.
                                 <StackPanel Visibility="{Binding IsChecked, ElementName=NavStep3, Converter={StaticResource BoolToVisibility}}">
                                     <Grid>
                                         <TextBlock Text="3 · Midpoint and quarter points on edges" Style="{StaticResource DetailTitle}"/>
-                                        <CheckBox Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                   IsChecked="{Binding MidQuarterEnabled}"/>
                                     </Grid>
                                     <TextBlock Style="{StaticResource DetailIntro}"
@@ -567,7 +567,7 @@ model and the settings file are unchanged.
                                 <StackPanel Visibility="{Binding IsChecked, ElementName=NavStep4, Converter={StaticResource BoolToVisibility}}">
                                     <Grid>
                                         <TextBlock Text="4 · Fill gaps along edges" Style="{StaticResource DetailTitle}"/>
-                                        <CheckBox Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                   IsChecked="{Binding GapFillEnabled}"/>
                                     </Grid>
                                     <TextBlock Style="{StaticResource DetailIntro}"
@@ -604,7 +604,7 @@ model and the settings file are unchanged.
                                 <StackPanel Visibility="{Binding IsChecked, ElementName=NavStep5, Converter={StaticResource BoolToVisibility}}">
                                     <Grid>
                                         <TextBlock Text="5 · Ridge between drains" Style="{StaticResource DetailTitle}"/>
-                                        <CheckBox Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                   IsChecked="{Binding RidgeEnabled}"/>
                                     </Grid>
                                     <TextBlock Style="{StaticResource DetailIntro}"
@@ -646,7 +646,7 @@ model and the settings file are unchanged.
                                 <StackPanel Visibility="{Binding IsChecked, ElementName=NavStep6, Converter={StaticResource BoolToVisibility}}">
                                     <Grid>
                                         <TextBlock Text="6 · Slope by drain" Style="{StaticResource DetailTitle}"/>
-                                        <CheckBox Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Run this step" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                   IsChecked="{Binding SlopeEnabled}"/>
                                     </Grid>
                                     <TextBlock Style="{StaticResource DetailIntro}"
@@ -770,7 +770,7 @@ model and the settings file are unchanged.
                                         <DataGridTemplateColumn Header="Drain" Width="*">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <CheckBox IsChecked="{Binding IsDrain, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsDrain, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                               IsEnabled="{Binding CanBeDrain}" Margin="8,0,0,0" VerticalAlignment="Center"
                                                               ToolTip="Drains seed the ridge (step 5) and are the low points of the slope (step 6). Only openings the drain detection recognises can be drains."/>
                                                 </DataTemplate>

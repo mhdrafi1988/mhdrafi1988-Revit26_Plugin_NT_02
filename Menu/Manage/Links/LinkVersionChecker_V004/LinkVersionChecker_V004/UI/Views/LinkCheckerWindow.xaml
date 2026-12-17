@@ -170,9 +170,9 @@
                             </DockPanel>
                             <DockPanel Margin="0,8,0,0">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <CheckBox Content="Include subfolders" IsChecked="{Binding IncludeSubfolders}" Margin="0,0,14,0"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Include subfolders" IsChecked="{Binding IncludeSubfolders}" Margin="0,0,14,0"
                                               Visibility="{Binding IsFolder, Converter={StaticResource BoolToVis}}"/>
-                                    <CheckBox Content="Include nested links" IsChecked="{Binding IncludeNested}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Include nested links" IsChecked="{Binding IncludeNested}"
                                               Visibility="{Binding IsNotInModel, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
                                 <TextBlock Text="{Binding HintText}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,12,0"/>
@@ -231,8 +231,8 @@
                             <Button Style="{StaticResource LinkBtn}" Margin="0" Content="Clear ticks" Command="{Binding ClearChecksCommand}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <CheckBox Content="Problems only" IsChecked="{Binding FilterProblems}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                            <CheckBox Content="Upgrade needed only" IsChecked="{Binding FilterUpgrade}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Problems only" IsChecked="{Binding FilterProblems}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Upgrade needed only" IsChecked="{Binding FilterUpgrade}" VerticalAlignment="Center" Margin="0,0,14,0"/>
                             <TextBlock Text="Source" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding SourceOptions}" SelectedItem="{Binding SourceFilter, Mode=TwoWay}"
                                       IsEditable="True" IsTextSearchEnabled="True" StaysOpenOnEdit="True"
@@ -242,7 +242,7 @@
                             <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding TypeFilter, Mode=TwoWay}"
                                       IsEditable="True" IsTextSearchEnabled="True" StaysOpenOnEdit="True"
                                       Width="140" Margin="0,0,14,0"/>
-                            <CheckBox Content="Available only" IsChecked="{Binding AvailableOnly}" VerticalAlignment="Center" Margin="0,0,14,0"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Available only" IsChecked="{Binding AvailableOnly}" VerticalAlignment="Center" Margin="0,0,14,0"
                                       ToolTip="Ticked: the Source and Type lists show only the values found in this scan. Unticked: every possible value, zero counts included."/>
                             <StackPanel Orientation="Horizontal" Visibility="{Binding IsFolder, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="Host" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -286,7 +286,7 @@
                                     <DataGridTemplateColumn Header="✓" Width="34" SortMemberPath="IsChecked">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
                                                           PreviewMouseLeftButtonDown="CheckBoxCell_PreviewMouseLeftButtonDown"/>
                                             </DataTemplate>

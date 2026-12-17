@@ -233,9 +233,9 @@ Changes vs V058 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                         <StackPanel Grid.Column="5" Orientation="Vertical" Margin="16,0,0,0"
                                     VerticalAlignment="Center">
-                            <CheckBox Content="Add detail lines" IsChecked="{Binding AddDetailLines}"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Add detail lines" IsChecked="{Binding AddDetailLines}"
                                       FontSize="12" Margin="0,0,0,4"/>
-                            <CheckBox Content="Add shape points" IsChecked="{Binding AddShapePoints}"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Add shape points" IsChecked="{Binding AddShapePoints}"
                                       FontSize="12"/>
                         </StackPanel>
 

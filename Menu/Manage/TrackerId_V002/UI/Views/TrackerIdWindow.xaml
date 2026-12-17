@@ -392,7 +392,7 @@ File: TrackerIdWindow.xaml  (Tracker ID V002 — ToolWindowShell)
                                                                     <DataGridTemplateColumn Header="☑" Width="36" SortMemberPath="IsSelected">
                                                                         <DataGridTemplateColumn.CellTemplate>
                                                                             <DataTemplate>
-                                                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                                           PreviewMouseLeftButtonDown="CheckBoxCell_PreviewMouseLeftButtonDown"/>
                                                                             </DataTemplate>
@@ -521,7 +521,7 @@ File: TrackerIdWindow.xaml  (Tracker ID V002 — ToolWindowShell)
                                                                     <DataGridTemplateColumn Header="☑" Width="36" SortMemberPath="IsSelected">
                                                                         <DataGridTemplateColumn.CellTemplate>
                                                                             <DataTemplate>
-                                                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                                           PreviewMouseLeftButtonDown="CheckBoxCell_PreviewMouseLeftButtonDown"/>
                                                                             </DataTemplate>
@@ -1061,7 +1061,7 @@ File: TrackerIdWindow.xaml  (Tracker ID V002 — ToolWindowShell)
                                                                                 <ColumnDefinition Width="*"/>
                                                                                 <ColumnDefinition Width="110"/>
                                                                             </Grid.ColumnDefinitions>
-                                                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
+                                                                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
                                                                                       ToolTip="Untick to leave this segment out of the ID."/>
                                                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                                                                 <Button Content="▲" Style="{StaticResource SmallSecondaryButton}" Padding="6,0" Margin="0,0,2,0"

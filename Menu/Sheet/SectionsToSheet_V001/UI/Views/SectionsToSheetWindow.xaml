@@ -221,7 +221,7 @@ The preview canvas is drawn in code-behind from ViewModel.Plan.
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <CheckBox VerticalAlignment="Top" Margin="0,2,8,0"
+                                                    <CheckBox Style="{StaticResource StandardCheckBox}" VerticalAlignment="Top" Margin="0,2,8,0"
                                                               IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}"
                                                               ToolTip="Tick to put this section on the new sheet."/>
                                                     <StackPanel Grid.Column="1">
@@ -645,7 +645,7 @@ The preview canvas is drawn in code-behind from ViewModel.Plan.
                             Visibility="{Binding HasConfirmSkip, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="{Binding ConfirmSkipText}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource BrushStatusError}"/>
                     </Border>
-                    <CheckBox Margin="18,10,18,0" IsChecked="{Binding DeleteEmptySheets}">
+                    <CheckBox Style="{StaticResource StandardCheckBox}" Margin="18,10,18,0" IsChecked="{Binding DeleteEmptySheets}">
                         <TextBlock Text="{Binding ConfirmEmptyText}" TextWrapping="Wrap" FontSize="12.5"/>
                     </CheckBox>
                     <TextBlock Margin="18,8,18,0" FontSize="11.5" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap"

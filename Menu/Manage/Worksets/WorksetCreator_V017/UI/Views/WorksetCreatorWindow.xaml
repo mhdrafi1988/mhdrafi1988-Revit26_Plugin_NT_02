@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 =======================================================
 File: WorksetCreatorWindow.xaml
 Workset Creator V017.
@@ -951,7 +951,7 @@ Added later in V016 — IFC toggle and duplicate prevention:
                                     <DataGridTemplateColumn Header="Create" Width="56">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
                                                           HorizontalAlignment="Center"
                                                           VerticalAlignment="Center"/>
                                             </DataTemplate>
@@ -1187,7 +1187,7 @@ Added later in V016 — IFC toggle and duplicate prevention:
                                     <DataGridTemplateColumn Header="Create" Width="56">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
                                                           HorizontalAlignment="Center"
                                                           VerticalAlignment="Center"/>
                                             </DataTemplate>

@@ -39,7 +39,7 @@ Changes vs WSEB002 (layout only, per Revit_Plugin_UI_Standard.md):
             <HierarchicalDataTemplate DataType="{x:Type vm:TreeNodeViewModel}" ItemsSource="{Binding Children}">
                 <Border Padding="2,3" Background="Transparent">
                     <StackPanel Orientation="Horizontal">
-                        <CheckBox IsThreeState="True"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" IsThreeState="True"
                                   IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                   VerticalAlignment="Center"
                                   Margin="0,0,6,0"/>
@@ -166,7 +166,7 @@ Changes vs WSEB002 (layout only, per Revit_Plugin_UI_Standard.md):
                 <Button Content="Check All" Margin="10,0,0,0" Style="{StaticResource SmallSecondaryButton}" Command="{Binding CheckAllCommand}"/>
                 <Button Content="Clear Checks" Margin="6,0,0,0" Style="{StaticResource SmallSecondaryButton}" Command="{Binding ClearChecksCommand}"/>
                 <Border Width="1" Margin="10,2" Background="{StaticResource BrushSeparator}"/>
-                <CheckBox Content="Hide Empty Worksets"
+                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Hide Empty Worksets"
                           Margin="10,0,0,0"
                           VerticalAlignment="Center"
                           IsChecked="{Binding HideEmptyWorksets, Mode=TwoWay}"/>

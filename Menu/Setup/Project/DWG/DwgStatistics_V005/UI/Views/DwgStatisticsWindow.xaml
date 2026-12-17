@@ -418,7 +418,7 @@ File: DwgStatisticsWindow.xaml  (DWG Statistics V005 — ToolWindowShell)
                                 <TextBox Width="130" Style="{StaticResource StyledTextInput}" MaxLength="80"
                                          Text="{Binding CadWorksetPattern, UpdateSourceTrigger=LostFocus}"
                                          ToolTip="Semicolon-separated; a workset whose name contains any of these counts as a CAD workset. Empty = rule off."/>
-                                <CheckBox Content="Shared history next to the project file" VerticalAlignment="Center" FontSize="11"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Shared history next to the project file" VerticalAlignment="Center" FontSize="11"
                                           Margin="18,0,0,0" Foreground="{StaticResource BrushTextSecondary}"
                                           IsChecked="{Binding SharedHistory}"
                                           ToolTip="Keep the scan history in a _DwgStatistics folder next to the project (central model) so the whole team compares against the same last scan. Applies from the next window opening. Cloud / server models keep it on this computer."/>
@@ -442,7 +442,7 @@ File: DwgStatisticsWindow.xaml  (DWG Statistics V005 — ToolWindowShell)
                                                     HeaderStyle="{StaticResource CenterHeaderStyle}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding IsTicked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsTicked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -678,15 +678,15 @@ File: DwgStatisticsWindow.xaml  (DWG Statistics V005 — ToolWindowShell)
                                                       SelectedItem="{Binding DataContext.MaxOpenViews, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
                                                       ToolTip="Most views Open Ticked Views opens at once"/>
                                             <TextBlock Text="views" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="6,0,16,0"/>
-                                            <CheckBox Content="Zoom to the DWG in each view" VerticalAlignment="Center" FontSize="11" Margin="0,0,14,0"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Zoom to the DWG in each view" VerticalAlignment="Center" FontSize="11" Margin="0,0,14,0"
                                                       Foreground="{StaticResource BrushTextSecondary}"
                                                       IsChecked="{Binding DataContext.ZoomToDwg, RelativeSource={RelativeSource AncestorType=Window}}"
                                                       ToolTip="After opening each view, select this DWG's instances there and zoom to them."/>
-                                            <CheckBox Content="Open the sheet instead" VerticalAlignment="Center" FontSize="11" Margin="0,0,14,0"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Open the sheet instead" VerticalAlignment="Center" FontSize="11" Margin="0,0,14,0"
                                                       Foreground="{StaticResource BrushTextSecondary}"
                                                       IsChecked="{Binding DataContext.OpenSheetInstead, RelativeSource={RelativeSource AncestorType=Window}}"
                                                       ToolTip="For a view placed on a sheet, open that sheet (first one) instead of the view."/>
-                                            <CheckBox Content="Close other open views" VerticalAlignment="Center" FontSize="11"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Close other open views" VerticalAlignment="Center" FontSize="11"
                                                       Foreground="{StaticResource BrushTextSecondary}"
                                                       IsChecked="{Binding DataContext.CloseOtherViews, RelativeSource={RelativeSource AncestorType=Window}}"
                                                       ToolTip="After opening, close every other open view so only the ticked ones remain (asks first)."/>
@@ -706,7 +706,7 @@ File: DwgStatisticsWindow.xaml  (DWG Statistics V005 — ToolWindowShell)
                                                     Style="{StaticResource SmallDangerButton}" Margin="6,0,0,0"
                                                     Command="{Binding DataContext.DeleteInTickedViewsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                     ToolTip="Delete this DWG's 'Current view only' instances in the ticked views (asks first). Model-placed instances are never deleted here."/>
-                                            <CheckBox Content="Purge type if nothing is left" VerticalAlignment="Center" FontSize="11" Margin="12,0,0,0"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Purge type if nothing is left" VerticalAlignment="Center" FontSize="11" Margin="12,0,0,0"
                                                       Foreground="{StaticResource BrushTextSecondary}"
                                                       IsChecked="{Binding DataContext.PurgeAfterDelete, RelativeSource={RelativeSource AncestorType=Window}}"
                                                       ToolTip="After Delete in Ticked, also remove the CAD type if no instance of it is left anywhere."/>
@@ -722,7 +722,7 @@ File: DwgStatisticsWindow.xaml  (DWG Statistics V005 — ToolWindowShell)
                                                                     HeaderStyle="{StaticResource CenterHeaderStyle}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox IsChecked="{Binding IsTicked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsTicked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                   ToolTip="Tick to include this view in Open Ticked Views"/>
                                                     </DataTemplate>
@@ -946,7 +946,7 @@ File: DwgStatisticsWindow.xaml  (DWG Statistics V005 — ToolWindowShell)
                                                                     HeaderStyle="{StaticResource CenterHeaderStyle}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
-                                                        <CheckBox IsChecked="{Binding IsTicked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsTicked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>

@@ -68,7 +68,7 @@ Changes vs V025 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource BadgePill}" Margin="0,0,6,0">
-                        <CheckBox Content="Standardize Names"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Standardize Names"
                                   IsChecked="{Binding StandardizeEnabled}"
                                   Foreground="{StaticResource BrushNavyPrimary}" FontSize="11"
                                   VerticalAlignment="Center"/>
@@ -140,7 +140,7 @@ Changes vs V025 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                         <Border Width="0.5" Height="18" Background="{StaticResource BrushBorderDefault}"
                                 Margin="0,0,12,0"/>
 
-                        <CheckBox Content="Dry run"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Dry run"
                                   IsChecked="{Binding IsDryRun}"
                                   VerticalAlignment="Center"/>
                     </WrapPanel>
@@ -245,12 +245,12 @@ Changes vs V025 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                            Foreground="{StaticResource BrushTextSecondary}"
                                            Margin="0,0,0,5"/>
                                 <WrapPanel Orientation="Horizontal" Margin="0,0,0,5">
-                                    <CheckBox Content="Serial" Margin="0,0,8,0"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Serial" Margin="0,0,8,0"
                                               IsChecked="{Binding AddSerial}" VerticalAlignment="Center"/>
                                     <TextBox Width="48" Style="{StaticResource StyledTextInput}"
                                              Text="{Binding SerialFormat, UpdateSourceTrigger=PropertyChanged}"
                                              IsEnabled="{Binding AddSerial}" Margin="0,0,8,0"/>
-                                    <CheckBox Content="Detail no."
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Detail no."
                                               IsChecked="{Binding IncludeDetailNumber}" VerticalAlignment="Center"/>
                                 </WrapPanel>
                                 <Grid>
@@ -282,7 +282,7 @@ Changes vs V025 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                     <ComboBox Style="{StaticResource StandardComboBox}" Width="130" Margin="0,0,16,0" FontSize="12"
                                               ItemsSource="{Binding StandardizeCaseOptions}"
                                               SelectedItem="{Binding StandardizeCase}"/>
-                                    <CheckBox Content="Clean whitespace/punctuation"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Clean whitespace/punctuation"
                                               IsChecked="{Binding CleanWhitespacePunctuation}"
                                               VerticalAlignment="Center"/>
                                 </StackPanel>
@@ -360,14 +360,14 @@ Changes vs V025 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                         <DataGridTemplateColumn Width="34" CanUserSort="False">
                             <DataGridTemplateColumn.HeaderTemplate>
                                 <DataTemplate>
-                                    <CheckBox HorizontalAlignment="Center"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center"
                                               Checked="HeaderCheckBox_Checked"
                                               Unchecked="HeaderCheckBox_Unchecked"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.HeaderTemplate>
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"
                                               Margin="0,0,0,0"/>
                                 </DataTemplate>

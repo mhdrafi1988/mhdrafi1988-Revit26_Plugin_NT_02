@@ -321,7 +321,7 @@ Changes vs V001:
                                 <Border Style="{StaticResource SeparatorLine}" Margin="0,10,0,10"/>
 
                                 <!-- Reset -->
-                                <CheckBox Content="Reset existing offsets to 0 first"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Reset existing offsets to 0 first"
                                           IsChecked="{Binding ResetOffsetsFirst, Mode=TwoWay}"/>
                                 <TextBlock Text="Off by default. Flattens EVERY shape point on the floor, in the same Undo step as Apply."
                                            Style="{StaticResource HintText}"/>

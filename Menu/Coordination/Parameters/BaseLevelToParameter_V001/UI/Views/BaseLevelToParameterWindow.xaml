@@ -274,7 +274,7 @@ Preview: Claude/Previews/BaseLevelToParameter_V001_Window.html
                                 <Button Content="Select All" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,6,0" Command="{Binding SelectAllCommand}"/>
                                 <Button Content="Select None" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,6,0" Command="{Binding SelectNoneCommand}"/>
                                 <TextBlock Text="acts on the rows the filter shows" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <CheckBox Content="Changed only" IsChecked="{Binding ChangedOnly}" VerticalAlignment="Center"
+                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="Changed only" IsChecked="{Binding ChangedOnly}" VerticalAlignment="Center"
                                           ToolTip="Show only rows whose new value differs from the current value."/>
                             </StackPanel>
                         </DockPanel>
@@ -337,7 +337,7 @@ Preview: Claude/Previews/BaseLevelToParameter_V001_Window.html
                                 <DataGridTemplateColumn Header="" Width="34" SortMemberPath="IsChecked">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"/>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>

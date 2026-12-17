@@ -175,7 +175,7 @@ Changes vs V016 (layout only, per Revit_Plugin_UI_Standard.md):
                             <TextBlock Grid.Column="5" Text="mm" FontSize="10" Foreground="{StaticResource BrushTextTertiary}"
                                        VerticalAlignment="Center" Margin="4,0,0,0"/>
 
-                            <CheckBox Grid.Column="7" Content="Use leader" FontSize="10" VerticalAlignment="Center"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="7" Content="Use leader" FontSize="10" VerticalAlignment="Center"
                                       IsChecked="{Binding UseLeader}"/>
                         </Grid>
                     </StackPanel>
@@ -207,7 +207,7 @@ Changes vs V016 (layout only, per Revit_Plugin_UI_Standard.md):
                             <ColumnDefinition Width="60"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <CheckBox Grid.Column="0" Content="Cluster filter — avoid clustered tags near drains" FontSize="10"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" Content="Cluster filter — avoid clustered tags near drains" FontSize="10"
                                   VerticalAlignment="Center" IsChecked="{Binding ClusterFilterEnabled}"/>
                         <TextBlock Grid.Column="1" Text="Radius" FontSize="10" Foreground="{StaticResource BrushTextSecondary}"
                                    VerticalAlignment="Center" Margin="8,0,6,0"/>
@@ -225,7 +225,7 @@ Changes vs V016 (layout only, per Revit_Plugin_UI_Standard.md):
                 <!-- ── INTERIOR LOOP REDUCTION (Rule 2) ───────────────────── -->
                 <Border Style="{StaticResource SectionCard}" Margin="0,0,0,6" Padding="10,8">
                     <StackPanel>
-                        <CheckBox Content="Interior loop reduction — rule 2" FontSize="10" FontWeight="SemiBold"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Interior loop reduction — rule 2" FontSize="10" FontWeight="SemiBold"
                                   Foreground="{StaticResource BrushNavyPrimary}"
                                   Margin="0,0,0,8" IsChecked="{Binding InteriorLoopReductionEnabled}"/>
                         <Grid IsEnabled="{Binding InteriorLoopReductionEnabled}">
@@ -266,7 +266,7 @@ Changes vs V016 (layout only, per Revit_Plugin_UI_Standard.md):
                 <!-- ── EXTERIOR LOOP REDUCTION (Rule 3) ───────────────────── -->
                 <Border Style="{StaticResource SectionCard}" Margin="0,0,0,6" Padding="10,8">
                     <StackPanel>
-                        <CheckBox Content="Exterior loop reduction — rule 3" FontSize="10" FontWeight="SemiBold"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Content="Exterior loop reduction — rule 3" FontSize="10" FontWeight="SemiBold"
                                   Foreground="{StaticResource BrushNavyPrimary}"
                                   Margin="0,0,0,8" IsChecked="{Binding ExteriorLoopReductionEnabled}"/>
                         <Grid IsEnabled="{Binding ExteriorLoopReductionEnabled}">

@@ -134,7 +134,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                                     <ItemsControl ItemsSource="{Binding CategoryItems}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}"
+                                                <CheckBox Style="{StaticResource StandardCheckBox}" Content="{Binding Name}" IsChecked="{Binding IsSelected}"
                                                           Margin="0,1" FontSize="11.5"/>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -150,10 +150,10 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                             CornerRadius="4" Padding="12,10">
                         <StackPanel>
                             <TextBlock Text="ELEMENT CLASSES" FontSize="10" FontWeight="Bold"                                       Foreground="{StaticResource BrushTextTertiary}" Margin="0,0,0,8"/>
-                            <CheckBox Content="Model Elements" IsChecked="{Binding FilterModel}" Margin="0,2"/>
-                            <CheckBox Content="Annotations" IsChecked="{Binding FilterAnnotation}" Margin="0,2"/>
-                            <CheckBox Content="Datums (grids, levels, ref planes)" IsChecked="{Binding FilterDatum}" Margin="0,2"/>
-                            <CheckBox Content="Sheets &amp; Revisions" IsChecked="{Binding FilterSheet}" Margin="0,2"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Model Elements" IsChecked="{Binding FilterModel}" Margin="0,2"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Annotations" IsChecked="{Binding FilterAnnotation}" Margin="0,2"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Datums (grids, levels, ref planes)" IsChecked="{Binding FilterDatum}" Margin="0,2"/>
+                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Sheets &amp; Revisions" IsChecked="{Binding FilterSheet}" Margin="0,2"/>
                             <TextBlock Text="Classes are captured in every snapshot. Filter is applied at compare time."
                                        FontSize="11" Foreground="{StaticResource BrushTextSecondary}" Margin="0,6,0,0"
                                        TextWrapping="Wrap"/>

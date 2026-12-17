@@ -62,7 +62,7 @@
                                 <DataGridTemplateColumn Width="34" CanUserResize="False">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                       IsEnabled="{Binding CanSelect}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -271,7 +271,7 @@
                         <TextBox Width="56" Style="{StaticResource BoxedTextInput}" TextAlignment="Right"
                                  Text="{Binding RoundUpToText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                     </StackPanel>
-                    <CheckBox Content="Include insulation" IsChecked="{Binding IncludeInsulation, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,16,6"
+                    <CheckBox Style="{StaticResource StandardCheckBox}" Content="Include insulation" IsChecked="{Binding IncludeInsulation, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,16,6"
                               ToolTip="Adds the insulation thickness to the MEP size. The rule is still chosen by the size without insulation."/>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6" ToolTip="Perpendicular to structure: square to a wall or floor face, and across a beam or column. Follow MEP direction: along the MEP element, whatever its slope.">
                         <TextBlock Text="Opening axis" Style="{StaticResource OptionLabel}"/>
@@ -361,7 +361,7 @@
                         <DataGridTemplateColumn Width="34" CanUserResize="False">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <CheckBox IsChecked="{Binding IsApproved, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsApproved, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                               IsEnabled="{Binding CanTick}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                               ToolTip="Ticked: an opening will be generated for this clash."/>
                                 </DataTemplate>

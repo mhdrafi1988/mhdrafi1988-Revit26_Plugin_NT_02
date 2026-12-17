@@ -270,14 +270,14 @@ Nothing in the model changes until Create is pressed; the grid is a plan.
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn Width="28" CanUserSort="False">
                                     <DataGridTemplateColumn.Header>
-                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   IsChecked="{Binding DataContext.AllChecked,
                                                               RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
                                                   ToolTip="Check/uncheck all"/>
                                     </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
                                                       IsEnabled="{Binding CanCreate}"/>
                                         </DataTemplate>

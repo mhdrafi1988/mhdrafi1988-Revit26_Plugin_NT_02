@@ -308,7 +308,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsEnabled}"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Column="0" IsChecked="{Binding IsEnabled}"
                                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
 
                                             <TextBlock Grid.Column="1" Text="{Binding RowLabel}"
@@ -429,7 +429,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                             <!-- Group 1: Drain -->
                             <StackPanel Orientation="Horizontal" Margin="4,4,4,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding DrainMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding DrainMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Place Circles on Drains" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
                             </StackPanel>
@@ -467,7 +467,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                             <!-- Group 2: Highest Point -->
                             <StackPanel Orientation="Horizontal" Margin="4,0,4,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding HighestPointMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding HighestPointMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Highest Point" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
                             </StackPanel>
@@ -502,7 +502,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="4,0,4,4" VerticalAlignment="Center"
                                         IsEnabled="{Binding HighestPointMarkerGroup.IsEnabled}">
-                                <CheckBox IsChecked="{Binding HighestPointMarkerGroup.ShowOffsetText}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding HighestPointMarkerGroup.ShowOffsetText}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Show offset text label" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center"
                                            ToolTip="Places a red &quot;Offset: X mm&quot; text note with a leader next to the Highest Point circle."/>
@@ -512,7 +512,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
 
                             <!-- Group 3: Allowed Offset -->
                             <StackPanel Orientation="Horizontal" Margin="4,0,4,0" VerticalAlignment="Center">
-                                <CheckBox IsChecked="{Binding AllowedOffsetMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding AllowedOffsetMarkerGroup.IsEnabled}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Allowed Offset (Visual Clamping Offset)" Style="{StaticResource FieldValue}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"
                                            ToolTip="Circles processed vertices with offset ≥ threshold. Excludes vertices already marked Highest Point."/>
@@ -634,7 +634,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                              enabled only when Export to Excel is on; when checked, a Yes/No prompt
                              appears after a successful export (Run-completion or manual Export). -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <CheckBox IsChecked="{Binding AskToOpenAfterExport}"
+                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding AskToOpenAfterExport}"
                                       IsEnabled="{Binding CanAskToOpenAfterExport}"
                                       VerticalAlignment="Center"/>
                             <TextBlock Text="Ask to open file after export"

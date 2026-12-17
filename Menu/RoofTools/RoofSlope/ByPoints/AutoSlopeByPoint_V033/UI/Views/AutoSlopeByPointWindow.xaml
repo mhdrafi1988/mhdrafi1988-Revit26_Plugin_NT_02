@@ -232,7 +232,7 @@ converters declared here.
                     </Grid.RowDefinitions>
 
                     <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"/>
+                        <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"/>
                         <TextBlock Text="{Binding Label}" Style="{StaticResource FieldValue}" FontWeight="SemiBold"
                                    Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="{Binding Description}"/>
                     </StackPanel>
@@ -261,7 +261,7 @@ converters declared here.
 
                     <!-- Options on one line, under the controls -->
                     <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="5" Orientation="Horizontal" IsEnabled="{Binding IsEnabled}">
-                        <CheckBox Margin="0,2,16,0" VerticalAlignment="Center" IsChecked="{Binding ShowOffsetText}"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Margin="0,2,16,0" VerticalAlignment="Center" IsChecked="{Binding ShowOffsetText}"
                                   Visibility="{Binding HasOffsetTextOption, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Text="Add an “Offset: X mm” text note with a leader" Style="{StaticResource FieldValue}" FontSize="11.5"/>
                         </CheckBox>
@@ -278,7 +278,7 @@ converters declared here.
                     <!-- 32.3.0: Offset notes at the outer boundary corners too; left-aligned under the note option -->
                     <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="5" IsEnabled="{Binding IsEnabled}"
                                 Visibility="{Binding HasOffsetTextOption, Converter={StaticResource BoolToVisibility}}">
-                        <CheckBox Margin="0,2,0,0" VerticalAlignment="Center" IsChecked="{Binding ShowCornerOffsetText}"
+                        <CheckBox Style="{StaticResource StandardCheckBox}" Margin="0,2,0,0" VerticalAlignment="Center" IsChecked="{Binding ShowCornerOffsetText}"
                                   IsEnabled="{Binding ShowOffsetText}"
                                   ToolTip="Also places the Offset text note, with a leader, at every corner of the roof's outer boundary, using that corner's elevation.">
                             <TextBlock Text="Also add it at every roof boundary corner" Style="{StaticResource FieldValue}" FontSize="11.5"/>
@@ -691,7 +691,7 @@ converters declared here.
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
                                         <TextBlock Grid.Row="0" Text="Ridge lines" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,3,0,3"/>
-                                        <CheckBox Grid.Row="0" Grid.Column="1" Margin="0,3" VerticalAlignment="Center" IsChecked="{Binding DrawRidgeLines}"
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Row="0" Grid.Column="1" Margin="0,3" VerticalAlignment="Center" IsChecked="{Binding DrawRidgeLines}"
                                                   ToolTip="Draws detail lines in the active plan view, joining the highest shape points between each pair of neighbouring drain groups.">
                                             <TextBlock Text="Draw ridge lines between drain groups" Style="{StaticResource FieldValue}" FontSize="12"/>
                                         </CheckBox>
@@ -754,7 +754,7 @@ converters declared here.
                                                     Command="{Binding BrowseFolderCommand}"/>
                                         </Grid>
                                         <TextBlock Grid.Row="2" Text="After export" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,3,0,3"/>
-                                        <CheckBox Grid.Row="2" Grid.Column="1" Margin="0,3" IsChecked="{Binding AskToOpenAfterExport}" IsEnabled="{Binding CanAskToOpen}">
+                                        <CheckBox Style="{StaticResource StandardCheckBox}" Grid.Row="2" Grid.Column="1" Margin="0,3" IsChecked="{Binding AskToOpenAfterExport}" IsEnabled="{Binding CanAskToOpen}">
                                             <TextBlock Text="Ask before opening the exported file" Style="{StaticResource FieldValue}" FontSize="12"/>
                                         </CheckBox>
                                         <TextBlock Grid.Row="3" Text="Roof parameters" Style="{StaticResource FieldLabel}" Margin="0,3"/>

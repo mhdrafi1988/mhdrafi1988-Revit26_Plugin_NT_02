@@ -207,7 +207,7 @@ Changes vs V012 (layout only):
                                 <DataGridTemplateColumn Header="" Width="40" CanUserSort="False">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
                                                       PreviewMouseLeftButtonDown="RowCheckBox_PreviewMouseLeftButtonDown"/>
                                         </DataTemplate>
@@ -325,7 +325,7 @@ Changes vs V012 (layout only):
                                     <Border BorderThickness="0,1,0,0" BorderBrush="{StaticResource BrushSeparatorThin}"
                                             Margin="0,8,0,0" Padding="0,8,0,0">
                                         <StackPanel>
-                                            <CheckBox Content="Exact elevation match"
+                                            <CheckBox Style="{StaticResource StandardCheckBox}" Content="Exact elevation match"
                                                       IsChecked="{Binding ExactElevationMatch}"
                                                       FontSize="11.5" FontWeight="SemiBold"
                                                       Foreground="{StaticResource BrushTextPrimary}"
