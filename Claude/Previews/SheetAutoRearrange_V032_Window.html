@@ -1,18 +1,17 @@
 <title>Sheet Auto Rearrange V032</title>
-<meta name="claude:search" content="UI mock-up of the Sheet Auto Rearrange Revit add-in window, version 32. Shows the new Titles tab that packs each view with its title, puts every title in one position and lines titles up per row, with a live sheet preview drawing the titles, plus the Rearrange ribbon dropdown.">
+<meta name="claude:search" content="UI mock-up of the Sheet Auto Rearrange Revit add-in window, version 32.2.0. Shows new crop-region alignment options, title-to-crop-right option, bubble number and reading order sort modes in the Order tab, with a live sheet preview. Ribbon dropdown shows only V031 and V032.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews"): Sheet Auto Rearrange 32.1.0 (V032) — Plugin 8.21.0.
-     Shown: the V032 window with the Titles tab open, including the new "Title line as wide as the text" option
-     with an Offset (mm) field, plus the existing options (pack each view with its title, same title position
-     with the gap below the view, title line as wide as the view, line up titles in each row), the live preview
-     drawing each view's title under its box, and the Rearrange dropdown (V032, V031, V030, V029, V028).
+<!-- UI preview (CLAUDE.md "UI previews"): Sheet Auto Rearrange 32.2.0 (V032) — Plugin 8.22.0.
+     Shown: the V032 window with the Titles tab open, including crop-region alignment options
+     (align section bottoms to crop region, title right edge to crop region right), bubble number
+     and reading order sort in the Order tab, and the Rearrange dropdown (V032, V031 only —
+     V028/V029/V030 removed).
      Mirrors: Menu/Sheet/SheetAutoRearrange_V032/UI/Views/SheetAutoRearrangeWindow.xaml
               (+ UI/ViewModels/SheetAutoRearrangeViewModel.cs, Core/Services/ViewTitleService.cs,
               Core/Models/ViewTitleSettings.cs; version from Shared/Services/ToolCatalog.cs).
      Artifact: https://claude.ai/artifact/NhfZa7YREWt7zU6e89SqZ8 (republish to this URL on every update)
      Colours: Shared/SharedStyles.xaml tokens, one light look on purpose (mirrors the light WPF window). -->
 <style>
-/* Layout: one column page; the fixed-width WPF window scrolls inside its own frame. */
 :root{
   color-scheme:light;
   --page:#E9EDF1; --window:#F3F5F7; --card:#FFFFFF; --border:#D6DCE3; --input:#B5C2CF; --sep:#E6EAEF;
@@ -23,6 +22,7 @@
   --warn:#9A5B00; --warn-soft:#FDF1E1; --warn-border:#E8B66B;
   --err:#B23A35; --log-dim:#7E94AA; --log-ok:#4CC18A;
   --view-fill:#EAF1F8; --sheet:#FFFFFF;
+  --crop:#E67E22; --crop-soft:#FEF3E6;
   --ui:'Segoe UI',system-ui,-apple-system,sans-serif; --mono:Consolas,'Cascadia Mono',Menlo,monospace;
 }
 *{box-sizing:border-box}
@@ -41,7 +41,6 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
 .sample{display:inline-block;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-border);border-radius:3px;padding:2px 8px;font-size:11.5px;margin-top:6px}
 .frame{overflow-x:auto;padding-bottom:4px}
 
-/* Window */
 .win{width:1160px;background:var(--window);border:1px solid var(--navy-dark);box-shadow:0 8px 24px rgba(16,32,48,.22)}
 .tb{background:var(--card);border-bottom:1px solid var(--border);padding:6px 10px;display:flex;justify-content:space-between;font-size:12px}
 .hdr{background:var(--navy);color:var(--on-dark);padding:10px 16px;display:flex;align-items:center;gap:12px}
@@ -65,7 +64,6 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
 .pill.rm{background:var(--bg2);color:var(--text2)}
 .lf{padding:7px 12px;color:var(--text2);font-size:11px;border-top:1px solid var(--sep)}
 
-/* Preview */
 .stage{flex:1;margin:0 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;display:grid;place-items:center;min-height:0;padding:10px}
 .stage svg{max-width:100%;max-height:100%;display:block}
 .vw{fill:var(--view-fill);stroke:var(--blue);stroke-width:1.5}
@@ -79,7 +77,6 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
 .note{border-radius:10px;padding:2px 10px;background:var(--info-soft);border:1px solid var(--info-border);color:var(--navy)}
 .legend{margin-left:auto;color:var(--text2);font-size:11px}
 
-/* Settings */
 .tabs{display:flex;border-bottom:1px solid var(--border);padding:0 8px}
 .tab{appearance:none;border:0;background:none;font:inherit;font-weight:600;color:var(--text2);padding:9px 10px 7px;border-bottom:2px solid transparent;cursor:pointer}
 .tab[aria-selected=true]{color:var(--navy);border-bottom-color:var(--navy)}
@@ -128,7 +125,6 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
 .cmp>div{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
 .cmp b{display:block;margin-bottom:4px}
 
-/* V031: Order tab */
 .pane[hidden]{display:none}
 .og{border:1px solid var(--border);border-radius:6px;background:var(--card);border-top:2px solid transparent}
 .og.drop,.ov.drop{border-top-color:var(--blue)}
@@ -149,27 +145,30 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
 .vw.res{fill:var(--ok-soft);stroke:var(--ok)}
 .vw.of{fill:#FBE8E7;stroke:var(--err)}
 .resbox{fill:none;stroke:var(--ok);stroke-width:1;stroke-dasharray:3 3}
-/* V032: Titles tab and titles in the preview */
 .ttl{fill:var(--navy);font-size:10px;font-weight:700;font-family:var(--ui)}
 .tln{stroke:var(--navy);stroke-width:1.2}
 .ck{display:flex;gap:8px;align-items:flex-start;font-weight:600}
 .ck .cb{flex:none;margin-top:1px}
 .sub{margin-left:20px}
+/* V032.2: crop region dashes in preview */
+.crop-dash{fill:none;stroke:var(--crop);stroke-width:1;stroke-dasharray:4 3}
+.crop-label{font:600 9px var(--ui);fill:var(--crop)}
+.sep-line{border:0;border-top:1px solid var(--sep);margin:4px 0}
 </style>
 
 <div class="page">
   <header>
-    <h1>Sheet Auto Rearrange 32.1.0</h1>
-    <p class="muted">V032 Titles tab updated: adds <b>"Title line as wide as the text"</b> with an offset field. Mutually exclusive with "Title line as wide as the view". Green marks what is new.</p>
+    <h1>Sheet Auto Rearrange 32.2.0</h1>
+    <p class="muted">V032 update: adds <b>crop-region alignment</b> (align section bottoms to crop region, title right to crop right), <b>bubble number order</b> and <b>reading order</b> sort modes. V028/V029/V030 removed from dropdown. Green marks what is new.</p>
     <span class="sample">Sample data. Sheet, view names and sizes are made up. The preview packing here is simplified.</span>
   </header>
 
   <section>
-    <h2>Tool window</h2>
+    <h2>Tool window — Titles tab (crop region options)</h2>
     <div class="frame">
       <div class="win">
-        <div class="tb"><span>Sheet Auto Rearrange — v32.1.0</span><span>—  ☐  ✕</span></div>
-        <div class="hdr"><span class="t">Sheet Auto Rearrange</span><span class="chip">Active Sheet: A-501 — Wall Sections</span><span class="v">v32.1.0</span></div>
+        <div class="tb"><span>Sheet Auto Rearrange — v32.2.0</span><span>—  ☐  ✕</span></div>
+        <div class="hdr"><span class="t">Sheet Auto Rearrange</span><span class="chip">Active Sheet: A-501 — Wall Sections</span><span class="v">v32.2.0</span></div>
 
         <div class="body">
           <div class="col">
@@ -183,15 +182,60 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
           <div class="col">
             <h3>Live sheet preview <span>updates as you change options</span></h3>
             <div class="stage">
-              <svg viewBox="0 0 841 594" role="img" aria-label="Sheet preview of the sample layout">
+              <svg viewBox="0 0 841 594" role="img" aria-label="Sheet preview showing crop region alignment">
                 <rect class="area" x="0" y="0" width="841" height="594"/>
                 <rect class="tbk" x="651" y="10" width="180" height="574"/><text class="tbt" x="741" y="297">Title block</text>
                 <rect class="use" x="30" y="30" width="611" height="414"/>
-                <g id="views"></g>
+
+                <!-- Row 1: three sections, bottom-aligned by crop region -->
+                <!-- Section 1: viewport box, with crop region (dashed orange) inset -->
+                <rect class="vw" x="40" y="50" width="150" height="120" rx="3"/>
+                <rect class="crop-dash" x="48" y="60" width="134" height="100" rx="1"/>
+                <text class="vl" x="115" y="110" style="font-size:12px">Section 1</text>
+                <line class="tln" x1="40" x2="190" y1="183" y2="183"/>
+                <text class="ttl" x="42" y="179">SECTION 1</text>
+
+                <!-- Section 2: shorter viewport, crop aligned to same bottom -->
+                <rect class="vw" x="210" y="80" width="130" height="90" rx="3"/>
+                <rect class="crop-dash" x="218" y="88" width="114" height="72" rx="1"/>
+                <text class="vl" x="275" y="125" style="font-size:12px">Section 2</text>
+                <!-- Title right-aligned to crop region right edge -->
+                <line class="tln" x1="210" x2="332" y1="183" y2="183"/>
+                <text class="ttl" x="212" y="179">SECTION 2</text>
+
+                <!-- Section 3: different height, crop bottom aligned -->
+                <rect class="vw" x="360" y="65" width="140" height="105" rx="3"/>
+                <rect class="crop-dash" x="368" y="73" width="124" height="87" rx="1"/>
+                <text class="vl" x="430" y="118" style="font-size:12px">Section 3</text>
+                <line class="tln" x1="360" x2="500" y1="183" y2="183"/>
+                <text class="ttl" x="362" y="179">SECTION 3</text>
+
+                <!-- Alignment line showing crop bottoms are aligned -->
+                <line x1="35" x2="510" y1="160" y2="160" stroke="var(--crop)" stroke-width="1" stroke-dasharray="8 4" opacity="0.6"/>
+                <text class="crop-label" x="515" y="163">crop bottom aligned</text>
+
+                <!-- Row 2: details and legend -->
+                <rect class="vw" x="40" y="210" width="160" height="110" rx="3"/>
+                <text class="vl" x="120" y="265" style="font-size:12px">Parapet Detail</text>
+                <line class="tln" x1="40" x2="200" y1="333" y2="333"/>
+                <text class="ttl" x="42" y="329">PARAPET DETAIL</text>
+
+                <rect class="vw" x="220" y="225" width="150" height="95" rx="3"/>
+                <text class="vl" x="295" y="273" style="font-size:12px">Sill Detail</text>
+                <line class="tln" x1="220" x2="370" y1="333" y2="333"/>
+                <text class="ttl" x="222" y="329">SILL DETAIL</text>
+
+                <rect class="vw" x="390" y="230" width="130" height="90" rx="3"/>
+                <text class="vl" x="455" y="275" style="font-size:12px">Head Detail</text>
+                <line class="tln" x1="390" x2="520" y1="333" y2="333"/>
+                <text class="ttl" x="392" y="329">HEAD DETAIL</text>
+
+                <rect class="vw" x="40" y="360" width="110" height="80" rx="3"/>
+                <text class="vl" x="95" y="400" style="font-size:12px">Legend</text>
               </svg>
             </div>
-            <div class="stat"><span><b id="nfit">7</b> fit</span><span>·</span><span><b id="nov">0</b> overflow</span><span>·</span><span><b>1</b> to remove</span>
-              <span class="note" id="note"></span></div>
+            <div class="stat"><span><b>7</b> fit</span><span>·</span><span><b>0</b> overflow</span><span>·</span><span><b>1</b> to remove</span>
+              <span class="note">Crop alignment: 3 sections aligned by crop bottom</span></div>
           </div>
 
           <div class="col">
@@ -199,7 +243,7 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
               <button class="tab" role="tab" aria-selected="false" data-tab="layout">Layout</button>
               <button class="tab" role="tab" aria-selected="false" data-tab="order">Order</button>
               <button class="tab" role="tab" aria-selected="false" data-tab="spacing">Spacing</button>
-              <button class="tab" role="tab" aria-selected="true" data-tab="titles">Titles <span class="tag" style="margin-left:2px">NEW</span></button>
+              <button class="tab" role="tab" aria-selected="true" data-tab="titles">Titles</button>
               <button class="tab" role="tab" aria-selected="false" data-tab="advanced">Advanced</button>
             </div>
 
@@ -219,15 +263,34 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
                 <div class="hint">Saves the grouping, rules, group order and view order. Views are matched by name on other sheets.</div>
               </div>
               <div>
-                <div class="fl">View order</div>
-                <div class="seg live" id="mode"><button data-m="best" aria-pressed="false">Best fit</button><button data-m="keep" aria-pressed="true">Keep my order</button></div>
-                <div class="hint">Keep my order places views left to right in your order, wrapping to the next row.</div>
+                <div class="fl">View order <span class="tag">NEW</span></div>
+                <div class="seg live" style="grid-auto-columns:1fr">
+                  <button aria-pressed="false">Best fit</button>
+                  <button aria-pressed="false">Keep my order</button>
+                  <button aria-pressed="true" style="background:var(--navy);color:#fff;font-weight:600">Bubble number <span class="tag" style="margin-left:2px;font-size:8px">NEW</span></button>
+                  <button aria-pressed="false">Reading order <span class="tag" style="margin-left:2px;font-size:8px">NEW</span></button>
+                </div>
+                <div class="hint"><b>Bubble number:</b> sorts sections by their detail number (the number in the section callout bubble). Non-sections keep their current position.<br><b>Reading order:</b> sorts by the section marker's position on the parent view — left to right, top to bottom.</div>
               </div>
               <div>
-                <div class="fl" style="display:flex;align-items:center">Groups and views<span class="mini" style="margin-left:auto;text-transform:none;font-weight:400;letter-spacing:0" id="reset">Reset to sheet order</span></div>
-                <label class="chk"><input type="checkbox" id="grp" checked> Group by view type</label>
-                <div id="groups" style="display:grid;gap:6px;margin-top:6px"></div>
-                <div class="hint">Only ticked views are listed. Drag ⠿ onto a group or view to move it there. Strips and corners are placed first; the other groups fill what is left.</div>
+                <div class="fl" style="display:flex;align-items:center">Groups and views<span class="mini" style="margin-left:auto;text-transform:none;font-weight:400;letter-spacing:0">Reset to sheet order</span></div>
+                <label class="chk"><input type="checkbox" checked disabled> Group by view type</label>
+                <div style="display:grid;gap:6px;margin-top:6px">
+                  <div class="og"><div class="ogh"><span class="h">⠿</span><span class="tg">▾</span><span><span class="muted">1. </span><b>Sections</b><span class="muted"> (3)</span></span><select disabled><option>New row</option></select><span><button class="ar">▲</button><button class="ar">▼</button></span></div>
+                    <div class="ov"><span class="h">⠿</span><span>Section 1 <span class="muted" style="font-size:10px">· bubble #1</span></span><span><button class="ar">▲</button><button class="ar">▼</button></span></div>
+                    <div class="ov"><span class="h">⠿</span><span>Section 2 <span class="muted" style="font-size:10px">· bubble #2</span></span><span><button class="ar">▲</button><button class="ar">▼</button></span></div>
+                    <div class="ov"><span class="h">⠿</span><span>Section 3 <span class="muted" style="font-size:10px">· bubble #3</span></span><span><button class="ar">▲</button><button class="ar">▼</button></span></div>
+                  </div>
+                  <div class="og"><div class="ogh"><span class="h">⠿</span><span class="tg">▾</span><span><span class="muted">2. </span><b>Detail Views</b><span class="muted"> (3)</span></span><select disabled><option>New row</option></select><span><button class="ar">▲</button><button class="ar">▼</button></span></div>
+                    <div class="ov"><span class="h">⠿</span><span>Parapet Detail</span><span><button class="ar">▲</button><button class="ar">▼</button></span></div>
+                    <div class="ov"><span class="h">⠿</span><span>Sill Detail</span><span><button class="ar">▲</button><button class="ar">▼</button></span></div>
+                    <div class="ov"><span class="h">⠿</span><span>Head Detail</span><span><button class="ar">▲</button><button class="ar">▼</button></span></div>
+                  </div>
+                  <div class="og"><div class="ogh"><span class="h">⠿</span><span class="tg">▾</span><span><span class="muted">3. </span><b>Legends</b><span class="muted"> (1)</span></span><select disabled><option>Bottom right</option></select><span><button class="ar">▲</button><button class="ar">▼</button></span></div>
+                    <div class="ov"><span class="h">⠿</span><span>Wall Types Legend</span><span><button class="ar">▲</button><button class="ar">▼</button></span></div>
+                  </div>
+                </div>
+                <div class="hint">Bubble number shown beside each section view. Only ticked views are listed.</div>
               </div>
             </div>
 
@@ -237,7 +300,7 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
             </div>
 
             <div class="pane" data-pane="titles">
-              <div class="fl">View titles <span class="tag">NEW</span></div>
+              <div class="fl">View titles</div>
               <div><div class="ck"><span class="cb"></span>Pack each view with its title</div>
                 <div class="hint sub">A title never overlaps the view below it or leaves the usable area.</div></div>
               <div><div class="ck"><span class="cb"></span>Same title position for every view</div>
@@ -245,28 +308,38 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
                 <div class="hint sub">Left edge on the view's left edge, top this far below the view.</div></div>
               <div><div class="ck"><span class="cb"></span>Title line as wide as the view</div>
                 <div class="hint sub">Sets each title's extension line to its view's width.</div></div>
-              <div><div class="ck"><span class="cb off"></span>Title line as wide as the text <span class="tag">NEW</span></div>
+              <div><div class="ck"><span class="cb off"></span>Title line as wide as the text</div>
                 <div class="sub" style="margin-top:4px;opacity:.5"><div class="num">Offset (mm)<span>0</span></div></div>
                 <div class="hint sub">Sets each title's extension line to its text length, plus the offset.</div></div>
               <div><div class="ck"><span class="cb off"></span>Line up titles in each row</div>
                 <div class="hint sub">Needs the same title position. Bottom-aligns the views of each row (sets Align rows to Bottom), so their titles share one line.</div></div>
-              <div class="hint">Only the title's position and line length change. The text comes from Title on Sheet and the viewport type.</div>
+
+              <hr class="sep-line">
+              <div class="fl">Crop region alignment <span class="tag">NEW</span></div>
+
+              <div><div class="ck"><span class="cb"></span>Align section bottoms to crop region <span class="tag">NEW</span></div>
+                <div class="hint sub">Aligns the bottom edge of each section view's crop region on the same horizontal line per row, even when the crop region is not visible. Non-section views are unaffected.</div></div>
+
+              <div><div class="ck"><span class="cb"></span>Title right edge to crop region right <span class="tag">NEW</span></div>
+                <div class="hint sub">Positions each section view's title so its extension line ends at the crop region's right edge. Works with or without crop region visibility.</div></div>
+
+              <div class="hint">Crop region geometry is read from the view, not from the viewport box. Both options work even when the crop region boundary is hidden.</div>
             </div>
 
             <div class="pane" data-pane="advanced" hidden>
               <div><div class="fl">Same row / column range (mm)</div><div class="two"><div class="num">Row<span>50</span></div><div class="num">Column<span>50</span></div></div></div>
               <div><div class="fl">Views the strategy could not place</div><div class="seg"><button aria-pressed="true">Group by row</button><button>Group by column</button></div></div>
-              <div class="muted">Priority groups moved to the Order tab.</div>
               <div><div class="fl">Views that do not fit</div><div class="muted">Placed just below the sheet and flagged Overflow.</div></div>
             </div>
           </div>
         </div>
 
         <details class="logbar">
-          <summary>Activity log <span>Last: Loaded 8 view(s) from sheet.</span></summary>
+          <summary>Activity log <span>Last: Crop alignment applied to 3 section(s).</span></summary>
 <pre><span class="d">10:42:01</span>  Info  Settings carried over from an earlier version (settings_v031.json, format 3).
 <span class="d">10:42:01</span>  Info  Loaded 8 view(s) from sheet.
-<span class="d">10:43:15</span>  Info  Titles: 7 view title(s) moved to the standard position, 7 title line(s) set to the view width.</pre>
+<span class="d">10:43:15</span>  Info  Sections sorted by bubble number: Section 1 (#1), Section 2 (#2), Section 3 (#3).
+<span class="d">10:43:15</span>  Info  Crop alignment applied to 3 section(s).</pre>
         </details>
 
         <div class="foot"><span class="st">7 view(s) will move, 1 will be removed</span><span class="btn">Export Log</span><span class="btn pri">Run</span><span class="btn">Close</span></div>
@@ -275,11 +348,56 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
   </section>
 
   <section>
-    <h2>What's new in 32.1.0 <span class="tag">NEW</span></h2>
+    <h2>What's new in 32.2.0 <span class="tag">NEW</span></h2>
     <div class="cmp">
-      <div><b>Line matches the text <span class="tag">NEW</span></b><span class="muted">Each title's extension line is set to the title text length, plus a configurable offset in mm. Mutually exclusive with "Title line as wide as the view" — checking one unchecks the other.</span></div>
-      <div><b>Offset field</b><span class="muted">A numeric field (mm) under the new checkbox. Positive extends the line past the text, negative shortens it. Range: -50 to 200 mm.</span></div>
-      <div><b>Two-pass detection</b><span class="muted">On Run the tool shrinks lines to minimum to measure the actual text width, then sets each line to text width + offset.</span></div>
+      <div><b>Crop region bottom alignment <span class="tag">NEW</span></b><span class="muted">Aligns section views in a row by their crop region's bottom edge, not the viewport box. Annotations and callout heads that extend beyond the crop don't affect the alignment. Works even when the crop region is hidden.</span></div>
+      <div><b>Title to crop right <span class="tag">NEW</span></b><span class="muted">Positions each section view's title extension line so it ends at the crop region's right edge, giving a clean right margin that follows the view content, not the viewport box.</span></div>
+      <div><b>Bubble number order <span class="tag">NEW</span></b><span class="muted">Sorts section views by their detail number (the number in the section callout marker, e.g. 1, 2, 3). Non-section views keep their current position. The bubble number is shown beside each section in the Order tab.</span></div>
+      <div><b>Reading order <span class="tag">NEW</span></b><span class="muted">Sorts views by their section marker's position on the parent view — left to right, then top to bottom. Gives the same order as reading the callout bubbles on a plan.</span></div>
+      <div><b>V028–V030 removed <span class="tag">NEW</span></b><span class="muted">Only V031 and V032 remain in the ribbon dropdown. The three older versions' folders, ToolCatalog entries and ribbon wiring are removed.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Preview: crop region alignment detail</h2>
+    <div class="frame">
+      <svg viewBox="0 0 620 220" width="620" role="img" aria-label="Diagram showing crop region alignment vs viewport box alignment" style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px">
+        <!-- Section A: tall viewport, smaller crop -->
+        <text style="font:600 11px var(--ui);fill:var(--text2)" x="10" y="16">Before (viewport box aligned)</text>
+        <rect class="vw" x="20" y="30" width="120" height="130" rx="3"/>
+        <rect class="crop-dash" x="30" y="45" width="100" height="95" rx="1"/>
+        <text style="font:600 10px var(--ui);fill:var(--text2)" x="80" y="90" text-anchor="middle">Section A</text>
+
+        <rect class="vw" x="160" y="60" width="110" height="100" rx="3"/>
+        <rect class="crop-dash" x="168" y="68" width="94" height="82" rx="1"/>
+        <text style="font:600 10px var(--ui);fill:var(--text2)" x="215" y="110" text-anchor="middle">Section B</text>
+
+        <!-- Viewport bottom line -->
+        <line x1="15" x2="280" y1="160" y2="160" stroke="var(--blue)" stroke-width="1" stroke-dasharray="6 3" opacity="0.5"/>
+        <text style="font:600 9px var(--ui);fill:var(--blue);opacity:0.7" x="175" y="175">viewport bottoms aligned</text>
+
+        <!-- After: crop-aligned -->
+        <text style="font:600 11px var(--ui);fill:var(--text2)" x="330" y="16">After (crop region aligned) <tspan fill="var(--ok)" font-size="10px">NEW</tspan></text>
+        <rect class="vw" x="340" y="30" width="120" height="130" rx="3"/>
+        <rect class="crop-dash" x="350" y="45" width="100" height="95" rx="1"/>
+        <text style="font:600 10px var(--ui);fill:var(--text2)" x="400" y="90" text-anchor="middle">Section A</text>
+
+        <rect class="vw" x="480" y="47" width="110" height="100" rx="3"/>
+        <rect class="crop-dash" x="488" y="55" width="94" height="82" rx="1"/>
+        <text style="font:600 10px var(--ui);fill:var(--text2)" x="535" y="97" text-anchor="middle">Section B</text>
+
+        <!-- Crop bottom line -->
+        <line x1="335" x2="600" y1="140" y2="140" stroke="var(--crop)" stroke-width="1.5" stroke-dasharray="6 3"/>
+        <text class="crop-label" x="490" y="155">crop bottoms aligned</text>
+
+        <!-- Legend -->
+        <rect x="20" y="195" width="20" height="2" fill="var(--blue)" opacity="0.5"/>
+        <text style="font:11px var(--ui);fill:var(--text2)" x="46" y="199">Viewport box</text>
+        <rect x="150" y="192" width="20" height="10" fill="none" stroke="var(--crop)" stroke-width="1" stroke-dasharray="3 2"/>
+        <text style="font:11px var(--ui);fill:var(--text2)" x="176" y="199">Crop region</text>
+        <line x1="300" x2="320" y1="197" y2="197" stroke="var(--crop)" stroke-width="1.5" stroke-dasharray="6 3"/>
+        <text style="font:11px var(--ui);fill:var(--text2)" x="326" y="199">Alignment line</text>
+      </svg>
     </div>
   </section>
 
@@ -289,126 +407,36 @@ ul{margin:0;padding-left:18px;line-height:1.6;max-width:78ch}
       <div class="head"><i></i> Rearrange ▾</div>
       <div class="hl"><i></i> Rearrange V032 <span class="tag">NEW</span></div>
       <div><i></i> Rearrange V031</div>
-      <div><i></i> Rearrange V030</div>
-      <div><i></i> Rearrange V029</div>
-      <div><i></i> Rearrange V028</div>
+      <div class="gone"><i></i> Rearrange V030 <span style="font-size:10px;color:var(--err);margin-left:4px">REMOVED</span></div>
+      <div class="gone"><i></i> Rearrange V029 <span style="font-size:10px;color:var(--err);margin-left:4px">REMOVED</span></div>
+      <div class="gone"><i></i> Rearrange V028 <span style="font-size:10px;color:var(--err);margin-left:4px">REMOVED</span></div>
     </div>
-    <p class="muted" style="margin-top:6px">Tooltip: "V031 plus a Titles tab: pack views with their titles, one title position under every view, title lines as wide as their views, and titles lined up per row."</p>
+    <p class="muted" style="margin-top:6px">Only V031 and V032 remain. V028, V029 and V030 are removed from the ribbon, ToolCatalog, and the .csproj.</p>
   </section>
 </div>
 
 <script>
 (function(){
-  var W=611,H=414,G=20, NS='http://www.w3.org/2000/svg';
-  var V={s1:['Section 1','Section',150,100],s2:['Section 2','Section',120,90],s3:['Section 3','Section',130,95],
-         d1:['Parapet Detail','Detail',160,110],d2:['Sill Detail','Detail',150,80],d3:['Head Detail','Detail',120,100],
-         l1:['Wall Types Legend','Legend',110,80]};
-  var groups=[{n:'Sections',ids:['s1','s2','s3'],r:'NewRow',open:true},{n:'Detail Views',ids:['d1','d3','d2'],r:'NewRow',open:true},{n:'Legends',ids:['l1'],r:'BottomRight',open:true}];
-  var mode='keep', grouped=true, drag=null;
-  var RULES=[['NewRow','New row'],['Continue','Continue'],['LeftStrip','Left strip'],['RightStrip','Right strip'],['TopLeft','Top left'],['TopRight','Top right'],['BottomLeft','Bottom left'],['BottomRight','Bottom right']];
-  function el(t,c,txt){var e=document.createElement(t); if(c)e.className=c; if(txt!=null)e.textContent=txt; return e;}
+  // Tab switching
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){
+    t.addEventListener('click',function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.setAttribute('aria-selected',x===t);});
+      Array.prototype.forEach.call(document.querySelectorAll('.pane'),function(p){p.hidden=p.dataset.pane!==t.dataset.tab;});
+    });
+  });
 
-  // Simplified packer: rows (in order, or tallest first for Best fit) inside a box {x,y,w,h}.
-  function rows(ids,box,keep){
-    var list=keep?ids.slice():ids.slice().sort(function(a,b){return V[b][3]-V[a][3];});
-    var out=[],x=0,y=0,rh=0;
-    list.forEach(function(id){var w=V[id][2],h=V[id][3];
-      if(x>0&&x+w>box.w){y+=rh+G;x=0;rh=0;}
-      out.push({id:id,x:box.x+x,y:box.y+y,w:w,h:h}); x+=w+G; rh=Math.max(rh,h);});
-    return out;
-  }
-  function ext(p){return {x0:Math.min.apply(0,p.map(function(q){return q.x;})),x1:Math.max.apply(0,p.map(function(q){return q.x+q.w;})),
-                          y0:Math.min.apply(0,p.map(function(q){return q.y;})),y1:Math.max.apply(0,p.map(function(q){return q.y+q.h;}))};}
-  function layout(){
-    var keep=mode==='keep', main={x:0,y:0,w:W,h:H}, res=[], flow=[], notes=[];
-    var gs=grouped?groups:[{n:'All views',ids:[].concat.apply([],groups.map(function(g){return g.ids;})),r:'NewRow'}];
-    gs.filter(function(g){return /Strip/.test(g.r);}).forEach(function(g){
-      var w=Math.max.apply(0,g.ids.map(function(i){return V[i][2];})), right=g.r==='RightStrip';
-      var box={x:right?main.x+main.w-w:main.x,y:main.y,w:w,h:main.h};
-      res=res.concat(rows(g.ids,box,true)); main=right?{x:main.x,y:main.y,w:main.w-w-G,h:main.h}:{x:main.x+w+G,y:main.y,w:main.w-w-G,h:main.h};
-      notes.push(g.n+': '+(right?'right':'left')+' strip');});
-    gs.filter(function(g){return /^(Top|Bottom)(Left|Right)$/.test(g.r);}).forEach(function(g){
-      var w=Math.max.apply(0,g.ids.map(function(i){return V[i][2];})), p=rows(g.ids,{x:0,y:0,w:w,h:main.h},true), e=ext(p), bw=e.x1-e.x0, bh=e.y1-e.y0;
-      var top=/^Top/.test(g.r), right=/Right$/.test(g.r), bx=right?main.x+main.w-bw:main.x, by=top?main.y:main.y+main.h-bh;
-      p.forEach(function(q){q.x+=bx;q.y+=by;}); res=res.concat(p);
-      var band=top?{x:main.x,y:by+bh+G,w:main.w,h:main.h-bh-G}:{x:main.x,y:main.y,w:main.w,h:main.h-bh-G};
-      var col=right?{x:main.x,y:main.y,w:main.w-bw-G,h:main.h}:{x:bx+bw+G,y:main.y,w:main.w-bw-G,h:main.h};
-      main=col.w*col.h>band.w*band.h?col:band; notes.push(g.n+': pinned '+g.r.replace(/([a-z])([A-Z])/,'$1 $2').toLowerCase());});
-    var fs=gs.filter(function(g){return g.r==='NewRow'||g.r==='Continue';}), merged=[];
-    fs.forEach(function(g){ if(keep&&g.r==='Continue'&&merged.length) merged[merged.length-1]={n:merged[merged.length-1].n,ids:merged[merged.length-1].ids.concat(g.ids),r:'NewRow'}; else merged.push({n:g.n,ids:g.ids,r:g.r}); });
-    var cy=main.y, band=null;
-    merged.forEach(function(g){
-      var p=null;
-      if(g.r==='Continue'&&band){var side={x:band.right+G,y:band.top,w:main.x+main.w-band.right-G,h:main.y+main.h-band.top};
-        if(side.w>0){var t=rows(g.ids,side,keep),e=ext(t); if(e.x1<=side.x+side.w+0.1&&e.y1<=main.y+main.h+0.1){p=t;band.right=e.x1;} else notes.push(g.n+': no room beside the group before it — started a new row.');}}
-      if(!p){p=rows(g.ids,{x:main.x,y:cy,w:main.w,h:main.y+main.h-cy},keep); band={top:cy,right:ext(p).x1};}
-      flow=flow.concat(p); cy=Math.max(cy,ext(p).y1+G);});
-    return {res:res,flow:flow,notes:notes};
-  }
-  function draw(){
-    var L=layout(), g=document.getElementById('views'); g.textContent='';
-    var fit=0,ov=0;
-    L.res.map(function(q){q.r=1;return q;}).concat(L.flow).forEach(function(q){
-      var over=q.x<-0.1||q.y<-0.1||q.x+q.w>W+0.1||q.y+q.h>H+0.1; over?ov++:fit++;
-      var r=document.createElementNS(NS,'rect'); r.setAttribute('class','vw'+(over?' of':q.r?' res':''));
-      r.setAttribute('x',30+q.x); r.setAttribute('y',30+q.y); r.setAttribute('width',q.w); r.setAttribute('height',q.h); r.setAttribute('rx',3);
-      var t=document.createElementNS(NS,'text'); t.setAttribute('class','vl'); t.setAttribute('x',30+q.x+q.w/2); t.setAttribute('y',30+q.y+q.h/2); t.textContent=V[q.id][0];
-      g.appendChild(r); g.appendChild(t);
-      if(!over){ var ty=30+q.y+q.h+3;
-        var ln=document.createElementNS(NS,'line'); ln.setAttribute('class','tln'); ln.setAttribute('x1',30+q.x); ln.setAttribute('x2',30+q.x+q.w); ln.setAttribute("y1",ty+12); ln.setAttribute("y2",ty+12);
-        var tt=document.createElementNS(NS,'text'); tt.setAttribute('class','ttl'); tt.setAttribute('x',30+q.x+2); tt.setAttribute("y",ty+9); tt.textContent=V[q.id][0].toUpperCase();
-        g.appendChild(ln); g.appendChild(tt);} });
-    document.getElementById('nfit').textContent=fit; document.getElementById('nov').textContent=ov;
-    var n=document.getElementById('note'); n.textContent=L.notes.join(' · '); n.hidden=!L.notes.length;
-  }
-  function move(arr,a,b){var i=arr.indexOf(a),j=arr.indexOf(b); if(i<0||j<0||i===j)return false; arr.splice(i,1); arr.splice(j,0,a); return true;}
-  function dnd(node,kind,item,onDrop){
-    node.addEventListener('dragover',function(e){ if(drag&&drag.k===kind&&drag.g===(item.g||drag.g)){e.preventDefault(); node.classList.add('drop');}});
-    node.addEventListener('dragleave',function(){node.classList.remove('drop');});
-    node.addEventListener('drop',function(e){e.preventDefault(); e.stopPropagation(); node.classList.remove('drop'); if(drag&&drag.k===kind) onDrop(drag);});
-  }
-  function handle(kind,payload){var h=el('span','h','⠿'); h.draggable=true; h.title='Drag to reorder';
-    h.addEventListener('dragstart',function(e){drag=Object.assign({k:kind},payload); e.dataTransfer.effectAllowed='move'; try{e.dataTransfer.setData('text/plain',kind);}catch(x){}});
-    h.addEventListener('dragend',function(){drag=null;}); return h;}
-  function render(){
-    var box=document.getElementById('groups'); box.textContent='';
-    var shown=grouped?groups:[{n:'All views',ids:[].concat.apply([],groups.map(function(g){return g.ids;})),r:'NewRow',open:true,all:true}];
-    shown.forEach(function(g,gi){
-      var card=el('div','og'), head=el('div','ogh');
-      if(grouped){ head.appendChild(handle('g',{src:g})); dnd(card,'g',{},function(d){ if(move(groups,d.src,g)){render();draw();} }); } else head.appendChild(el('span'));
-      var tg=el('button','tg',g.open?'▾':'▸'); tg.setAttribute('aria-label','Show or hide the views'); tg.onclick=function(){g.open=!g.open;render();}; head.appendChild(tg);
-      var nm=el('span'); nm.appendChild(el('span','muted',(gi+1)+'. ')); nm.appendChild(el('b',null,g.n)); nm.appendChild(el('span','muted',' ('+g.ids.length+')')); head.appendChild(nm);
-      if(grouped){ var s=el('select'); s.setAttribute('aria-label','Placement of '+g.n);
-        RULES.forEach(function(r){var o=el('option',null,r[1]); o.value=r[0]; if(r[0]===g.r)o.selected=true; s.appendChild(o);});
-        s.onchange=function(){g.r=s.value; draw();}; head.appendChild(s);
-        var ab=el('span'); [['▲',-1],['▼',1]].forEach(function(a){var b=el('button','ar',a[0]); b.setAttribute('aria-label',(a[1]<0?'Move up ':'Move down ')+g.n);
-          b.onclick=function(){var j=gi+a[1]; if(j>=0&&j<groups.length&&move(groups,g,groups[j])){render();draw();}}; ab.appendChild(b);}); head.appendChild(ab);
-      } else { head.appendChild(el('span')); head.appendChild(el('span')); }
-      card.appendChild(head);
-      if(g.open) g.ids.forEach(function(id,vi){
-        var row=el('div','ov'); var owner=g.all?null:g;
-        row.appendChild(handle('v',{id:id,g:owner}));
-        dnd(row,'v',{g:owner},function(d){ var list=g.all?null:g.ids;
-          if(g.all){ // ungrouped: move across the flattened order, keeping groups' internal lists in step
-            var src=groups.filter(function(x){return x.ids.indexOf(d.id)>=0;})[0], dst=groups.filter(function(x){return x.ids.indexOf(id)>=0;})[0];
-            if(src===dst&&move(src.ids,d.id,id)){render();draw();} return; }
-          if(d.g===g&&move(list,d.id,id)){render();draw();} });
-        row.appendChild(el('span',null,V[id][0]));
-        var ab=el('span'); [['▲',-1],['▼',1]].forEach(function(a){var b=el('button','ar',a[0]); b.setAttribute('aria-label',(a[1]<0?'Move up ':'Move down ')+V[id][0]);
-          b.onclick=function(){var src=groups.filter(function(x){return x.ids.indexOf(id)>=0;})[0], k=src.ids.indexOf(id)+a[1]; if(k>=0&&k<src.ids.length&&move(src.ids,id,src.ids[k])){render();draw();}}; ab.appendChild(b);});
-        row.appendChild(ab); card.appendChild(row);});
-      box.appendChild(card);});
-    var left=document.getElementById('left'); left.textContent='';
-    Object.keys(V).forEach(function(id){var r=el('div','vi'); r.appendChild(el('span','cb')); var d=el('div',null,V[id][0]); d.appendChild(el('small',null,V[id][1]+' · '+V[id][2]+' × '+V[id][3]+' mm')); r.appendChild(d); r.appendChild(el('span','pill','Fits')); left.appendChild(r);});
-    var off=el('div','vi off'); off.appendChild(el('span','cb off')); var d=el('div',null,'Old Key Plan'); d.appendChild(el('small',null,'Floor Plan · 90 × 60 mm')); off.appendChild(d); off.appendChild(el('span','pill rm','Remove')); left.appendChild(off);
-  }
-  document.getElementById('mode').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b)return; mode=b.dataset.m;
-    Array.prototype.forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b);}); draw();});
-  document.getElementById('grp').addEventListener('change',function(){grouped=this.checked; render(); draw();});
-  document.getElementById('reset').addEventListener('click',function(){groups[0].ids=['s1','s2','s3']; groups[1].ids=['d1','d2','d3']; render(); draw();});
-  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){ t.addEventListener('click',function(){
-    Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.setAttribute('aria-selected',x===t);});
-    Array.prototype.forEach.call(document.querySelectorAll('.pane'),function(p){p.hidden=p.dataset.pane!==t.dataset.tab;});});});
-  render(); draw();
+  // Left panel: views list
+  var V={s1:['Section 1','Section',150,120],s2:['Section 2','Section',130,90],s3:['Section 3','Section',140,105],
+         d1:['Parapet Detail','Detail',160,110],d2:['Sill Detail','Detail',150,95],d3:['Head Detail','Detail',130,90],
+         l1:['Wall Types Legend','Legend',110,80]};
+  var left=document.getElementById('left');
+  Object.keys(V).forEach(function(id){
+    var r=document.createElement('div'); r.className='vi';
+    r.innerHTML='<span class="cb"></span><div>'+V[id][0]+'<small>'+V[id][1]+' · '+V[id][2]+' × '+V[id][3]+' mm</small></div><span class="pill">Fits</span>';
+    left.appendChild(r);
+  });
+  var off=document.createElement('div'); off.className='vi off';
+  off.innerHTML='<span class="cb off"></span><div>Old Key Plan<small>Floor Plan · 90 × 60 mm</small></div><span class="pill rm">Remove</span>';
+  left.appendChild(off);
 })();
 </script>
