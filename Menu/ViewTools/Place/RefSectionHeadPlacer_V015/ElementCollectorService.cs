@@ -384,7 +384,9 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.Core.Services
 
         private static string ClassifyOpening(Opening opening)
         {
-            if (opening is ShaftOpening) return "Shaft Opening";
+            if (opening.Category != null
+                && (BuiltInCategory)opening.Category.Id.Value == BuiltInCategory.OST_ShaftOpening)
+                return "Shaft Opening";
             if (opening.IsRectBoundary) return "Vertical Opening";
             return "Floor Opening";
         }
@@ -405,7 +407,7 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.Core.Services
             return bbox != null && IsCircularBBox(bbox);
         }
 
-        private static bool IsCircularBBox(BoundingBox bbox)
+        private static bool IsCircularBBox(BoundingBoxXYZ bbox)
         {
             var w = bbox.Max.X - bbox.Min.X;
             var d = bbox.Max.Y - bbox.Min.Y;
@@ -414,7 +416,7 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.Core.Services
             return ratio > 0.9 && ratio < 1.1;
         }
 
-        private static bool BBoxOverlapsXY(BoundingBox a, BoundingBox b) =>
+        private static bool BBoxOverlapsXY(BoundingBoxXYZ a, BoundingBoxXYZ b) =>
             a.Min.X <= b.Max.X && a.Max.X >= b.Min.X &&
             a.Min.Y <= b.Max.Y && a.Max.Y >= b.Min.Y;
 
