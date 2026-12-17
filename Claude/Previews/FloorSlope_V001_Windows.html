@@ -1,10 +1,13 @@
 <title>Floor Slope Windows</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- UI preview (CLAUDE.md "UI previews") for every tool on the Floor Slope panel, plugin 6.33.0:
-       Floor Slope By Drain V001 (1.0.0), Floor Slope By Point V001 (1.0.0),
-       Floor Slope By Point (Ridge) V001 (1.0.0, new in 6.33.0),
-       Floor Slope By Point (Multi Copies) V001 (1.0.0, new in 6.33.0),
+       Floor Slope By Drain V001 (1.1.1), Floor Slope By Point V001 (1.1.1),
+       Floor Slope By Point (Ridge) V001 (1.1.1, new in 6.33.0),
+       Floor Slope By Point (Multi Copies) V001 (1.1.1, new in 6.33.0),
        Floor Points & Slope V001 (1.0.0, new in 6.33.0).
+     1.1.1 (plugin 8.11.0): faster path checks on the four Floor Slope tools, no visible change.
+     See Claude/Previews/SlopeTools_PathPerformance.html. The page had been left showing 1.0.0 after
+     the 1.1.0 bump; the four windows now show 1.1.1.
      Shows the panel (By Point is now a pulldown), the "no Variable layer" dialog and every window
      with sample data.
      Real windows: Menu/FloorTools/FloorSlope/ByDrains/FloorSlopeByDrain_V001/UI/Views/FloorSlopeByDrainWindow.xaml
@@ -214,7 +217,7 @@ All values are sample data, not a real project. On a narrow screen, scroll each 
     </div>
   </div>
   <div class="tooltip">
-    <b>Floor Slope By Point (Ridge) — v1.0.0 (build V001)</b>
+    <b>Floor Slope By Point (Ridge) — v1.1.1 (build V001)</b>
     Pick a floor, then click the drain points on it. Groups the drains, lifts the ridge points between the groups so every
     point drains at the given slope, then slopes the floor. Asks before sloping a floor whose type has no Variable layer.
   </div>
@@ -249,7 +252,7 @@ floor out of the run. In By Point, Ridge and Multi Copies the second choice read
 <h2>3 · Floor Slope By Drain V001: two floors picked, ready to run</h2>
 <div class="frame">
 <div class="win">
-  <div class="titlebar"><span>Floor Slope By Drain — v1.0.0</span><span class="wc">—□✕</span></div>
+  <div class="titlebar"><span>Floor Slope By Drain — v1.1.1</span><span class="wc">—□✕</span></div>
   <div class="header">
     <div><div class="t">Floor Slope By Drain</div><div class="s">Revit 2026 · slopes each floor towards its selected drains (openings and drain families)</div></div>
     <div class="badges"><span class="hb state">Ready</span><span class="hb">2 floors</span><span class="hb">Level 1 – Plan</span></div>
@@ -329,7 +332,7 @@ floor out of the run. In By Point, Ridge and Multi Copies the second choice read
 <h2>4 · Floor Slope By Point V001: one floor, three drain points picked</h2>
 <div class="frame">
 <div class="win">
-  <div class="titlebar"><span>Floor Slope By Point — v1.0.0</span><span class="wc">—□✕</span></div>
+  <div class="titlebar"><span>Floor Slope By Point — v1.1.1</span><span class="wc">—□✕</span></div>
   <div class="header">
     <div><div class="t">Floor Slope By Point</div><div class="s">Floor · Generic 200mm - Variable (Id 412355) · Level 1 · +0 mm</div></div>
     <div class="badges"><span class="hb state">Ready</span><span class="hb">Level 1 – Plan</span></div>
@@ -393,10 +396,10 @@ floor out of the run. In By Point, Ridge and Multi Copies the second choice read
 <h2>5 · Floor Slope By Point (Ridge) V001: two drain groups, after a run <span class="tagnew">NEW</span></h2>
 <div class="frame">
 <div class="win">
-  <div class="titlebar"><span>Floor Slope By Point (Ridge) — v1.0.0</span><span class="wc">—□✕</span></div>
+  <div class="titlebar"><span>Floor Slope By Point (Ridge) — v1.1.1</span><span class="wc">—□✕</span></div>
   <div class="header">
     <div><div class="t">Floor Slope By Point (Ridge)</div><div class="s">Revit 2026 · floor shape points + ridge points</div></div>
-    <div class="badges"><span class="hb state">Completed</span><span class="hb">v1.0.0</span></div>
+    <div class="badges"><span class="hb state">Completed</span><span class="hb">v1.1.1</span></div>
   </div>
   <div class="metrics">
     <div class="tile"><div class="ml">LONGEST PATH</div><div class="mn">9.84</div><div class="mh">Meters</div></div>
@@ -441,10 +444,10 @@ floor out of the run. In By Point, Ridge and Multi Copies the second choice read
 <p class="note">Each ticked row copies the floor in place, slopes the copy and puts it on its own workset. Needs a workshared model.</p>
 <div class="frame">
 <div class="win">
-  <div class="titlebar"><span>Floor Slope By Point (Multi Copies) — v1.0.0</span><span class="wc">—□✕</span></div>
+  <div class="titlebar"><span>Floor Slope By Point (Multi Copies) — v1.1.1</span><span class="wc">—□✕</span></div>
   <div class="header">
     <div><div class="t">Floor Slope By Point (Multi Copies)</div><div class="s">Revit 2026 · one sloped floor copy per slope</div></div>
-    <div class="badges"><span class="hb state">Ready</span><span class="hb">v1.0.0</span></div>
+    <div class="badges"><span class="hb state">Ready</span><span class="hb">v1.1.1</span></div>
   </div>
   <div class="metrics">
     <div class="tile"><div class="ml n">SELECTED FLOOR</div><div class="mn" style="font-size:13px;margin-top:6px">Floors (Id 412355)</div><div class="mh">Source</div></div>

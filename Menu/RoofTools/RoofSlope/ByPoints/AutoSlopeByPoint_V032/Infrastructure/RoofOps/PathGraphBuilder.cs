@@ -23,6 +23,7 @@ using System.Threading;
 using Autodesk.Revit.DB;
 using Revit26_Plugin_Revised.AutoSlopeByPoint.V032.Core.Models;
 using Revit26_Plugin_Revised.AutoSlopeByPoint.V032.Core.Services;
+using Revit26_Plugin_Revised.Shared.Services;
 
 namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V032.Infrastructure.RoofOps
 {
@@ -32,6 +33,12 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V032.Infrastructure.RoofOps
 
         private readonly IReadOnlyList<XYZ> _positions;
         private readonly Face _topFace;
+
+        // Plugin 8.11.0 (performance): the top face's plan outline, read once on first use. A path
+        // sample it puts clearly off the slab is rejected without calling Revit — see
+        // Shared/Services/PlanOutline.cs for why that cannot change which links are accepted.
+        private PlanOutline _planOutline;
+        private bool _planOutlineRead;
         private readonly double _maxEdgeFt;
         private readonly List<Arc> _arcs;
         private readonly double _curveTolFt;
@@ -220,6 +227,14 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V032.Infrastructure.RoofOps
 
         private bool PointOnTopFace(XYZ p)
         {
+            if (!_planOutlineRead)
+            {
+                _planOutline = PlanOutlineReader.FromFace(_topFace);
+                _planOutlineRead = true;
+            }
+            if (_planOutline != null
+                && _planOutline.IsOutsideByMoreThan(p.X, p.Y, PlanOutline.SafeRejectMarginFt))
+                return false;
             double tol = AutoSlopeConstants.FaceProjectionToleranceFt;
             IntersectionResult proj = _topFace.Project(p)
                 ?? _topFace.Project(p + XYZ.BasisZ * tol)

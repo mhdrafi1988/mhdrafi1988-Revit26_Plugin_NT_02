@@ -9,6 +9,34 @@ versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 Each release lists every tool whose version changed, under the plugin version.
 
+## [8.11.0] — 2026-12-17
+
+### Changed
+- **Every slope tool — faster path checks.** 8.10.0 made Auto Slope By Point V034 faster; the same fix is now in
+  all fourteen roof and floor slope tools, which all build their path graph the same way. A candidate link
+  between two shape points was tested by sampling points along it and asking Revit, for each sample, to project
+  it onto the slab's top face and say whether it landed inside — millions of geometry calls on a slab with a few
+  hundred shape points.
+  - The top face is read once into a plan outline — its outer boundary and every opening, as plain line
+    segments — now shared by every tool in `Shared/Services/PlanOutline.cs` (maths, Revit-free and unit-tested)
+    and `Shared/Services/PlanOutlineReader.cs` (the face reading). A sample the outline puts off the slab by
+    more than 26 mm (25 mm plus the 1 mm projection tolerance all these tools use) is rejected by arithmetic
+    alone. Within that margin Revit's surface test still decides, so **which links a run accepts does not
+    change**: same graph, same paths, same elevations.
+  - Versions: **Auto Slope By Point** 30.0.2 (V030), 32.4.1 (V032), 33.1.1 (V033), 34.2.1 (V034);
+    **Auto Slope By Point (Ridge)** 3.2.1; **Auto Slope By Point (Multi Copies)** 30.2.1;
+    **Auto Slope By Drain** 7.4.1; **Auto Slope By Drain (Multi-Roof)** 12.0.2 (V012), 13.3.1 (V013);
+    **Floor Slope By Drain** 1.1.1; **Floor Slope By Point** 1.1.1; **Floor Slope By Point (Ridge)** 1.1.1;
+    **Floor Slope By Point (Multi Copies)** 1.1.1.
+  - **Auto Slope By Drain (Multi-Roof) V011** got the same fix but has no `ToolCatalog` entry to bump — it is on
+    the ribbon and its window shows only "V011". Pre-existing; left as it is.
+  - **Auto Slope By Point 34.2.1** only moves its own copy of the outline into `Shared`, so all fourteen tools
+    share one. Its *Fast path checks* option (new in 34.2.0, still off by default) is unchanged.
+
+  *User note:* nothing to do, and nothing new to decide. Runs on every slope tool finish sooner and give the
+  same result. The path graph log line reports the build time, so a before / after comparison on one of your own
+  roofs is a single run on each plugin version; the point and link counts in that line must match.
+
 ## [8.10.0] — 2026-12-17
 
 ### Changed

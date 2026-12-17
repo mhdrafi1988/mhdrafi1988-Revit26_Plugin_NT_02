@@ -1,34 +1,49 @@
 // =======================================================
-// File: PlanPolygon.cs
-// Namespace: Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Services
-// New in V034.2.0 (performance). The plan (XY) outline of the roof's top
-// face — outer boundary plus every opening — as plain segments, so a
-// "is this point on the roof?" question can be answered with arithmetic
+// File: PlanOutline.cs
+// Namespace: Revit26_Plugin_Revised.Shared.Services
+// New in plugin 8.11.0. The plan (XY) outline of a slab's top face — its
+// outer boundary and every opening — as plain line segments, so the
+// question "is this point on the slab?" can be answered with arithmetic
 // instead of Face.Project / Face.IsInside.
 //
-// Why: PathGraphBuilder tested every candidate link by sampling points
-// along it (one every 76.2 mm by default) and asking the Revit API about
-// each sample. On a roof with a few hundred shape points that is millions
-// of interop calls and the run takes minutes. The same question answered
-// here costs a few floating-point comparisons.
+// Why it exists: every slope tool builds a path graph by testing each
+// candidate link between two shape points, and each test samples points
+// along the link and asks Revit about every sample. On a roof or floor
+// with a few hundred shape points that is millions of interop calls and
+// the graph alone takes minutes. A sample this outline puts clearly off
+// the slab is rejected here, without Revit.
 //
-// This type is pure geometry and holds no Revit objects (Core stays free
-// of the Revit API — ARCHITECTURE.md §3); Infrastructure tessellates the
-// face's curve loops and hands the rings over.
+// Safety: the outline only ever answers "clearly off the slab", never
+// "on it". Within SafeRejectMarginFt of an edge the caller still asks
+// Revit, so tessellation error (arcs become chords, slightly inside the
+// true edge) and the nearest-point projection used on sloped or curved
+// faces never settle a link on their own. The links a run accepts are
+// therefore unchanged.
+//
+// PlanOutline holds no Revit types at all, so it is unit-testable without
+// Revit; PlanOutlineReader does the face reading.
 // =======================================================
 
 using System;
 using System.Collections.Generic;
-using Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Models;
 
-namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Services
+namespace Revit26_Plugin_Revised.Shared.Services
 {
     /// <summary>
-    /// The roof top face's outline in plan: the outer ring and one ring per opening.
-    /// Containment uses even-odd ray casting, so a point inside an opening counts as off the roof.
+    /// A slab top face's outline in plan: the outer ring and one ring per opening, in feet.
+    /// Containment uses even-odd ray casting, so a point inside an opening counts as off the slab.
     /// </summary>
-    public sealed class PlanPolygon
+    public sealed class PlanOutline
     {
+        /// <summary>
+        /// How far outside the outline a point must be before <see cref="IsOutsideByMoreThan"/> may reject it
+        /// without asking Revit: 25 mm, plus the 1 mm vertical projection tolerance the slope tools use.
+        /// </summary>
+        public const double SafeRejectMarginMm = 25.0 + 1.0;
+
+        /// <summary><see cref="SafeRejectMarginMm"/> in feet (Revit's internal unit). A foot is 304.8 mm exactly.</summary>
+        public const double SafeRejectMarginFt = SafeRejectMarginMm / 304.8;
+
         private readonly struct Seg
         {
             public readonly double X1, Y1, X2, Y2, MinX, MaxX, MinY, MaxY;
@@ -43,31 +58,27 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Services
         private readonly List<Seg> _segments = new List<Seg>();
         private readonly double _minX, _maxX, _minY, _maxY;
 
-        /// <summary>Number of outline segments; 0 means the outline could not be read and the polygon is unusable.</summary>
+        /// <summary>Number of outline segments; 0 means nothing could be read.</summary>
         public int SegmentCount => _segments.Count;
 
         /// <summary>True when the outline was read and containment questions can be answered.</summary>
         public bool IsUsable => _segments.Count >= 3;
 
-        /// <summary>
-        /// Builds the plan outline from closed rings, each already tessellated to points in feet.
-        /// Rings with fewer than three points are ignored.
-        /// </summary>
-        /// <param name="rings">Outer ring first is not required; every ring is treated the same.</param>
-        public PlanPolygon(IEnumerable<IReadOnlyList<Point3>> rings)
+        /// <summary>Builds the outline from closed rings of plan points (feet). Rings with fewer than three points are ignored.</summary>
+        public PlanOutline(IEnumerable<IReadOnlyList<(double X, double Y)>> rings)
         {
             double minX = double.MaxValue, maxX = double.MinValue;
             double minY = double.MaxValue, maxY = double.MinValue;
 
             if (rings != null)
             {
-                foreach (IReadOnlyList<Point3> ring in rings)
+                foreach (IReadOnlyList<(double X, double Y)> ring in rings)
                 {
                     if (ring == null || ring.Count < 3) continue;
                     for (int k = 0; k < ring.Count; k++)
                     {
-                        Point3 a = ring[k];
-                        Point3 b = ring[(k + 1) % ring.Count];
+                        var a = ring[k];
+                        var b = ring[(k + 1) % ring.Count];
                         if (Math.Abs(a.X - b.X) < 1e-12 && Math.Abs(a.Y - b.Y) < 1e-12) continue;
                         _segments.Add(new Seg(a.X, a.Y, b.X, b.Y));
 
@@ -79,12 +90,7 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Services
                 }
             }
 
-            if (_segments.Count == 0)
-            {
-                _minX = _maxX = _minY = _maxY = 0;
-                return;
-            }
-
+            if (_segments.Count == 0) { _minX = _maxX = _minY = _maxY = 0; return; }
             _minX = minX; _maxX = maxX; _minY = minY; _maxY = maxY;
         }
 
@@ -98,18 +104,17 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Services
             for (int i = 0; i < _segments.Count; i++)
             {
                 Seg s = _segments[i];
-                if (s.MinY > y || s.MaxY <= y) continue;     // half-open in Y: each ring crossing counts once
-                double t = (y - s.Y1) / (s.Y2 - s.Y1);        // safe: MinY <= y < MaxY means Y1 != Y2
+                if (s.MinY > y || s.MaxY <= y) continue;   // half-open in Y: each ring crossing counts once
+                double t = (y - s.Y1) / (s.Y2 - s.Y1);      // safe: MinY <= y < MaxY means Y1 != Y2
                 if (s.X1 + t * (s.X2 - s.X1) > x) inside = !inside;
             }
             return inside;
         }
 
         /// <summary>
-        /// True when (x, y) is off the roof by more than <paramref name="margin"/> feet — i.e. outside the
-        /// outline (or inside an opening) and further than the margin from every outline segment.
-        /// Used as a conservative reject: within the margin the caller falls back to the Revit face test,
-        /// so tessellation error and sloped-face projection never decide a link on their own.
+        /// True when (x, y) is off the slab by more than <paramref name="margin"/> feet — outside the outline
+        /// (or inside an opening) and further than the margin from every outline segment. False whenever the
+        /// outline cannot safely decide, so the caller falls back to the Revit face test. See the header.
         /// </summary>
         public bool IsOutsideByMoreThan(double x, double y, double margin)
         {
@@ -126,7 +131,7 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Services
                 Seg s = _segments[i];
                 if (s.MinX - margin > x || s.MaxX + margin < x) continue;
                 if (s.MinY - margin > y || s.MaxY + margin < y) continue;
-                if (DistanceSquaredToSegment(x, y, s) <= m2) return false; // close to the edge: not a safe reject
+                if (DistanceSquaredToSegment(x, y, s) <= m2) return false; // close to an edge: not a safe reject
             }
             return true;
         }

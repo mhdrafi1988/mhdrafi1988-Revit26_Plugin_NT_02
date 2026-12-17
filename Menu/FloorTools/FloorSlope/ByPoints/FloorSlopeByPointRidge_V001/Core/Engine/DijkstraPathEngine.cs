@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
+using Revit26_Plugin_Revised.Shared.Services;
 
 namespace Revit26_Plugin_Revised.FloorSlopeByPointRidge.V001.Core.Engine
 {
@@ -12,6 +13,12 @@ namespace Revit26_Plugin_Revised.FloorSlopeByPointRidge.V001.Core.Engine
         private readonly Dictionary<int, List<int>> _adj = new();
         private readonly Dictionary<(int, int), double> _edgeWeight = new();
         private readonly Face _topFace;
+
+        // Plugin 8.11.0 (performance): the top face's plan outline, read once on first use. A path
+        // sample it puts clearly off the slab is rejected without calling Revit — see
+        // Shared/Services/PlanOutline.cs for why that cannot change which links are accepted.
+        private PlanOutline _planOutline;
+        private bool _planOutlineRead;
         private readonly double _edgeThresholdFt;
         private readonly List<Arc> _arcs;
         private readonly double _curveTolFt;
@@ -267,6 +274,15 @@ namespace Revit26_Plugin_Revised.FloorSlopeByPointRidge.V001.Core.Engine
 
         private bool PointOnTopFace(XYZ p)
         {
+            if (!_planOutlineRead)
+            {
+                _planOutline = PlanOutlineReader.FromFace(_topFace);
+                _planOutlineRead = true;
+            }
+            if (_planOutline != null
+                && _planOutline.IsOutsideByMoreThan(p.X, p.Y, PlanOutline.SafeRejectMarginFt))
+                return false;
+
             IntersectionResult proj = _topFace.Project(p);
             if (proj == null)
             {

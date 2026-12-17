@@ -1,39 +1,41 @@
 // =======================================================
-// File: PlanPolygonTests.cs
-// Unit tests for PlanPolygon (Auto Slope By Point 34.2.0): the plan outline that answers the
+// File: PlanOutlineTests.cs
+// Unit tests for Shared/Services/PlanOutline.cs: the plan outline that answers the slope tools'
 // path checks without calling the Revit API. Covers containment, openings treated as off the
 // roof, and the conservative margin that decides when the Revit face test still has the say.
 // =======================================================
 
 using System.Collections.Generic;
-using Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Models;
-using Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Services;
+using Revit26_Plugin_Revised.Shared.Services;
 using Xunit;
 
-namespace AutoSlopeByPointV034.Tests
+namespace PlanOutline.Tests
 {
-    public class PlanPolygonTests
+    public class PlanOutlineTests
     {
         /// <summary>A 100 x 100 ft square, counter-clockwise.</summary>
-        private static List<Point3> Square(double x0, double y0, double size) => new List<Point3>
-        {
-            new Point3(x0, y0, 0),
-            new Point3(x0 + size, y0, 0),
-            new Point3(x0 + size, y0 + size, 0),
-            new Point3(x0, y0 + size, 0),
-        };
+        private static List<(double X, double Y)> Square(double x0, double y0, double size) =>
+            new List<(double X, double Y)>
+            {
+                (x0, y0),
+                (x0 + size, y0),
+                (x0 + size, y0 + size),
+                (x0, y0 + size),
+            };
 
-        private static PlanPolygon OneSquare() =>
-            new PlanPolygon(new List<IReadOnlyList<Point3>> { Square(0, 0, 100) });
+        private static Revit26_Plugin_Revised.Shared.Services.PlanOutline OneSquare() =>
+            new Revit26_Plugin_Revised.Shared.Services.PlanOutline(
+                new List<IReadOnlyList<(double X, double Y)>> { Square(0, 0, 100) });
 
         /// <summary>A 100 ft square with a 20 ft opening in the middle.</summary>
-        private static PlanPolygon SquareWithOpening() =>
-            new PlanPolygon(new List<IReadOnlyList<Point3>> { Square(0, 0, 100), Square(40, 40, 20) });
+        private static Revit26_Plugin_Revised.Shared.Services.PlanOutline SquareWithOpening() =>
+            new Revit26_Plugin_Revised.Shared.Services.PlanOutline(
+                new List<IReadOnlyList<(double X, double Y)>> { Square(0, 0, 100), Square(40, 40, 20) });
 
         [Fact]
         public void EmptyInput_IsNotUsable()
         {
-            var polygon = new PlanPolygon(null);
+            var polygon = new Revit26_Plugin_Revised.Shared.Services.PlanOutline(null);
             Assert.False(polygon.IsUsable);
             Assert.Equal(0, polygon.SegmentCount);
             // An unusable outline must never claim a point is off the roof: the caller falls back to Revit.
@@ -44,7 +46,7 @@ namespace AutoSlopeByPointV034.Tests
         [Fact]
         public void Square_ContainsInsideAndRejectsOutside()
         {
-            PlanPolygon polygon = OneSquare();
+            var polygon = OneSquare();
             Assert.True(polygon.IsUsable);
 
             Assert.True(polygon.Contains(50, 50));
@@ -60,7 +62,7 @@ namespace AutoSlopeByPointV034.Tests
         [Fact]
         public void Opening_CountsAsOffTheRoof()
         {
-            PlanPolygon polygon = SquareWithOpening();
+            var polygon = SquareWithOpening();
 
             Assert.True(polygon.Contains(10, 10));   // on the roof
             Assert.False(polygon.Contains(50, 50));  // inside the opening
@@ -70,7 +72,7 @@ namespace AutoSlopeByPointV034.Tests
         [Fact]
         public void Margin_KeepsTheFaceTestInChargeNearEveryEdge()
         {
-            PlanPolygon polygon = SquareWithOpening();
+            var polygon = SquareWithOpening();
             const double margin = 0.5;
 
             // Well away from the roof: a safe reject.
@@ -88,7 +90,7 @@ namespace AutoSlopeByPointV034.Tests
         [Fact]
         public void Margin_OfZero_StillRejectsOnlyPointsOffTheRoof()
         {
-            PlanPolygon polygon = OneSquare();
+            var polygon = OneSquare();
 
             Assert.True(polygon.IsOutsideByMoreThan(-5, 50, 0));
             Assert.False(polygon.IsOutsideByMoreThan(50, 50, 0));
@@ -98,16 +100,12 @@ namespace AutoSlopeByPointV034.Tests
         public void LShape_RejectsThePointInTheNotch()
         {
             // 100 x 100 with the top-right quarter cut away.
-            var ring = new List<Point3>
+            var ring = new List<(double X, double Y)>
             {
-                new Point3(0, 0, 0),
-                new Point3(100, 0, 0),
-                new Point3(100, 50, 0),
-                new Point3(50, 50, 0),
-                new Point3(50, 100, 0),
-                new Point3(0, 100, 0),
+                (0, 0), (100, 0), (100, 50), (50, 50), (50, 100), (0, 100),
             };
-            var polygon = new PlanPolygon(new List<IReadOnlyList<Point3>> { ring });
+            var polygon = new Revit26_Plugin_Revised.Shared.Services.PlanOutline(
+                new List<IReadOnlyList<(double X, double Y)>> { ring });
 
             Assert.True(polygon.Contains(25, 25));
             Assert.True(polygon.Contains(75, 25));

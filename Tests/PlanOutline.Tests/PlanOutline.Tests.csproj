@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Unit tests for Auto Slope By Point V034's Revit-free geometry: the plan outline used by the
-    path checks (34.2.0). The tool's files are linked, not copied.
-    Run:  dotnet test Tests/AutoSlopeByPointV034.Tests
+    Unit tests for Shared/Services/PlanOutline.cs — the plan outline the slope tools use to answer
+    their on-roof path checks without calling the Revit API (plugin 8.11.0). The file is linked,
+    not copied; PlanOutlineReader is not tested here because it needs a Revit Face.
+    Run:  dotnet test Tests/PlanOutline.Tests
   -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -12,13 +13,8 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <ToolDir>..\..\Menu\RoofTools\RoofSlope\ByPoints\AutoSlopeByPoint_V034\</ToolDir>
-  </PropertyGroup>
-
   <ItemGroup>
-    <Compile Include="$(ToolDir)Core\Models\Point3.cs" Link="Tool\Models\Point3.cs" />
-    <Compile Include="$(ToolDir)Core\Services\PlanPolygon.cs" Link="Tool\Services\PlanPolygon.cs" />
+    <Compile Include="..\..\Shared\Services\PlanOutline.cs" Link="Shared\PlanOutline.cs" />
   </ItemGroup>
 
   <ItemGroup>

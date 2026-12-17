@@ -16,7 +16,7 @@
 // is millions of interop calls on a roof with a few hundred shape points.
 // Two changes, both going through SampleOnRoof:
 //   - Always: a sample that the plan outline puts off the roof by more
-//     than PlanOutlineMarginMm is rejected by arithmetic alone. Inside
+//     than PlanOutline.SafeRejectMarginMm is rejected by arithmetic alone. Inside
 //     that margin the Revit face test still decides, so tessellation
 //     error and sloped-face projection never settle a link on their own
 //     and accepted links are unchanged.
@@ -34,6 +34,7 @@ using System.Threading;
 using Autodesk.Revit.DB;
 using Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Models;
 using Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Core.Services;
+using Revit26_Plugin_Revised.Shared.Services;
 
 namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Infrastructure.RoofOps
 {
@@ -51,7 +52,7 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Infrastructure.RoofOps
         private readonly bool _exactSegmentTest;
         private readonly bool _fastLinkTest;
         private readonly double _outlineMarginFt;
-        private readonly PlanPolygon _planOutline;
+        private readonly PlanOutline _planOutline;
         private readonly List<BoundarySegment> _boundary;
         private readonly Dictionary<int, List<VertexCurveInfo>> _curveMap;
         private readonly Action<double> _onProgress;
@@ -79,8 +80,8 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Infrastructure.RoofOps
             _projectionTolFt = projectionTolFt;
             _exactSegmentTest = exactSegmentTest;
             _fastLinkTest = fastLinkTest;
-            _outlineMarginFt = RevitConvert.MmToFt(AutoSlopeConstants.PlanOutlineMarginMm) + projectionTolFt;
-            _planOutline = ReadPlanOutline(topFace);
+            _outlineMarginFt = PlanOutline.SafeRejectMarginFt + projectionTolFt;
+            _planOutline = PlanOutlineReader.FromFace(topFace);
             _boundary = exactSegmentTest ? ReadBoundary(topFace) : null;
             _onProgress = onProgress;
             _cancel = cancel;
@@ -262,33 +263,6 @@ namespace Revit26_Plugin_Revised.AutoSlopeByPoint.V034.Infrastructure.RoofOps
                 if (_planOutline.IsOutsideByMoreThan(p.X, p.Y, _outlineMarginFt)) return false;
             }
             return PointOnTopFace(p);
-        }
-
-        /// <summary>The top face's outer boundary and opening edges as a plan polygon, or null when unreadable.</summary>
-        private static PlanPolygon ReadPlanOutline(Face face)
-        {
-            try
-            {
-                var rings = new List<IReadOnlyList<Point3>>();
-                foreach (CurveLoop loop in face.GetEdgesAsCurveLoops())
-                {
-                    var ring = new List<Point3>();
-                    foreach (Curve c in loop)
-                    {
-                        IList<XYZ> pts = c.Tessellate();
-                        // Tessellate repeats the previous curve's end point; skip it to keep the ring clean.
-                        for (int k = ring.Count == 0 ? 0 : 1; k < pts.Count; k++)
-                            ring.Add(pts[k].ToPoint3());
-                    }
-                    if (ring.Count >= 3) rings.Add(ring);
-                }
-                var polygon = new PlanPolygon(rings);
-                return polygon.IsUsable ? polygon : null;
-            }
-            catch
-            {
-                return null; // fall back to the Revit face test for every sample
-            }
         }
 
         // ── V034: exact segment test (opt-in) ───────────────────────────────

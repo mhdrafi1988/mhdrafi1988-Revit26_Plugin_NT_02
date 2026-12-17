@@ -1,6 +1,7 @@
 <title>Auto Slope By Point window</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- UI preview (CLAUDE.md "UI previews") for Auto Slope By Point V033, tool 33.1.0.
+<!-- UI preview (CLAUDE.md "UI previews") for Auto Slope By Point V033, tool 33.1.1.
+     33.1.1 (plugin 8.11.0): faster path checks, no visible change. See Claude/Previews/SlopeTools_PathPerformance.html.
      First preview of this tool: no code change, it shows the window as it is today
      (state: Completed, Circle markers and Ridge lines sections open, log closed).
      Real window: Menu/RoofTools/RoofSlope/ByPoints/AutoSlopeByPoint_V033/UI/Views/AutoSlopeByPointWindow.xaml
@@ -111,18 +112,19 @@ tr.top td{font-weight:600}
 </style>
 
 <div class="note">
-  <h1>Auto Slope By Point · v33.1.0</h1>
+  <h1>Auto Slope By Point · v33.1.1</h1>
+  <p style="max-width:70ch"><b>33.1.1:</b> A run is faster: the on-roof path checks now reject a sample from the slab's plan outline wherever that is safe, instead of asking Revit about every sample. Nothing on screen changes except the path-graph build time in the log.</p>
   <p><span class="sample">Sample data</span>Static mock-up of the tool window after a finished run, with the Circle markers and Ridge lines sections open.
   Open it in Revit from Roof Tools › By Point › By Point V033. Nothing in the tool changed; this is its first preview page.</p>
 </div>
 
 <div class="frame">
 <div class="win">
-  <div class="titlebar"><span>Auto Slope By Point — v33.1.0</span><span>—□✕</span></div>
+  <div class="titlebar"><span>Auto Slope By Point — v33.1.1</span><span>—□✕</span></div>
 
   <div class="shellhead">
     <div><div class="t">Auto Slope By Point</div><div class="s">Revit 2026 · slopes a roof towards the picked drain points</div></div>
-    <div class="v">v33.1.0</div>
+    <div class="v">v33.1.1</div>
   </div>
 
   <!-- HEADER -->

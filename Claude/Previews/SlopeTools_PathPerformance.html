@@ -1,0 +1,176 @@
+<title>Slope Tools — faster path checks</title>
+<meta name="claude:search" content="A UI preview page for the SloperPro Revit add-in showing the plugin 8.11.0 performance change to all fourteen roof and floor slope tools: the on-roof path checks now use the slab's plan outline instead of asking Revit about every sample point. Shows the path graph log line before and after, the new Fast path checks toggle in Auto Slope By Point V034, and a version table. Sample data only; a mock-up, not a working tool.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- UI preview (CLAUDE.md "UI previews"): the path-check performance change, plugin 8.11.0.
+     A group page: the change is one internal fix applied to every slope tool, so the tools share
+     this page instead of each getting a near-identical one. Tools and versions it covers:
+       Auto Slope By Point                V030 (30.0.2), V032 (32.4.1), V033 (33.1.1), V034 (34.2.1)
+       Auto Slope By Point (Ridge)        V003 (3.2.1)
+       Auto Slope By Point (Multi Copies) MultiCopies30 (30.2.1)
+       Auto Slope By Drain                V007 (7.4.1)
+       Auto Slope By Drain (Multi-Roof)   V011 (no ToolCatalog entry), V012 (12.0.2), V013 (13.3.1)
+       Floor Slope By Drain               V001 (1.1.1)
+       Floor Slope By Point               V001 (1.1.1)
+       Floor Slope By Point (Ridge)       V001 (1.1.1)
+       Floor Slope By Point (Multi Copies) V001 (1.1.1)
+     Mirrors: Shared/Services/PlanOutline.cs, Shared/Services/PlanOutlineReader.cs,
+              Menu/RoofTools/RoofSlope/ByPoints/AutoSlopeByPoint_V034/Infrastructure/RoofOps/PathGraphBuilder.cs
+              and UI/Views/AutoSlopeByPointWindow.xaml (the Fast path checks toggle, V034 only),
+              each tool's DijkstraPathEngine.cs / PathGraphBuilder.cs (PointOnTopFace),
+              Infrastructure/RoofOps/AutoSlopeRunner.cs (path graph log line).
+     Each tool's own window is unchanged; see that tool's preview page for it.
+     Artifact: https://claude.ai/artifact/AW94Hm4ynmRCV2o4kk9yiA (republish to this URL on every update) -->
+<style>
+/* Colour tokens from Shared/SharedStyles.xaml, set explicitly (light and dark). */
+:root{
+  --page:#E9EDF1; --window:#F3F5F7; --card:#FFFFFF; --border:#D6DCE3; --input:#B5C2CF;
+  --navy:#1E3A5F; --on-dark:#FFFFFF;
+  --text:#1A2B3C; --text2:#5B7185; --bg2:#ECEFF3;
+  --blue:#1F5FBF; --ok:#0E7C66; --warn:#9A5B00; --warn-soft:#FDF1E1; --warn-line:#E8B66B;
+  --new:#1E7B4B; --new-soft:#E3F4EA; --shadow:rgba(16,32,48,.18);
+  --ui:'Segoe UI',system-ui,-apple-system,sans-serif; --mono:Consolas,'Cascadia Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --page:#121C27; --window:#1B2735; --card:#223244; --border:#34475B; --input:#4A6076;
+  --navy:#2C4A6E; --on-dark:#EAF1F8;
+  --text:#E4ECF4; --text2:#9DB1C4; --bg2:#2A3C50;
+  --blue:#7FB0FF; --ok:#5FD3B4; --warn:#E8B969; --warn-soft:#33291A; --warn-line:#7A5A22;
+  --new:#5FD39A; --new-soft:#173A2B; --shadow:rgba(0,0,0,.5); color-scheme:dark}}
+body{margin:0;padding:24px 16px 56px;background:var(--page);color:var(--text);font:14px/1.55 var(--ui)}
+.page{max-width:900px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}
+h2{font-size:16px;margin:30px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+p{margin:8px 0}
+ul{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+code{font-family:var(--mono);font-size:12.5px;background:var(--bg2);padding:1px 5px;border-radius:4px}
+.sample{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:10px;background:var(--warn-soft);
+  border:1px solid var(--warn-line);color:var(--warn);font-size:12px}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;background:var(--new-soft);color:var(--new);
+  font-size:11px;font-weight:700;vertical-align:1px}
+.frame{overflow-x:auto;background:var(--window);border:1px solid var(--border);border-radius:8px;padding:12px;
+  box-shadow:0 1px 3px var(--shadow)}
+.log{font-family:var(--mono);font-size:12px;background:var(--card);border:1px solid var(--border);
+  border-radius:6px;padding:10px;min-width:620px}
+.log div{padding:2px 0;white-space:nowrap}
+.was{color:var(--text2);text-decoration:line-through}
+.now{color:var(--ok);font-weight:600}
+table{border-collapse:collapse;min-width:560px;font-size:13px}
+th,td{border:1px solid var(--border);padding:6px 10px;text-align:left}
+th{background:var(--bg2);font-weight:600}
+td.v{font-family:var(--mono);white-space:nowrap}
+.win{min-width:520px;background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.tbar{background:var(--navy);color:var(--on-dark);padding:7px 11px;font-size:12.5px;display:flex;justify-content:space-between}
+.form{display:grid;grid-template-columns:150px 1fr;gap:9px 12px;padding:13px}
+.lbl{color:var(--text2);font-size:12.5px}
+.hint{color:var(--text2);font-size:11.5px}
+.toggle{display:inline-block;width:34px;height:19px;border-radius:10px;background:var(--input);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff}
+.toggle.on{background:var(--blue)}
+.toggle.on::after{left:auto;right:2px}
+.row{display:flex;gap:11px;align-items:flex-start}
+.muted{color:var(--text2)}
+</style>
+
+<div class="page">
+  <header>
+    <h1>Slope tools — faster path checks <span class="tag">PLUGIN 8.11.0</span></h1>
+    <p>One internal change, applied to all fourteen roof and floor slope tools. Each tool's window is unchanged,
+       apart from one new option in Auto Slope By Point V034, so the tools share this page instead of each
+       getting a near-identical one of its own. For a tool's own window, see its own preview page.</p>
+    <span class="sample">Sample data. The roof, the timings and the log lines are made up for this page.</span>
+  </header>
+
+  <section>
+    <h2>What was slow</h2>
+    <p>Every slope tool builds a path graph: it tests each candidate link between two shape points by sampling
+       points along the link and asking Revit, for each sample, to project it onto the slab's top face and say
+       whether it landed inside. On a roof with a few hundred shape points that is millions of geometry calls,
+       and building the graph alone can take minutes.</p>
+  </section>
+
+  <section>
+    <h2>What changed</h2>
+    <ul>
+      <li>The top face is read once into a <b>plan outline</b> — its outer boundary and every opening, as plain
+          line segments (<code>Shared/Services/PlanOutline.cs</code>).</li>
+      <li>A sample the outline puts off the slab by more than <b>26&nbsp;mm</b> (25&nbsp;mm plus the 1&nbsp;mm
+          projection tolerance) is rejected by arithmetic alone, with no call to Revit.</li>
+      <li>Within that margin Revit's surface test still decides, so tessellation error and the nearest-point
+          projection used on sloped or curved faces never settle a link on their own.
+          <b>Which links a run accepts does not change</b>: same graph, same paths, same elevations.</li>
+      <li><b>Auto Slope By Point V034 only:</b> a new <i>Fast path checks</i> option (off by default) goes further
+          and answers every check from the plan outline, so a run makes no per-sample geometry calls at all.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The one visible difference: the path graph log line</h2>
+    <div class="frame">
+      <div class="log">
+        <div>14:02:11&nbsp; Run started on roof 412873 (Flat Roof 200). Slope 1.5%, max drainage distance 100 m.</div>
+        <div class="was">14:02:29&nbsp; Path graph: 1284 points, 96412 links (max link 100 m), built in 18.3 s. …</div>
+        <div class="now">14:02:13&nbsp; Path graph: 1284 points, 96412 links (max link 100 m), built in 2.4 s. … <span class="tag">NEW</span></div>
+        <div>14:02:16&nbsp; Applied 1.5% slope to 1284 point(s).</div>
+      </div>
+    </div>
+    <p class="muted">Same point count, same link count — only the time differs. The tools that report this line are the
+       Auto Slope By Point and Floor Slope By Point families; the others simply finish sooner.</p>
+  </section>
+
+  <section>
+    <h2>New option (Auto Slope By Point V034 only)</h2>
+    <div class="frame">
+      <div class="win">
+        <div class="tbar"><span>Auto Slope By Point — v34.2.1</span><span>—&nbsp;&nbsp;☐&nbsp;&nbsp;✕</span></div>
+        <div class="form">
+          <span class="lbl">Exact segment test</span>
+          <div class="row"><span class="toggle"></span><span class="hint">Also checks every link against the roof outline and opening edges, so no gap is missed whatever its width. Slower on big roofs.</span></div>
+          <span class="lbl">Fast path checks <span class="tag">NEW</span></span>
+          <div class="row"><span class="toggle"></span><span class="hint">Checks the path against the roof's plan outline instead of its surface. Much faster on roofs with many shape points.</span></div>
+          <span></span>
+          <span class="hint">Off by default. On a flat roof the result is the same; on a sloped or curved roof it can accept or reject a few links the surface test decides differently, so compare one roof both ways before using it everywhere.</span>
+        </div>
+      </div>
+    </div>
+    <p>The last two rows of the <i>Path &amp; curves</i> section. The other tools get no new option: for them the
+       change is entirely internal.</p>
+  </section>
+
+  <section>
+    <h2>Versions in this release</h2>
+    <div class="frame">
+      <table>
+        <tr><th>Tool</th><th>Build</th><th>Version</th><th>Note</th></tr>
+        <tr><td>Auto Slope By Point</td><td class="v">V030</td><td class="v">30.0.1 → 30.0.2</td><td></td></tr>
+        <tr><td>Auto Slope By Point</td><td class="v">V032</td><td class="v">32.4.0 → 32.4.1</td><td></td></tr>
+        <tr><td>Auto Slope By Point</td><td class="v">V033</td><td class="v">33.1.0 → 33.1.1</td><td></td></tr>
+        <tr><td>Auto Slope By Point</td><td class="v">V034</td><td class="v">34.2.0 → 34.2.1</td><td>also gets <i>Fast path checks</i></td></tr>
+        <tr><td>Auto Slope By Point (Ridge)</td><td class="v">V003</td><td class="v">3.2.0 → 3.2.1</td><td></td></tr>
+        <tr><td>Auto Slope By Point (Multi Copies)</td><td class="v">MultiCopies30</td><td class="v">30.2.0 → 30.2.1</td><td></td></tr>
+        <tr><td>Auto Slope By Drain</td><td class="v">V007</td><td class="v">7.4.0 → 7.4.1</td><td></td></tr>
+        <tr><td>Auto Slope By Drain (Multi-Roof)</td><td class="v">V011</td><td class="v">—</td><td>fix applied; no ToolCatalog entry to bump</td></tr>
+        <tr><td>Auto Slope By Drain (Multi-Roof)</td><td class="v">V012</td><td class="v">12.0.1 → 12.0.2</td><td></td></tr>
+        <tr><td>Auto Slope By Drain (Multi-Roof)</td><td class="v">V013</td><td class="v">13.3.0 → 13.3.1</td><td></td></tr>
+        <tr><td>Floor Slope By Drain</td><td class="v">V001</td><td class="v">1.1.0 → 1.1.1</td><td></td></tr>
+        <tr><td>Floor Slope By Point</td><td class="v">V001</td><td class="v">1.1.0 → 1.1.1</td><td></td></tr>
+        <tr><td>Floor Slope By Point (Ridge)</td><td class="v">V001</td><td class="v">1.1.0 → 1.1.1</td><td></td></tr>
+        <tr><td>Floor Slope By Point (Multi Copies)</td><td class="v">V001</td><td class="v">1.1.0 → 1.1.1</td><td></td></tr>
+      </table>
+    </div>
+    <p>Auto Slope By Drain V011 is on the ribbon but has never had a ToolCatalog entry, so it has no semantic
+       version to bump; its window still shows only “V011”. The code fix is applied to it all the same.</p>
+  </section>
+
+  <section>
+    <h2>How to check it on a real model</h2>
+    <ul>
+      <li>Run a roof you know is slow and read <i>Path graph … built in X s</i> in the log. Compare with the same
+          roof on the previous plugin version: the point and link counts must match, only the time changes.</li>
+      <li>The run summary parameters (<code>AutoSlope_VerticesProcessed</code>, <code>AutoSlope_LongestPath</code>,
+          <code>AutoSlope_HighestElevation</code>) must be identical.</li>
+      <li>Only after that, try <i>Fast path checks</i> on V034 and compare the same three numbers again. On a
+          sloped or curved roof expect small differences; on a flat roof expect none.</li>
+    </ul>
+  </section>
+</div>

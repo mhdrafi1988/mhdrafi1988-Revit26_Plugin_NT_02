@@ -1,9 +1,11 @@
 <title>Auto Slope By Drain V007</title>
-<!-- UI preview (CLAUDE.md "UI previews"): Auto Slope By Drain V007 (7.4.0, single roof), plugin 7.33.0.
+<!-- UI preview (CLAUDE.md "UI previews"): Auto Slope By Drain V007 (7.4.1, single roof), plugin 8.11.0.
+     7.4.1: faster path checks, no visible change. See Claude/Previews/SlopeTools_PathPerformance.html.
      Mirrors: Menu/RoofTools/RoofSlope/ByDrains/AutoSlopeByDrain_V007/UI/Views/AutoSlopeByDrainWindow.xaml
               ("Detected Drains" header with the new Default list, drain grid),
               UI/ViewModels/AutoSlopeDrainViewModel.cs (DefaultSelectionOptions, smallest-per-shape rule, log line).
-     Artifact: https://claude.ai/artifact/JWXWawmF2NjXuDk3Xucw4H -->
+     Artifact: https://claude.ai/artifact/7FSX6mugJv2w8jx8Giyt6G (republish to this URL on every update; the earlier
+     JWXWawmF2NjXuDk3Xucw4H link no longer resolves) -->
 <style>
 :root{
   --page:#E9EDF1; --window:#F3F5F7; --card:#FFFFFF; --border:#D6DCE3; --input:#B5C2CF;
@@ -67,7 +69,8 @@ tr.on td{background:var(--ok-soft)}
 
 <div class="page">
   <header>
-    <h1>Auto Slope By Drain — v7.4.0</h1>
+    <h1>Auto Slope By Drain — v7.4.1</h1>
+    <p style="max-width:70ch"><b>7.4.1:</b> A run is faster: the on-roof path checks now reject a sample from the slab's plan outline wherever that is safe, instead of asking Revit about every sample. Nothing on screen changes except the path-graph build time in the log.</p>
     <p>New <b>Default</b> list above the detected-drains grid, the same as Multi-Roof V013. <b>Smallest per shape</b> (the new
       default) checks, in each shape group, the openings of the smallest size (both sides within ±1 mm). <b>All circles</b> keeps
       the 7.3.0 rule. The choice is saved; changing it re-checks every drain.</p>
@@ -77,7 +80,7 @@ tr.on td{background:var(--ok-soft)}
   <section>
     <h2>Drain grid when the window opens <span class="tag">NEW · Default list</span></h2>
     <div class="frame"><div class="win">
-      <div class="tb">Auto Slope By Drain — v7.4.0 <span>Auto Slope By Drain</span></div>
+      <div class="tb">Auto Slope By Drain — v7.4.1 <span>Auto Slope By Drain</span></div>
       <div class="body">
         <div class="card" style="border-top:1px solid var(--border)">
           <div class="hdr">

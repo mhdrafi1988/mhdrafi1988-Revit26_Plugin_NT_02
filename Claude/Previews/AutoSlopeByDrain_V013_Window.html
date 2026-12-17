@@ -1,10 +1,12 @@
 <title>Auto Slope By Drain V013</title>
-<!-- UI preview (CLAUDE.md "UI previews"): Auto Slope By Drain (Multi-Roof) V013 (13.3.0), plugin 7.32.0.
+<!-- UI preview (CLAUDE.md "UI previews"): Auto Slope By Drain (Multi-Roof) V013 (13.3.1), plugin 8.11.0.
+     13.3.1: faster path checks, no visible change. See Claude/Previews/SlopeTools_PathPerformance.html.
      Mirrors: Menu/RoofTools/RoofSlope/ByDrains/AutoSlopeByDrain_V013/UI/Views/AutoSlopeByDrainWindow.xaml
               (title bar, roof tab, "Detected drains" header with the new Default list, drain grid),
               UI/ViewModels/AutoSlopeDrainViewModel.cs (DefaultSelectionOptions, log line),
               UI/ViewModels/RoofTabViewModel.cs (smallest-per-shape rule, selection note).
-     Artifact: https://claude.ai/artifact/EBMz39kfkTp6CA5iqqfrm5 -->
+     Artifact: https://claude.ai/artifact/GnzApwiorHom3mExd8p1xR (republish to this URL on every update; the earlier
+     EBMz39kfkTp6CA5iqqfrm5 link no longer resolves) -->
 <style>
 :root{
   --page:#E9EDF1; --window:#F3F5F7; --card:#FFFFFF; --border:#D6DCE3; --input:#B5C2CF;
@@ -68,7 +70,8 @@ tr.on td{background:var(--ok-soft)}
 
 <div class="page">
   <header>
-    <h1>Auto Slope By Drain (Multi-Roof) — v13.3.0</h1>
+    <h1>Auto Slope By Drain (Multi-Roof) — v13.3.1</h1>
+    <p style="max-width:70ch"><b>13.3.1:</b> A run is faster: the on-roof path checks now reject a sample from the slab's plan outline wherever that is safe, instead of asking Revit about every sample. Nothing on screen changes except the path-graph build time in the log.</p>
     <p>New <b>Default</b> list above the detected-drains grid. <b>Smallest per shape</b> (the new default) checks, in each shape
       group, the openings of the smallest size (both sides within ±1 mm). <b>Circles ⌀ 90–110 mm</b> keeps the 13.2.0 rule.
       The choice is saved; changing it re-checks the drains on every roof.</p>
@@ -78,7 +81,7 @@ tr.on td{background:var(--ok-soft)}
   <section>
     <h2>Drain grid when the window opens <span class="tag">NEW · Default list</span></h2>
     <div class="frame"><div class="win">
-      <div class="tb">Auto Slope By Drain (Multi-Roof) — v13.3.0 <span>AutoSlope By Drain · v13.3.0</span></div>
+      <div class="tb">Auto Slope By Drain (Multi-Roof) — v13.3.1 <span>AutoSlope By Drain · v13.3.1</span></div>
       <div class="body">
         <div class="tabs">
           <div class="tabh on">Roof 1 — Generic 300mm <span class="pill">Ready</span></div>
