@@ -114,7 +114,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Sheet Set:" FontWeight="SemiBold" VerticalAlignment="Center"
                                                Margin="0,0,8,0" FontSize="11.5"/>
-                                    <ComboBox Grid.Column="1" ItemsSource="{Binding SheetSets}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="1" ItemsSource="{Binding SheetSets}"
                                               SelectedItem="{Binding SelectedSheetSet}" Height="26"/>
                                 </Grid>
                                 <TextBlock Text="{Binding SheetsSummary}" FontSize="11"
@@ -123,7 +123,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
 
                             <!-- 3D View detail -->
                             <StackPanel Visibility="{Binding IsScope3DView, Converter={StaticResource BoolToVis}}">
-                                <ComboBox ItemsSource="{Binding Views3D}" SelectedItem="{Binding SelectedView3D}"
+                                <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding Views3D}" SelectedItem="{Binding SelectedView3D}"
                                           Height="26"/>
                             </StackPanel>
 
@@ -211,10 +211,10 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
 
                             <StackPanel Grid.Column="1" Margin="8,0,0,0" Width="130">
                                 <TextBlock Text="Name:" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                                <TextBox Text="{Binding SnapshotDisplayName, UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding SnapshotDisplayName, UpdateSourceTrigger=PropertyChanged}"
                                          Height="26" Margin="0,0,0,6"/>
                                 <TextBlock Text="Notes:" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                                <TextBox Text="{Binding SnapshotNotes, UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding SnapshotNotes, UpdateSourceTrigger=PropertyChanged}"
                                          Height="26" Margin="0,0,0,6"/>
                                 <Button Content="Take Snapshot" Command="{Binding TakeSnapshotCommand}"
                                         Style="{StaticResource PrimaryButton}" Margin="0,0,0,4"/>
@@ -261,7 +261,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBox Text="{Binding NewIgnoreParam, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Style="{StaticResource StyledTextInput}" Text="{Binding NewIgnoreParam, UpdateSourceTrigger=PropertyChanged}"
                                      Height="22" FontSize="11" ToolTip="Parameter name to ignore"/>
                             <Button Grid.Column="1" Content="Add" Command="{Binding AddIgnoreCommand}"
                                     Style="{StaticResource SecondaryButton}" Height="22" Margin="4,0,0,0"
@@ -288,7 +288,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                                     Visibility="{Binding CompareVsSnapshot, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="A:" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
                                        Margin="8,0,4,0"/>
-                            <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SnapshotA}"
+                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SnapshotA}"
                                       DisplayMemberPath="DisplayName" Width="150" Height="26"
                                       ToolTip="Snapshot A — the 'before' side."/>
                             <Button Content="&#x21C4;" Command="{Binding SwapSnapshotsCommand}"
@@ -297,7 +297,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                                     ToolTip="Swap A and B"/>
                             <TextBlock Text="B:" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
                                        Margin="8,0,4,0"/>
-                            <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SecondSnapshot}"
+                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SecondSnapshot}"
                                       DisplayMemberPath="DisplayName" Width="150" Height="26"
                                       ToolTip="Snapshot B — the 'after' side."/>
                         </StackPanel>
@@ -328,7 +328,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
 
                         <!-- Toolbar -->
                         <WrapPanel Margin="0,0,0,6">
-                            <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Style="{StaticResource StyledTextInput}" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
                                      Width="200" Height="26" Margin="0,0,6,4"
                                      ToolTip="Filter results..."/>
                             <Button Content="Select All" Command="{Binding SelectAllCommand}"
@@ -438,7 +438,7 @@ Preview: Claude/Previews/ModelChangeTracker_V001_Window.html
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Accept note:" FontSize="11" FontWeight="SemiBold"
                                    VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <TextBox Grid.Column="1" Text="{Binding AcceptNote, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Style="{StaticResource BoxedTextInput}" Grid.Column="1" Text="{Binding AcceptNote, UpdateSourceTrigger=PropertyChanged}"
                                  Height="26"/>
                         <Button Grid.Column="2" Content="Accept Selected" Command="{Binding AcceptCommand}"
                                 Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"/>

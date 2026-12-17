@@ -194,7 +194,7 @@ Changes vs V001 (layout only, per Revit_Plugin_UI_Standard.md):
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                            <ComboBox ItemsSource="{Binding ColorPalette}"
+                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                       SelectedItem="{Binding MissingMarkerGroup.ColorName, Mode=TwoWay}"
                                       Padding="2"/>
                         </StackPanel>
@@ -216,7 +216,7 @@ Changes vs V001 (layout only, per Revit_Plugin_UI_Standard.md):
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                            <ComboBox ItemsSource="{Binding ColorPalette}"
+                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                       SelectedItem="{Binding MismatchMarkerGroup.ColorName, Mode=TwoWay}"
                                       Padding="2"/>
                         </StackPanel>

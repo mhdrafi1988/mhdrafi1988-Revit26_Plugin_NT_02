@@ -28,7 +28,7 @@
         <StackPanel Grid.Row="2" Margin="0,10,0,10">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="Gap tolerance (mm)" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <TextBox Width="70" Text="{Binding ToleranceMm, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
+                <TextBox Style="{StaticResource BoxedTextInput}" Width="70" Text="{Binding ToleranceMm, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
             </StackPanel>
             <CheckBox Content="Place connecting lines across gaps" IsChecked="{Binding PlaceGapLinks}" Margin="0,8,0,0"/>
             <ItemsControl ItemsSource="{Binding Notes}" Margin="0,8,0,0">

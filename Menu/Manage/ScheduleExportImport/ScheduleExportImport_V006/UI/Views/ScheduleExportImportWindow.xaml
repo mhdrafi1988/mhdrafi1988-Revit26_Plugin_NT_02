@@ -223,7 +223,7 @@ Changes vs V005 (layout only, per Revit_Plugin_UI_Standard.md):
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="🔍 Search:" VerticalAlignment="Center" FontSize="12"
                                    Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,8,0"/>
-                        <TextBox Grid.Column="1"
+                        <TextBox Style="{StaticResource StyledTextInput}" Grid.Column="1"
                                  Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  FontSize="12" Padding="6,4" VerticalContentAlignment="Center"
                                  ToolTip="Filter by schedule name or category"/>

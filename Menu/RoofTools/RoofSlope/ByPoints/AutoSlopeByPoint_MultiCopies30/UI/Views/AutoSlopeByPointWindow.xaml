@@ -321,7 +321,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="18"/>
                                                 </Grid.ColumnDefinitions>
-                                                <ComboBox Grid.Column="0"
+                                                <ComboBox Style="{StaticResource StandardComboBox}" Grid.Column="0"
                                                           IsEditable="True"
                                                           ItemsSource="{Binding DataContext.PercentPresets, RelativeSource={RelativeSource AncestorType=Window}}"
                                                           Text="{Binding PercentText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
@@ -443,7 +443,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Line Style" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding LineStyleOptions}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding LineStyleOptions}"
                                               SelectedValue="{Binding DrainMarkerGroup.LineStyleId, Mode=TwoWay}"
                                               SelectedValuePath="Id"
                                               DisplayMemberPath="Name"
@@ -451,7 +451,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding ColorPalette}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                               SelectedItem="{Binding DrainMarkerGroup.ColorName, Mode=TwoWay}"
                                               Padding="2"/>
                                 </StackPanel>
@@ -481,7 +481,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Line Style" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding LineStyleOptions}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding LineStyleOptions}"
                                               SelectedValue="{Binding HighestPointMarkerGroup.LineStyleId, Mode=TwoWay}"
                                               SelectedValuePath="Id"
                                               DisplayMemberPath="Name"
@@ -489,7 +489,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding ColorPalette}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                               SelectedItem="{Binding HighestPointMarkerGroup.ColorName, Mode=TwoWay}"
                                               Padding="2"/>
                                 </StackPanel>
@@ -540,7 +540,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Line Style" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding LineStyleOptions}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding LineStyleOptions}"
                                               SelectedValue="{Binding AllowedOffsetMarkerGroup.LineStyleId, Mode=TwoWay}"
                                               SelectedValuePath="Id"
                                               DisplayMemberPath="Name"
@@ -548,7 +548,7 @@ Changes vs MultiCopies29 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding ColorPalette}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                               SelectedItem="{Binding AllowedOffsetMarkerGroup.ColorName, Mode=TwoWay}"
                                               Padding="2"/>
                                 </StackPanel>

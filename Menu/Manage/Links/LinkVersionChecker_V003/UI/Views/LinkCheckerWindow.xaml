@@ -9,6 +9,11 @@
         FontFamily="Segoe UI" FontSize="12.5" Background="White">
 
     <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Revit26_Plugin_Revised;component/Shared/SharedStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <infra:BindingProxy x:Key="Proxy" Data="{Binding}"/>
 
@@ -116,6 +121,7 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+        </ResourceDictionary>
     </Window.Resources>
 
     <Grid>
@@ -143,11 +149,11 @@
                         <Button DockPanel.Dock="Right" Style="{StaticResource BtnPrimary}" Content="Scan" Command="{Binding ScanCommand}"/>
                         <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Browse…" Command="{Binding BrowseCommand}"/>
                         <Grid Margin="0,0,8,0">
-                            <ComboBox IsEditable="True" ItemsSource="{Binding RecentHosts}"
+                            <ComboBox Style="{StaticResource StandardComboBox}" IsEditable="True" ItemsSource="{Binding RecentHosts}"
                                       Text="{Binding HostPath, UpdateSourceTrigger=PropertyChanged}"
                                       Visibility="{Binding IsPreOpen, Converter={StaticResource BoolToVis}}"
                                       ToolTip="Host model (.rvt) — recent files in the list" VerticalContentAlignment="Center"/>
-                            <TextBox Text="{Binding FolderPath, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding FolderPath, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"
                                      Visibility="{Binding IsFolder, Converter={StaticResource BoolToVis}}"
                                      ToolTip="Project folder to audit" VerticalContentAlignment="Center"/>
                             <TextBlock Text="{Binding ActiveDocTitle}" VerticalAlignment="Center" FontWeight="SemiBold"
@@ -208,13 +214,13 @@
                     <CheckBox Content="Problems only" IsChecked="{Binding FilterProblems}" VerticalAlignment="Center" Margin="0,0,14,0"/>
                     <CheckBox Content="Upgrade needed only" IsChecked="{Binding FilterUpgrade}" VerticalAlignment="Center" Margin="0,0,14,0"/>
                     <TextBlock Text="Type" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <ComboBox ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding TypeFilter}" Width="110" Margin="0,0,14,0"/>
+                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding TypeFilter}" Width="110" Margin="0,0,14,0"/>
                     <StackPanel Orientation="Horizontal" Visibility="{Binding IsFolder, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="Host" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <ComboBox ItemsSource="{Binding HostOptions}" SelectedItem="{Binding HostFilter}" Width="180" Margin="0,0,14,0"/>
+                        <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding HostOptions}" SelectedItem="{Binding HostFilter}" Width="180" Margin="0,0,14,0"/>
                     </StackPanel>
                     <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="200" Padding="4,3"/>
+                    <TextBox Style="{StaticResource StyledTextInput}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="200" Padding="4,3"/>
                 </StackPanel>
             </DockPanel>
 
@@ -332,7 +338,7 @@
                                             <TextBlock Text="{Binding MeasuredText}" FontWeight="SemiBold"/>
                                         </StackPanel>
                                         <TextBlock Grid.Row="11" Style="{StaticResource K}" Text="Full path"/>
-                                        <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding FullPath, Mode=OneWay}" IsReadOnly="True"
+                                        <TextBox Style="{StaticResource BorderlessTextInput}" Grid.Row="11" Grid.Column="1" Text="{Binding FullPath, Mode=OneWay}" IsReadOnly="True"
                                                  TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Margin="0,2"/>
                                     </Grid>
 

@@ -322,7 +322,7 @@ Changes vs V058 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                                 <Button Content="Copy Selected" Style="{StaticResource DarkGhostButton}" Click="CopySelectedLog_Click"/>
                             </StackPanel>
                         </Grid>
-                        <TextBox x:Name="PipelineLogBox" Grid.Row="1" MinHeight="120"
+                        <TextBox Style="{StaticResource BorderlessTextInput}" x:Name="PipelineLogBox" Grid.Row="1" MinHeight="120"
                                  shell:ShellBehaviors.MaxHeightRatio="0.2"
                                  shell:ShellBehaviors.ForwardMouseWheel="True"
                                  Text="{Binding PipelineLogText, Mode=OneWay}"

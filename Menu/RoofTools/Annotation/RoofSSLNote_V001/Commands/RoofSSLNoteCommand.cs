@@ -47,7 +47,7 @@ namespace Revit26_Plugin_Revised.RoofSSLNote.V001.Commands
             }
 
             var selectedRoofs = uidoc.Selection.GetElementIds()
-                .Where(id => doc.GetElement(id) is Autodesk.Revit.DB.Architecture.RoofBase)
+                .Where(id => doc.GetElement(id) is Autodesk.Revit.DB.RoofBase)
                 .ToList();
 
             if (selectedRoofs.Count == 0)

@@ -61,7 +61,7 @@
                         <!-- Text Note Type -->
                         <TextBlock Text="Text Note Type" FontWeight="SemiBold" Margin="0,0,0,4"
                                    Foreground="{StaticResource BrushTextPrimary}"/>
-                        <ComboBox ItemsSource="{Binding NoteTypes}"
+                        <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding NoteTypes}"
                                   SelectedItem="{Binding SelectedNoteType}"
                                   DisplayMemberPath="Name" Margin="0,0,0,12"/>
 
@@ -70,7 +70,7 @@
                                   Foreground="{StaticResource BrushTextPrimary}">
                             <TextBlock Text="Include TOS (Top of Slab)"/>
                         </CheckBox>
-                        <TextBox Text="{Binding TosValue, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding TosValue, UpdateSourceTrigger=PropertyChanged}"
                                  IsEnabled="{Binding ShowTos}"
                                  Margin="20,0,0,12"/>
 
@@ -79,7 +79,7 @@
                                   Foreground="{StaticResource BrushTextPrimary}">
                             <TextBlock Text="Include FFL (Finished Floor Level)"/>
                         </CheckBox>
-                        <TextBox Text="{Binding FflValue, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding FflValue, UpdateSourceTrigger=PropertyChanged}"
                                  IsEnabled="{Binding ShowFfl}"
                                  Margin="20,0,0,12"/>
 
@@ -118,7 +118,7 @@
                                     Visibility="{Binding UseInsideOutside, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="Threshold (m²):" VerticalAlignment="Center" Margin="0,0,6,0"
                                        Foreground="{StaticResource BrushTextSecondary}"/>
-                            <TextBox Text="{Binding AreaThresholdSqm, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding AreaThresholdSqm, UpdateSourceTrigger=PropertyChanged}"
                                      Width="60"/>
                         </StackPanel>
                     </StackPanel>
@@ -128,7 +128,7 @@
             <!-- ── Data grid ─────────────────────────────────────────── -->
             <DockPanel Grid.Column="1">
                 <!-- Search bar -->
-                <TextBox DockPanel.Dock="Top" Margin="0,0,0,6"
+                <TextBox Style="{StaticResource StyledTextInput}" DockPanel.Dock="Top" Margin="0,0,0,6"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                          Tag="Search roofs…"/>
 

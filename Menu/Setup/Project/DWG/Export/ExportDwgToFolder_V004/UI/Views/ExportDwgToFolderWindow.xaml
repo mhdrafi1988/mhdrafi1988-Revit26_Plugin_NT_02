@@ -388,7 +388,7 @@ V004 (behaviour change — new folder + namespace):
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding BrowseOutputFolderCommand}"
                                     Margin="8,0,0,0" Width="80" Height="28"/>
-                            <TextBox Text="{Binding OutputFolder, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Style="{StaticResource BoxedTextInput}" Text="{Binding OutputFolder, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      Height="28" Padding="8,4" VerticalContentAlignment="Center"
                                      FontFamily="Consolas" FontSize="11"
                                      IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
@@ -554,7 +554,7 @@ V004 (behaviour change — new folder + namespace):
                                     Command="{Binding SelectAllShownCommand}" Margin="6,0,0,0"
                                     ToolTip="Tick every row shown by the filter"/>
                             <Grid>
-                                <TextBox x:Name="FilterBox" Text="{Binding FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox Style="{StaticResource StyledTextInput}" x:Name="FilterBox" Text="{Binding FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          MaxLength="25" Height="26" Padding="22,3,6,3" VerticalContentAlignment="Center" FontSize="11.5"
                                          ToolTip="Filter by name, view, sheet, file, element ID or status (every word must match)"/>
                                 <TextBlock Text="🔍" Margin="6,0,0,0" FontSize="11" VerticalAlignment="Center"

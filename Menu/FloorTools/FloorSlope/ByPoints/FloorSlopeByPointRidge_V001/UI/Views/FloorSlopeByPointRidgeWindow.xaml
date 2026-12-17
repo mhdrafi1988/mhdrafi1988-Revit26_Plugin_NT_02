@@ -266,7 +266,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
 
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Percentage" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding SlopeOptions}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding SlopeOptions}"
                                               SelectedItem="{Binding SlopePercent, Mode=TwoWay}">
                                         <ComboBox.ItemTemplate>
                                             <DataTemplate>
@@ -425,7 +425,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Line Style" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding LineStyleOptions}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding LineStyleOptions}"
                                               SelectedValue="{Binding DrainMarkerGroup.LineStyleId, Mode=TwoWay}"
                                               SelectedValuePath="Id"
                                               DisplayMemberPath="Name"
@@ -433,7 +433,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding ColorPalette}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                               SelectedItem="{Binding DrainMarkerGroup.ColorName, Mode=TwoWay}"
                                               Padding="2"/>
                                 </StackPanel>
@@ -463,7 +463,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Line Style" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding LineStyleOptions}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding LineStyleOptions}"
                                               SelectedValue="{Binding HighestPointMarkerGroup.LineStyleId, Mode=TwoWay}"
                                               SelectedValuePath="Id"
                                               DisplayMemberPath="Name"
@@ -471,7 +471,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding ColorPalette}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                               SelectedItem="{Binding HighestPointMarkerGroup.ColorName, Mode=TwoWay}"
                                               Padding="2"/>
                                 </StackPanel>
@@ -522,7 +522,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Line Style" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding LineStyleOptions}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding LineStyleOptions}"
                                               SelectedValue="{Binding AllowedOffsetMarkerGroup.LineStyleId, Mode=TwoWay}"
                                               SelectedValuePath="Id"
                                               DisplayMemberPath="Name"
@@ -530,7 +530,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding ColorPalette}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                               SelectedItem="{Binding AllowedOffsetMarkerGroup.ColorName, Mode=TwoWay}"
                                               Padding="2"/>
                                 </StackPanel>
@@ -561,7 +561,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="Line Style" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding LineStyleOptions}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding LineStyleOptions}"
                                               SelectedValue="{Binding RidgeMarkerGroup.LineStyleId, Mode=TwoWay}"
                                               SelectedValuePath="Id"
                                               DisplayMemberPath="Name"
@@ -569,7 +569,7 @@ Roof V003 notes, changes vs V002 (layout only, per CLAUDE.md v1.1 — ToolWindow
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Color" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox ItemsSource="{Binding ColorPalette}"
+                                    <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}"
                                               SelectedItem="{Binding RidgeMarkerGroup.ColorName, Mode=TwoWay}"
                                               Padding="2"/>
                                 </StackPanel>

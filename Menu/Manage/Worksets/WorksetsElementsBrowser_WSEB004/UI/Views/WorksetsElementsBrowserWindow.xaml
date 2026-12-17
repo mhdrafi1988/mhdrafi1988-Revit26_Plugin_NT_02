@@ -195,7 +195,7 @@ Changes vs WSEB003 (layout only, per CLAUDE.md v1.1 — ToolWindowShell):
                         <Button Content="Collapse All" Margin="6,0,0,0" Style="{StaticResource SmallSecondaryButton}" Command="{Binding CollapseAllCommand}"/>
                         <Border Width="1" Margin="10,2" Background="{StaticResource BrushSeparator}"/>
                         <TextBlock Text="Group by" Margin="10,0,6,0" VerticalAlignment="Center" Foreground="{StaticResource BrushTextSecondary}"/>
-                        <ComboBox Width="140" VerticalAlignment="Center"
+                        <ComboBox Style="{StaticResource StandardComboBox}" Width="140" VerticalAlignment="Center"
                                   ItemsSource="{Binding GroupByOptions}"
                                   DisplayMemberPath="Label"
                                   SelectedValuePath="Mode"

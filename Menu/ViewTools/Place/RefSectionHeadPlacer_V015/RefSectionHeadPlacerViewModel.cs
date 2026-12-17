@@ -214,7 +214,7 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.ViewModels
         // ── V016: Source Sheets (drives per-opening drafting view dropdowns) ──
         public ObservableCollection<SheetRow> Sheets { get; } = new();
         public string SheetSelectionSummary =>
-            $”{Sheets.Count(s => s.IsSelected)} of {Sheets.Count} selected”;
+            $"{Sheets.Count(s => s.IsSelected)} of {Sheets.Count} selected";
 
         // ── V016: Roof Openings ──
         private List<RoofOpeningRow> _allRoofOpeningRows = new();
@@ -233,7 +233,7 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.ViewModels
         private const double DefaultMarginMm = 200.0;
 
         [ObservableProperty]
-        private string marginMmText = DefaultMarginMm.ToString(“F0”);
+        private string marginMmText = DefaultMarginMm.ToString("F0");
 
         public double MarginMm =>
             double.TryParse(MarginMmText, out var v) && v >= 0 ? v : DefaultMarginMm;
@@ -248,7 +248,7 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.ViewModels
                 var total = _allRoofOpeningRows.Count;
                 var roofs = _allRoofOpeningRows.Select(r => r.RoofId.Value).Distinct().Count();
                 var mapped = _allRoofOpeningRows.Count(r => r.IsSelected && r.MappedDraftingView != null);
-                return $”{total} openings in {roofs} roofs — {mapped} mapped”;
+                return $"{total} openings in {roofs} roofs — {mapped} mapped";
             }
         }
 
@@ -790,7 +790,7 @@ namespace Revit26_Plugin_Revised.RefSectionHeadPlacer.V015.UI.ViewModels
                 : new List<DraftingViewOption>();
 
             Log(LogLevel.Info,
-                $”Source sheets: {selected.Count} selected · {_sheetDraftingViews.Count} drafting view(s) available.”);
+                $"Source sheets: {selected.Count} selected · {_sheetDraftingViews.Count} drafting view(s) available.");
 
             foreach (var row in _allRoofOpeningRows)
                 row.SetAvailableDraftingViews(_sheetDraftingViews);

@@ -960,7 +960,7 @@ ToolWindowShell layout:
                                         <TextBlock Text="{Binding SelectedRowCaption}" Style="{StaticResource HintText}" Margin="0,1,0,0"/>
                                     </StackPanel>
                                 </DockPanel>
-                                <TextBox Text="{Binding SelectedFullText, Mode=OneWay}" IsReadOnly="True"
+                                <TextBox Style="{StaticResource BorderlessTextInput}" Text="{Binding SelectedFullText, Mode=OneWay}" IsReadOnly="True"
                                          FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" AcceptsReturn="True"
                                          MinHeight="54" MaxHeight="120" Padding="4,3"
                                          VerticalScrollBarVisibility="Auto"

@@ -476,7 +476,7 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="Slope (%)" Style="{StaticResource FieldLabel}"/>
-                                        <ComboBox ItemsSource="{Binding SlopeOptions}" IsEditable="True" IsTextSearchEnabled="False"
+                                        <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding SlopeOptions}" IsEditable="True" IsTextSearchEnabled="False"
                                                   Text="{Binding SlopeText, UpdateSourceTrigger=PropertyChanged}"
                                                   ToolTip="Pick a preset or type any value between 0.1 and 10 %."/>
                                         <TextBlock Text="{Binding SlopeHint}" Style="{StaticResource CalcHint}"/>
@@ -602,12 +602,12 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
                                             <TextBlock Text="Line style" Style="{StaticResource FieldLabel}"/>
-                                            <ComboBox ItemsSource="{Binding LineStyleOptions}" SelectedValuePath="Id" DisplayMemberPath="Name"
+                                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding LineStyleOptions}" SelectedValuePath="Id" DisplayMemberPath="Name"
                                                       SelectedValue="{Binding DrainMarkerGroup.LineStyleId}" SelectionChanged="LineStyleCombo_SelectionChanged" Padding="3,2"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
                                             <TextBlock Text="Colour" Style="{StaticResource FieldLabel}"/>
-                                            <ComboBox ItemsSource="{Binding ColorPalette}" SelectedItem="{Binding DrainMarkerGroup.ColorName}"
+                                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}" SelectedItem="{Binding DrainMarkerGroup.ColorName}"
                                                       ItemTemplate="{StaticResource ColorItemTemplate}" Padding="3,2"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="4">
@@ -634,12 +634,12 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
                                             <TextBlock Text="Line style" Style="{StaticResource FieldLabel}"/>
-                                            <ComboBox ItemsSource="{Binding LineStyleOptions}" SelectedValuePath="Id" DisplayMemberPath="Name"
+                                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding LineStyleOptions}" SelectedValuePath="Id" DisplayMemberPath="Name"
                                                       SelectedValue="{Binding HighestPointMarkerGroup.LineStyleId}" SelectionChanged="LineStyleCombo_SelectionChanged" Padding="3,2"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
                                             <TextBlock Text="Colour" Style="{StaticResource FieldLabel}"/>
-                                            <ComboBox ItemsSource="{Binding ColorPalette}" SelectedItem="{Binding HighestPointMarkerGroup.ColorName}"
+                                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}" SelectedItem="{Binding HighestPointMarkerGroup.ColorName}"
                                                       ItemTemplate="{StaticResource ColorItemTemplate}" Padding="3,2"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="4">
@@ -671,12 +671,12 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
                                             <TextBlock Text="Line style" Style="{StaticResource FieldLabel}"/>
-                                            <ComboBox ItemsSource="{Binding LineStyleOptions}" SelectedValuePath="Id" DisplayMemberPath="Name"
+                                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding LineStyleOptions}" SelectedValuePath="Id" DisplayMemberPath="Name"
                                                       SelectedValue="{Binding AllowedOffsetMarkerGroup.LineStyleId}" SelectionChanged="LineStyleCombo_SelectionChanged" Padding="3,2"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
                                             <TextBlock Text="Colour" Style="{StaticResource FieldLabel}"/>
-                                            <ComboBox ItemsSource="{Binding ColorPalette}" SelectedItem="{Binding AllowedOffsetMarkerGroup.ColorName}"
+                                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding ColorPalette}" SelectedItem="{Binding AllowedOffsetMarkerGroup.ColorName}"
                                                       ItemTemplate="{StaticResource ColorItemTemplate}" Padding="3,2"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="4">
@@ -787,7 +787,7 @@ Changes vs V012: window 1280×820 (min 1100×640; V012's minimum height of
                                         <TextBlock Text="Detected drains" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center"/>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
                                                     IsEnabled="{Binding DataContext.IsInputEnabled, RelativeSource={RelativeSource AncestorType=Window}}">
-                                            <ComboBox ItemsSource="{Binding SizeFilters}" SelectedItem="{Binding SelectedSizeFilter}"
+                                            <ComboBox Style="{StaticResource StandardComboBox}" ItemsSource="{Binding SizeFilters}" SelectedItem="{Binding SelectedSizeFilter}"
                                                       Width="120" Height="26" Padding="3,2" Margin="0,0,6,0" FontSize="11.5"/>
                                             <Button Content="Select all" Command="{Binding SelectAllCommand}" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,3,0"/>
                                             <Button Content="None" Command="{Binding SelectNoneCommand}" Style="{StaticResource SmallSecondaryButton}" Margin="0,0,3,0"/>
