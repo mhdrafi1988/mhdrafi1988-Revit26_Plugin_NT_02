@@ -13,6 +13,11 @@
          Every style/brush below is a SharedStyles token via DynamicResource: a missing key
          falls back to WPF defaults instead of failing to load. No inline colours. -->
     <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Revit26_Plugin_Revised;component/Shared/SharedStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
         <DataTemplate DataType="{x:Type vm:NumericFieldViewModel}">
@@ -48,6 +53,7 @@
                           DisplayMemberPath="Name" IsEnabled="{Binding IsEnabled}" ToolTip="Line style" />
             </Grid>
         </DataTemplate>
+        </ResourceDictionary>
     </Window.Resources>
 
     <Grid Margin="12">
